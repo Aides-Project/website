@@ -1,0 +1,13 @@
+name: Install locked build tools
+description: Use the project Node and pnpm versions without implicit setup caches
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+      with:
+        node-version-file: .node-version
+        package-manager-cache: false
+    - shell: bash
+      run: |
+        npm install --global pnpm@11.25.0
+        pnpm install --frozen-lockfile

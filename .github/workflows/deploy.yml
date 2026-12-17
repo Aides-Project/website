@@ -1,0 +1,79 @@
+name: Publish aides.dev
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  repository_dispatch:
+    types: [registry-published, macos-published]
+  schedule:
+    - cron: '7,37 * * * *'
+permissions:
+  contents: read
+concurrency:
+  group: aides-website-production
+  cancel-in-progress: false
+jobs:
+  checks:
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    uses: ./.github/workflows/validate.yml
+  publish:
+    needs: checks
+    if: >-
+      always() && !cancelled() && github.repository_id == '1500348409' &&
+      github.ref == 'refs/heads/main' && github.ref_protected &&
+      (needs.checks.result == 'success' ||
+       (needs.checks.result == 'skipped' && (github.event_name == 'schedule' || github.event_name == 'repository_dispatch')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: ./.github/actions/install
+      - name: Reconcile independent public inputs
+        id: inputs
+        env:
+          SITE_LIVE: ${{ vars.SITE_LIVE }}
+          SYNC_REGISTRY: ${{ vars.SYNC_REGISTRY }}
+          SYNC_RELEASES: ${{ vars.SYNC_RELEASES }}
+          SYNC_NOTES: ${{ vars.SYNC_NOTES }}
+        run: |
+          if [[ "$SITE_LIVE" == true ]]; then
+            curl --fail --silent --show-error --max-time 30 --retry 3 --max-filesize 131072 "https://aides.dev/publication.json?run=$GITHUB_RUN_ID" > .previous.json
+            git merge-base --is-ancestor "$(node -p 'require("./.previous.json").commit')" "$GITHUB_SHA"
+          fi
+          node --test scripts/sync-content.test.mjs
+          node scripts/sync-content.mjs
+          cat public/publication.json
+      - name: Check final pages and deployment settings
+        if: steps.inputs.outputs.changed == 'true'
+        run: |
+          pnpm build
+          pnpm validate
+          pnpm exec cf deploy dist --dry-run
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: steps.inputs.outputs.changed == 'true'
+        with:
+          name: release-${{ github.run_id }}-${{ github.run_attempt }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 60
+      - name: Reject superseded main checkouts
+        if: steps.inputs.outputs.changed == 'true' && vars.DEPLOY_ENABLED == 'true'
+        run: test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+      - name: Deploy static assets to the existing Worker
+        if: steps.inputs.outputs.changed == 'true' && vars.DEPLOY_ENABLED == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: pnpm exec cf deploy dist
+      - name: Verify the live publication
+        if: vars.SITE_LIVE == 'true' && vars.DEPLOY_ENABLED == 'true'
+        run: |
+          for attempt in {1..12}; do
+            if curl -fsS --max-time 20 "https://aides.dev/publication.json?check=$GITHUB_RUN_ID-$attempt" | cmp - public/publication.json && curl -fsS --max-time 20 https://aides.dev/zh/ >/dev/null; then exit 0; fi
+            sleep 5
+          done
+          exit 1
