@@ -137,3 +137,16 @@ test('copy uses the unmodified command and handles an unavailable clipboard', as
   await blocks.nth(1).getByRole('button').click();
   await expect(blocks.nth(1).getByRole('button')).toHaveText('Select and copy manually');
 });
+test('header stays usable with doubled page content', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 940 });
+  for (const path of ['/', '/zh/', '/docs/permissions', '/developers', '/download']) {
+    await page.goto(path);
+    await page.addStyleTag({ content: 'html { zoom: 200% }' });
+    const bounds = await page.locator('.mast .button').boundingBox();
+    expect(bounds!.x + bounds!.width, path).toBeLessThanOrEqual(1440);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth),
+      path,
+    ).toBe(true);
+  }
+});

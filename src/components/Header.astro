@@ -10,7 +10,6 @@ const path = Astro.url.pathname.replace(/\.html$/, '');
 const locale = localeOf(path);
 const other = locale === 'zh' ? 'en' : 'zh';
 const t = translate(locale);
-const starlight = /^\/(?:zh\/)?(?:docs|developers)(?:\/|$)/.test(path);
 ---
 
 <nav class="mast wrap" aria-label={t('Main', '主导航')}>
@@ -40,16 +39,15 @@ const starlight = /^\/(?:zh\/)?(?:docs|developers)(?:\/|$)/.test(path);
     <a class="button mini" href={local('/download', locale)}>
       {t('Download', '下载')}
     </a>
-    {!starlight && (
-      <details class="narrow mobile-menu">
-        <summary aria-label={t('Menu', '菜单')}>
-          <Menu size={21} />
-        </summary>
-        <div class="nav-links">
-          <NavLinks mobile />
-        </div>
-      </details>
-    )}
+
+    <details class="narrow mobile-menu">
+      <summary aria-label={t('Menu', '菜单')}>
+        <Menu size={21} />
+      </summary>
+      <div class="nav-links">
+        <NavLinks mobile />
+      </div>
+    </details>
   </div>
 </nav>
 <dialog id="search" aria-label={t('Search Aides', '搜索 Aides')}>

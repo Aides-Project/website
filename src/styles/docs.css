@@ -109,3 +109,8 @@ main h1 {
     display: none;
   }
 }
+@media (max-width: 49.999rem) {
+  .header .mast .mobile-menu {
+    display: none;
+  }
+}

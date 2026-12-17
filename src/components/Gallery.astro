@@ -75,7 +75,9 @@ const t = translate(localeOf(Astro.url.pathname));
       button.onkeydown = (e) => {
         const next = {
           ArrowRight: (i + 1) % tabs.length,
+          ArrowDown: (i + 1) % tabs.length,
           ArrowLeft: (i + tabs.length - 1) % tabs.length,
+          ArrowUp: (i + tabs.length - 1) % tabs.length,
           End: tabs.length - 1,
           Home: 0,
         }[e.key];

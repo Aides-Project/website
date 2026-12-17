@@ -441,3 +441,20 @@ button:disabled {
     scroll-behavior: auto !important;
   }
 }
+/* Text zoom can leave the CSS viewport wide while the header runs out of room. */
+.mast {
+  container-type: inline-size;
+}
+@container (max-width:56rem) {
+  .mast .wide.git {
+    display: none;
+  }
+}
+@container (max-width:48rem) {
+  .mast .wide {
+    display: none;
+  }
+  .mast .mobile-menu {
+    display: block;
+  }
+}
