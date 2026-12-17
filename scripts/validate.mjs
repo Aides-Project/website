@@ -151,6 +151,7 @@ for (const [id, schema] of schemas) checkRefs(schema, id);
 const langs = JSON.parse(get('pagefind/pagefind-entry.json')).languages;
 assert(langs.en && langs['zh-hans']);
 assert(get('_headers').includes("frame-ancestors 'none'"));
+assert(get('_headers').includes('must-revalidate, no-transform'), 'Preserve the original HTML at the edge');
 console.log(
   pages.size +
     ' pages in two languages, ' +

@@ -61,7 +61,7 @@ writeFileSync(
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
-  Cache-Control: public, max-age=0, must-revalidate
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
 ${process.env.AIDES_PREVIEW === '1' ? '  X-Robots-Tag: noindex, nofollow\n' : ''}/_astro/*
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
