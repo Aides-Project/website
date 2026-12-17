@@ -7,3 +7,6 @@ coverage/
 .env*
 .dev.vars*
 .DS_Store
+.cloudflare/
+.previous.json
+public/publication.json

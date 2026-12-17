@@ -1,0 +1,200 @@
+---
+import Page from '../../layouts/Page.astro';
+import Download from '../../components/Download.astro';
+import Gallery from '../../components/Gallery.astro';
+import Shot from '../../components/Shot.astro';
+import { translate, org, local, bothPages, type Locale } from '../../lib/i18n';
+import { registry } from '../../lib/delivery';
+import { examples, matchExample } from '../../lib/examples';
+import ArrowRight from '@lucide/astro/icons/arrow-right';
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+import Code from '@lucide/astro/icons/code';
+import Wallet from '@lucide/astro/icons/wallet';
+import Coffee from '@lucide/astro/icons/coffee';
+import GraduationCap from '@lucide/astro/icons/graduation-cap';
+interface Props {
+  locale: Locale;
+}
+export const getStaticPaths = bothPages;
+const { locale } = Astro.props;
+const t = translate(locale);
+const href = (path: string) => local(path, locale);
+const title = t('Your personal AI agent.', '你的个人 AI 搭档。');
+const description = t(
+  'A private, extensible workspace for the things you care about.',
+  '在自己的工作空间里，用 AI 管理工作、学习和生活。',
+);
+const areas = [
+  {
+    id: 'github',
+    icon: Code,
+    name: t('Development', '开发'),
+    summary: t(
+      'Review checks for a pull request before you comment.',
+      '先检查拉取请求的运行结果，再决定是否评论。',
+    ),
+  },
+  {
+    id: 'finance',
+    icon: Wallet,
+    name: t('Finances', '财务'),
+    summary: t(
+      'Spot a duplicate transaction before saving the next batch.',
+      '保存下一批交易前，先找出重复记录。',
+    ),
+  },
+  {
+    id: 'calendar',
+    icon: Coffee,
+    name: t('Personal', '个人'),
+    summary: t('Find an open day in the week ahead.', '查看未来一周，找出空闲的一天。'),
+  },
+  {
+    id: 'library',
+    icon: GraduationCap,
+    name: t('Study', '学习'),
+    summary: t(
+      'Trace a claim in your notes back to a passage in the reading.',
+      '回到阅读材料里，找到笔记中一条论点的出处。',
+    ),
+  },
+];
+const components = examples(locale).map((example) => {
+  const official = registry?.entries.some((entry) => matchExample(entry, locale)?.id === example.id);
+  return {
+    ...example,
+    official,
+    link: official ? href('/marketplace/' + example.id) : org + '/comp-' + example.id,
+  };
+});
+const links = [
+  [org + '/aides-app', 'GitHub'],
+  [href('/developers'), t('Developer documentation', '开发者文档')],
+  [org + '/template-comp-repo', t('Create a component', '创建组件')],
+];
+---
+
+<Page title={title} description={description}>
+  <Fragment slot="head">
+    <script
+      type="application/ld+json"
+      is:inline
+      set:html={JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'SoftwareApplication',
+        name: 'Aides',
+        operatingSystem: 'macOS',
+        applicationCategory: 'ProductivityApplication',
+        description,
+        url: 'https://aides.dev/',
+      })}
+    />
+  </Fragment>
+  <section class="hero dots">
+    <div class="wrap">
+      <h1>{title}</h1>
+      <p class="lead">{description}</p>
+      <Download />
+      <figure>
+        <Shot
+          name="workspace"
+          alt={t(
+            'Aides on macOS with an example Area and installed components',
+            'macOS 上的 Aides，示例领域内已安装组件',
+          )}
+          eager
+        />
+        <figcaption>
+          {t(
+            'Preview workspace with sample data. New workspaces start with no components.',
+            '演示工作区使用合成数据。新工作区没有预装组件。',
+          )}
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+  <section class="chapter wrap">
+    <div class="eyebrow">{t('Areas', '领域')}</div>
+    <h2>{t('A space for every part of your life.', '每件事，都有自己的空间。')}</h2>
+    <p class="sub">
+      {t(
+        'Keep related chats, projects and tools together. Switch Areas to focus on the work at hand.',
+        '把相关的聊天、项目和工具放在一起。切换领域，专注眼前这件事。',
+      )}
+    </p>
+    <Gallery id="areas" items={areas} label={t('Example Areas', '示例领域')} />
+  </section>
+  <section class="chapter wrap">
+    <div class="eyebrow">{t('Components', '组件')}</div>
+    <h2>{t('Make Aides your own.', '按需添加你用得上的功能。')}</h2>
+    <div class="line">
+      <p class="sub">
+        {t(
+          'Add a skill, connect a resource or open a native view. Choose what each Area can access.',
+          '添加技能、连接资源，或打开原生视图。每个领域能访问什么，由你选择。',
+        )}
+      </p>
+      <a class="textlink" href={href('/marketplace')}>
+        {t('Explore Marketplace', '浏览组件市场')}
+        <ArrowRight size={17} />
+      </a>
+    </div>
+    <Gallery id="components" label={t('Example components', '组件示例')} items={components} />
+  </section>
+  <section class="chapter wrap">
+    <div class="eyebrow">{t('Models', '模型')}</div>
+    <h2>{t('Choose your models. Control your data.', '模型由你选择，数据由你掌握。')}</h2>
+    <div class="twins">
+      <div>
+        <p>
+          {t(
+            'Run a local model on the Mac hosting your workspace, or connect a cloud model. Cloud providers receive the content included in each request.',
+            '在工作区所在的 Mac 上运行本地模型，或连接云端模型。云端服务商会收到请求所含内容。',
+          )}
+        </p>
+        <a class="textlink" href={href('/docs/models')}>
+          {t('Set up a model', '设置模型')}
+          <ArrowRight size={16} />
+        </a>
+        <Shot name="models" alt={t('Aides model settings', 'Aides 模型设置')} />
+      </div>
+      <div>
+        <p>
+          {t(
+            'Bind specific resources to an Area. Review the destination before you approve an action. External services may receive data as part of that action.',
+            '按领域绑定具体资源，批准操作前核对目标。外部服务可能会收到操作所需的数据。',
+          )}
+        </p>
+        <a class="textlink" href={href('/privacy')}>
+          {t('Read about privacy', '了解隐私')}
+          <ArrowRight size={16} />
+        </a>
+        <Shot name="permissions" alt={t('Component settings for the Studio Area', 'Studio 领域的组件设置')} />
+      </div>
+    </div>
+  </section>
+  <section class="chapter wrap line">
+    <div>
+      <div class="eyebrow">{t('Open source', '开源')}</div>
+      <h2>{t('Built in the open.', '从源码到组件，一起参与。')}</h2>
+      <p class="sub">
+        {t(
+          'Read the source, fork a component or choose Use this template on GitHub to build and publish your own.',
+          '阅读源码、Fork 组件，或在 GitHub 选择 Use this template 开始创建并独立发布。',
+        )}
+      </p>
+    </div>
+    <div class="outlets">
+      {links.map(([url, label]) => (
+        <a class="textlink" href={url}>
+          {label}
+          {url.startsWith('/') ? <ArrowRight size={18} /> : <ArrowUpRight size={18} />}
+        </a>
+      ))}
+    </div>
+  </section>
+  <section class="closing dots">
+    <h2>{t('Get started with Aides', '开始使用 Aides')}</h2>
+    <Download />
+  </section>
+</Page>

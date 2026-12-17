@@ -1,0 +1,91 @@
+---
+import { localeOf, translate } from '../lib/i18n';
+import Shot from './Shot.astro';
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+import ArrowRight from '@lucide/astro/icons/arrow-right';
+import type BookOpen from '@lucide/astro/icons/book-open';
+interface Props {
+  id: string;
+  items: {
+    name: string;
+    id: string;
+    summary: string;
+    icon: typeof BookOpen;
+    link?: string;
+    official?: boolean;
+  }[];
+  label: string;
+}
+const { items, id, label } = Astro.props;
+const t = translate(localeOf(Astro.url.pathname));
+---
+
+<div class={'gallery ' + id}>
+  <div class="choices" aria-label={label}>
+    {items.map(({ name, id: key, icon: Icon }, i) => (
+      <button id={id + '-tab-' + key} data-index={i} aria-controls={id + '-' + key}>
+        <Icon size={17} />
+        {name}
+      </button>
+    ))}
+  </div>
+  <div class="panels">
+    {items.map(({ id: key, name, summary, link, official }) => (
+      <section class="scene" id={id + '-' + key} aria-labelledby={id + '-tab-' + key}>
+        <div class="scene-copy">
+          <strong>{name}</strong>
+          <p>{summary}</p>
+          {link && (
+            <a href={link} class="textlink">
+              {official ? (
+                <>
+                  {t('View component', '查看组件')} <ArrowRight size={15} />
+                </>
+              ) : (
+                <>
+                  {t('Source preview', '源码预览')} <ArrowUpRight size={15} />
+                </>
+              )}
+            </a>
+          )}
+        </div>
+        <Shot name={key} alt={name + ' · ' + summary} />
+      </section>
+    ))}
+  </div>
+</div>
+<script>
+  document.querySelectorAll('.gallery').forEach((gallery) => {
+    const tablist = gallery.querySelector('.choices')!;
+    tablist.setAttribute('role', 'tablist');
+    const tabs = [...tablist.querySelectorAll('button')];
+    function select(active: number) {
+      tabs.forEach((button, index) => {
+        const selected = index === active;
+        button.setAttribute('role', 'tab');
+        button.setAttribute('aria-selected', String(selected));
+        button.tabIndex = selected ? 0 : -1;
+        const pane = document.getElementById(button.getAttribute('aria-controls')!)!;
+        pane.hidden = !selected;
+        pane.setAttribute('role', 'tabpanel');
+      });
+    }
+    tabs.forEach((button, i) => {
+      button.onclick = () => select(i);
+      button.onkeydown = (e) => {
+        const next = {
+          ArrowRight: (i + 1) % tabs.length,
+          ArrowLeft: (i + tabs.length - 1) % tabs.length,
+          End: tabs.length - 1,
+          Home: 0,
+        }[e.key];
+        if (next !== undefined) {
+          e.preventDefault();
+          select(next);
+          tabs[next].focus();
+        }
+      };
+    });
+    select(0);
+  });
+</script>

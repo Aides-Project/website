@@ -1,0 +1,46 @@
+---
+import Page from '../../../layouts/Page.astro';
+import Notes from '../../../components/Notes.astro';
+import { bothPages, local, translate, formatDate, type Locale } from '../../../lib/i18n';
+import { notes, versionPath, github } from '../../../lib/delivery';
+interface Props {
+  locale: Locale;
+}
+export const getStaticPaths = bothPages;
+const { locale } = Astro.props;
+const t = translate(locale);
+---
+
+<Page
+  title={t('Changelog', '更新日志')}
+  description={t(
+    'Read about changes to Aides and find upgrade instructions by version.',
+    '按版本查看 Aides 变更记录和升级说明。',
+  )}
+>
+  <article class="reading bodypage">
+    <h1>{t('Changelog', '更新日志')}</h1>
+    <p class="sub">{t('What changed in Aides for Mac.', '了解 Mac 版 Aides 的变化。')}</p>
+    {notes.map((note) => (
+      <section>
+        <h2>
+          <a href={local(versionPath(note.version), locale)}>Aides {note.version}</a>
+        </h2>
+        <p>{formatDate(note.publishedAt, locale)}</p>
+        <Notes note={note} />
+      </section>
+    ))}
+    <section>
+      <h2>{t('Earlier releases', '早期版本')}</h2>
+      <p>
+        {t(
+          'Find the original releases, checksums and notes on GitHub.',
+          '前往 GitHub 查看原始发布、校验文件和更新说明。',
+        )}
+      </p>
+      <a href={github.replace('/latest', '')} class="textlink">
+        GitHub Releases ↗
+      </a>
+    </section>
+  </article>
+</Page>

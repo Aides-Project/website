@@ -1,0 +1,64 @@
+---
+import Page from '../../layouts/Page.astro';
+import { translate, local, bothPages, type Locale } from '../../lib/i18n';
+interface Props {
+  locale: Locale;
+}
+export const getStaticPaths = bothPages;
+const { locale } = Astro.props;
+const t = translate(locale);
+---
+
+<Page
+  title={t('Security', '安全')}
+  description={t(
+    'Check package sources, understand host controls and handle sensitive reports.',
+    '核对软件包来源，了解主机控制和敏感报告的处理方式。',
+  )}
+>
+  <article class="bodypage reading">
+    <h1>{t('Security', '安全')}</h1>
+    <p class="sub">
+      {t(
+        'Verify the publisher, then decide what each installation can do.',
+        '先核实发布者，再决定每个安装实例可以执行哪些操作。',
+      )}
+    </p>
+    <section>
+      <h2>{t('Software updates', '软件更新')}</h2>
+      <p>
+        {t(
+          'Check the release channel and checksum for your exact build. The stable download channel requires Developer ID signing and Apple notarization. Sparkle-enabled clients check signatures before installing an update. Older GitHub packages may have different signing status. Stop on a verification warning.',
+          '请核对实际版本的发布渠道和校验值。稳定下载渠道要求 Developer ID 签名与 Apple 公证。启用 Sparkle 的客户端在安装更新前检查签名。早期 GitHub 包的签名状态可能不同。遇到验证警告时请停止。',
+        )}
+      </p>
+    </section>
+    <section>
+      <h2>{t('Components and permissions', '组件与权限')}</h2>
+      <p>
+        {t(
+          'A compatible App Server checks the signed official catalog, repository identity and ZIP digest. Check the source of community and local packages independently. A familiar name alone tells you little about a publisher. Installing a package grants no resource access.',
+          '兼容的 App Server 会检查官方目录签名、仓库身份与 ZIP 摘要。社区包和本地包需要独立核实来源。同名组件可能来自不同发布者。安装不会授予资源访问权。',
+        )}
+      </p>
+      <p>
+        {t(
+          'The host checks bindings, policy and approval before operations. Native views request declared actions. Supported scripts run in a restricted process. Local review can help assess an operation, while mandatory approval still requires a person. Deny unexpected requests and review the receipts.',
+          '执行操作前，主机会核对绑定、策略与审批。原生视图请求已声明的操作。受支持的脚本在受限进程中运行。本地审查可协助判断风险，强制审批仍需本人确认。请拒绝异常请求并核对回执。',
+        )}
+      </p>
+      <a class="textlink" href={local('/docs/permissions', locale)}>
+        {t('Check operation receipts →', '核对操作回执 →')}
+      </a>
+    </section>
+    <section>
+      <h2>{t('Sensitive reports', '敏感问题报告')}</h2>
+      <p>
+        {t(
+          'Keep vulnerabilities, credentials and private workspace data out of public issues. No private reporting channel is listed here yet. Wait for a verified private channel before sharing sensitive details. If a credential may have leaked, revoke it at the provider and disconnect the affected account.',
+          '请勿在公开 Issue 中发布漏洞细节、凭据或私人工作区数据。本站暂未列出私密报告渠道。请在确认私密渠道可用后再提供敏感细节。如果凭据可能泄露，请先在服务商处撤销凭据并断开相关账户。',
+        )}
+      </p>
+    </section>
+  </article>
+</Page>

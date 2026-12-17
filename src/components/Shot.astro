@@ -1,0 +1,60 @@
+---
+import '../styles/shot.css';
+import { existsSync } from 'node:fs';
+import sharp from 'sharp';
+import { localeOf, translate } from '../lib/i18n';
+import Expand from '@lucide/astro/icons/expand';
+interface Props {
+  name: string;
+  alt: string;
+  eager?: boolean;
+}
+const { name, alt, eager = false } = Astro.props;
+const t = translate(localeOf(Astro.url.pathname));
+const path = '/screenshots/' + name + '.webp';
+const available = existsSync('public' + path);
+const { width, height } = available ? await sharp('public' + path).metadata() : { width: 0, height: 0 };
+const widths = import.meta.env.DEV ? [] : [640, 1160].filter((w) => w < width);
+const srcset = [
+  ...widths.map((w) => '/screenshots/' + name + '-' + w + '.webp ' + w + 'w'),
+  path + ' ' + width + 'w',
+].join(',');
+---
+
+{available && (
+  <a class="shot" href={path} aria-label={t('Enlarge', '放大') + ' · ' + alt}>
+    <img
+      src={path}
+      alt={alt}
+      width={width}
+      height={height}
+      loading={eager ? 'eager' : 'lazy'}
+      fetchpriority={eager ? 'high' : 'auto'}
+      srcset={srcset}
+      sizes={eager ? '(min-width: 1160px) 1040px, 94vw' : '(min-width: 960px) 760px, 94vw'}
+    />
+    <span>
+      <Expand size={17} />
+    </span>
+  </a>
+)}
+<script>
+  const modal = document.createElement('dialog');
+  modal.className = 'zoom';
+  const close = document.createElement('button');
+  const image = new Image();
+  close.textContent = '×';
+  close.setAttribute('aria-label', document.documentElement.lang === 'en' ? 'Close' : '关闭');
+  modal.append(close, image);
+  document.body.append(modal);
+  modal.onclick = () => modal.close();
+  document.querySelectorAll<HTMLAnchorElement>('a.shot').forEach((a) => {
+    a.onclick = (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      image.src = a.href;
+      image.alt = a.querySelector('img')!.alt;
+      modal.showModal();
+    };
+  });
+</script>

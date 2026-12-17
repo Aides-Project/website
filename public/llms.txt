@@ -1,0 +1,27 @@
+# Aides
+
+> A personal AI workspace for macOS. The host Mac manages model access, components and approvals.
+
+## User guides
+
+- [Start using Aides](https://aides.dev/docs/getting-started)
+- [Components and bindings](https://aides.dev/docs/components)
+- [Permissions and operation receipts](https://aides.dev/docs/permissions)
+- [简体中文](https://aides.dev/zh/docs)
+
+## Component development
+
+- [Build a Skill](https://aides.dev/developers/getting-started)
+- [Manifest](https://aides.dev/developers/components/manifest.md)
+- [Operation permissions](https://aides.dev/developers/components/permissions.md)
+- [Host reference](https://aides.dev/developers/reference)
+- [Examples](https://aides.dev/developers/examples)
+- [Publishing](https://aides.dev/developers/publishing)
+- [Source and tools](https://github.com/Aides-Project/components)
+
+## Version 1 schemas
+
+- [Component](https://aides.dev/schemas/v1/component.json)
+- [Connector](https://aides.dev/schemas/v1/connector.json)
+- [Value shape](https://aides.dev/schemas/v1/shape.json)
+- [Native pages](https://aides.dev/schemas/v1/ui.json)

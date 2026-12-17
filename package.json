@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "astro dev",
     "check": "astro check",
-    "build": "astro build && pagefind --site dist && node scripts/headers.mjs",
+    "build": "astro build && node scripts/images.mjs && pagefind --site dist && node scripts/headers.mjs",
     "preview": "node scripts/preview.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

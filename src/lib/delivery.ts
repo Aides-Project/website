@@ -1,0 +1,76 @@
+import source from '../data/releases.json';
+import catalog from '../data/registry.json';
+import type { Locale } from './i18n';
+export type Release = {
+  schemaVersion: number;
+  version: string;
+  build: number;
+  publishedAt: string;
+  minimumSystemVersion: string;
+  architecture: string;
+  filename: string;
+  sizeBytes: number;
+  sha256: string;
+  downloadURL: string;
+  checksumsURL: string;
+  releaseNotesURL: string;
+};
+export type Changes = Record<'added' | 'improved' | 'fixed' | 'upgrade', string[]>;
+export type Note = { version: string; tag: string; commit: string; publishedAt: string } & Record<
+  Locale,
+  Changes
+>;
+export type Operation = {
+  connector: string;
+  operation: string;
+  effects: string[];
+  availability: string[];
+  adapter: string;
+  resources: string[];
+  connection?: string;
+  destination?: string;
+  program?: string;
+};
+export type Component = {
+  id: string;
+  name: string;
+  description: string;
+  category: string;
+  repository: string;
+  ownerID: number;
+  repositoryID: number;
+  version: string;
+  minAidesVersion: string;
+  filename: string;
+  size: number;
+  digest: string;
+  commit: string;
+  license?: string;
+  entries: { kind: string; id: string }[];
+  capabilities: Operation[];
+};
+type Catalog = { revision: number; issuedAt: string; expiresAt: string; entries: Component[] };
+type Publication = { catalog: Catalog | null; installEnabled: boolean };
+export const releases: Release[] = source.releases;
+export const notes: Note[] = [...(source.notes as Note[])].sort((a, b) =>
+  b.publishedAt.localeCompare(a.publishedAt),
+);
+export const current = releases.find((r) => r.version === source.latest);
+export const { catalog: registry, installEnabled } = catalog as Publication;
+export function size(bytes: number) {
+  return (bytes / 1024 ** 2).toFixed(1) + ' MiB';
+}
+export function installLink(id: string, source: Publication) {
+  if (
+    !source.installEnabled ||
+    !source.catalog?.entries.some((entry) => entry.id === id) ||
+    !/^[a-z][a-z0-9_-]{0,63}$/.test(id)
+  )
+    return;
+  return 'aides://install/' + id;
+}
+export const download = '/download';
+export const github = 'https://github.com/Aides-Project/aides-app/releases/latest';
+export function versionPath(version: string) {
+  return '/changelog/' + version;
+}

@@ -3,7 +3,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { extname, resolve, sep } from 'node:path';
 
 const root = resolve('dist');
-const headers = Object.fromEntries(
+const headers = () => Object.fromEntries(
   readFileSync('dist/_headers', 'utf8')
     .split('/_astro/*')[0]
     .trim()
@@ -49,7 +49,7 @@ createServer((req, res) => {
   );
   const result = match || resolve(root, path.startsWith('/zh/') ? 'zh/404.html' : '404.html');
   res.writeHead(match ? 200 : 404, {
-    ...headers,
+    ...headers(),
     'X-Robots-Tag': 'noindex, nofollow',
     'Content-Type': mime[extname(result)] || 'application/octet-stream',
   });

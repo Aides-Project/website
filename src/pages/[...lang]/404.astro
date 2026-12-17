@@ -1,0 +1,38 @@
+---
+import Page from '../../layouts/Page.astro';
+import { bothPages, local, translate, type Locale } from '../../lib/i18n';
+interface Props {
+  locale: Locale;
+}
+export const getStaticPaths = bothPages;
+const { locale } = Astro.props;
+const t = translate(locale);
+---
+
+<Page
+  title={t('Page not found', '未找到页面')}
+  description={t('Return to the Aides homepage or search the guides.', '返回 Aides 首页或搜索指南。')}
+  error
+>
+  <article class="reading bodypage">
+    <div class="eyebrow">404</div>
+    <h1>{t('Page not found', '未找到页面')}</h1>
+    <p>
+      {t(
+        'The page may have moved. For a component, check the current catalog.',
+        '页面可能已移动。若要查找组件，请查看当前目录。',
+      )}
+    </p>
+    <div class="actions">
+      <a class="button" href={local('/', locale)}>
+        {t('Back home', '返回首页')}
+      </a>
+      <a class="button light" href={local('/marketplace', locale)}>
+        {t('Marketplace', '组件市场')}
+      </a>
+      <button class="button light js-only" data-search>
+        {t('Search', '搜索')}
+      </button>
+    </div>
+  </article>
+</Page>

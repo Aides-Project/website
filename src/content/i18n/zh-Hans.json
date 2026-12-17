@@ -1,0 +1,12 @@
+{
+  "skipLink.label": "跳到正文",
+  "search.label": "搜索",
+  "menuButton.accessibleLabel": "菜单",
+  "sidebarNav.accessibleLabel": "文档导航",
+  "tableOfContents.onThisPage": "本页目录",
+  "tableOfContents.overview": "概览",
+  "page.editLink": "在 GitHub 编辑此页",
+  "page.previousLink": "上一篇",
+  "page.nextLink": "下一篇",
+  "heading.anchorLabel": "跳到「{{title}}」"
+}

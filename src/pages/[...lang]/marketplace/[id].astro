@@ -1,0 +1,197 @@
+---
+import Page from '../../../layouts/Page.astro';
+import Shot from '../../../components/Shot.astro';
+import { local, bothPages, translate, type Locale } from '../../../lib/i18n';
+import { registry, installEnabled, installLink, type Component } from '../../../lib/delivery';
+import { matchExample, category } from '../../../lib/examples';
+import Box from '@lucide/astro/icons/box';
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+export function getStaticPaths() {
+  return bothPages().flatMap((p) =>
+    (registry?.entries || []).map((item) => ({
+      params: { ...p.params, id: item.id },
+      props: { ...p.props, item },
+    })),
+  );
+}
+interface Props {
+  locale: Locale;
+  item: Component;
+}
+const { locale, item } = Astro.props;
+const t = translate(locale);
+const demo = matchExample(item, locale);
+const Icon = demo?.icon || Box;
+const effect: Record<string, string> = {
+  read: t('read', '读取'),
+  create: t('create', '创建'),
+  update: t('update', '修改'),
+  delete: t('delete', '删除'),
+  execute: t('run a program', '执行程序'),
+  outbound: t('send data externally', '向外部发送数据'),
+};
+const link = installLink(item.id, { catalog: registry, installEnabled });
+const repo = 'https://github.com/' + item.repository;
+const description = demo?.summary || item.description;
+---
+
+<Page title={item.name + ' · ' + t('Marketplace', '组件市场')} description={description}>
+  <article class="reading bodypage">
+    <a href={local('/marketplace', locale)} class="crumb">
+      ← {t('Marketplace', '组件市场')}
+    </a>
+    <div class="eyebrow">
+      {t('Official', '官方')} · {category(item.category, locale)} · {item.version}
+    </div>
+    <h1>
+      <Icon size={38} /> {item.name}
+    </h1>
+    <p class="sub">{description}</p>
+    <p>
+      {t('Requires', '要求')} Aides {item.minAidesVersion}+
+    </p>
+    <div class="actions">
+      {!link && (
+        <a
+          class="button"
+          href={'https://registry.aides.dev/packages/' + item.id + '/' + item.version + '/' + item.filename}
+        >
+          {t('Download ZIP', '下载 ZIP')}
+        </a>
+      )}{' '}
+      {link && (
+        <a class="button" href={link}>
+          {t('Open in Aides', '在 Aides 中打开')}
+        </a>
+      )}
+      <a class="button light" href={repo}>
+        GitHub <ArrowUpRight size={16} />
+      </a>
+    </div>
+    <p>
+      {link
+        ? t('Didn’t open?', '没有打开？')
+        : t('Direct opening needs a compatible release.', '直接打开需要兼容的软件版本。')}{' '}
+      <a href={local('/download', locale)}>{t('Get Aides', '获取 Aides')}</a>
+      {link
+        ? t(' or search in Settings → Components.', '，或在「设置 → 组件」搜索。')
+        : t(
+            ' and verify the ZIP against the SHA-256 below. Import it in Settings → Components as a local copy. Local copies need manual updates and keep a separate identity from official catalog installs.',
+            '，对照下方 SHA-256 校验 ZIP。在「设置 → 组件」中将它导入为本地副本。本地副本需要手动更新，与官方目录安装的实例相互独立。',
+          )}
+    </p>
+    {demo && (
+      <section>
+        <h2>{t('Use in an Area', '在领域中使用')}</h2>
+        <p>{demo.guide}</p>
+        <figure>
+          <Shot name={item.id} alt={description} />
+          <figcaption>
+            {t(
+              'Native preview with sample data, captured using local packages.',
+              '原生界面预览，使用本地组件和合成数据。',
+            )}
+          </figcaption>
+        </figure>
+      </section>
+    )}
+    <section>
+      <h2>{t('What’s included', '包含的入口')}</h2>
+      <dl>
+        {item.entries.map((x) => (
+          <>
+            <dt>{x.kind[0].toUpperCase() + x.kind.slice(1)}</dt>
+            <dd>
+              <code>{x.id}</code>
+            </dd>
+          </>
+        ))}
+      </dl>
+    </section>
+    <section>
+      <h2>{t('Permissions and dependencies', '权限与依赖')}</h2>
+      <p>
+        {t(
+          'After confirming installation, open Area Settings → Add Components. Choose the account or resource and review each requested action. The host checks access again at run time.',
+          '确认安装后，打开「区域设置 → 添加组件」，选择账户或资源并检查每项请求。宿主会在执行时再次核验权限。',
+        )}
+      </p>
+      {item.capabilities.length ? (
+        <dl>
+          {item.capabilities.map((op) => (
+            <>
+              <dt>
+                <code>
+                  {op.connector} / {op.operation}
+                </code>
+              </dt>
+              <dd>
+                {op.effects.map((e) => effect[e] || e).join(t(', ', '、'))}
+                <br />
+                <span class="fine">
+                  {[op.adapter, ...op.resources, op.connection, op.destination, op.program]
+                    .filter(Boolean)
+                    .join(' · ')}
+                  <br />
+                  {t('Callers', '调用方')} · {op.availability.join(', ')}
+                </span>
+              </dd>
+            </>
+          ))}
+        </dl>
+      ) : (
+        <p>
+          {t(
+            'No connector operations are declared. Check the model and any references you include before sending.',
+            '未声明连接器操作。发送前仍需核对所选模型和引用内容。',
+          )}
+        </p>
+      )}
+      <a class="textlink" href={local('/docs/permissions', locale)}>
+        {t('Review permissions and receipts →', '了解权限和回执 →')}
+      </a>
+    </section>
+    <section>
+      <h2>{t('Source and version', '来源与版本')}</h2>
+      <dl>
+        <dt>{t('Repository', '仓库')}</dt>
+        <dd>
+          <a href={repo}>{item.repository}</a>
+        </dd>
+        <dt>{t('Version', '版本')}</dt>
+        <dd>
+          <a href={repo + '/tree/' + item.commit}>{item.version}</a> ·{' '}
+          <a href={repo + '/commits/' + item.commit}>{t('Changes', '变更记录')}</a>
+        </dd>
+        {item.license && (
+          <>
+            <dt>{t('License', '许可')}</dt>
+            <dd>{item.license}</dd>
+          </>
+        )}
+        <dt>SHA-256</dt>
+        <dd>
+          <code>{item.digest}</code>
+        </dd>
+      </dl>
+    </section>
+  </article>
+</Page>
+<style>
+  figure {
+    margin-top: 2rem !important;
+  }
+  figcaption {
+    text-align: center;
+    margin-top: 1.3rem !important;
+  }
+  dt {
+    overflow-wrap: anywhere;
+  }
+  h1 {
+    display: flex;
+    align-items: center;
+    gap: 0.95rem;
+    overflow-wrap: anywhere;
+  }
+</style>

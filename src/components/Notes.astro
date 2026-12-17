@@ -1,0 +1,39 @@
+---
+import { localeOf, translate } from '../lib/i18n';
+import type { Note } from '../lib/delivery';
+interface Props {
+  note: Note;
+}
+const { note } = Astro.props;
+const locale = localeOf(Astro.url.pathname);
+const t = translate(locale);
+const sections = {
+  added: t('Added', '新增'),
+  improved: t('Improved', '改进'),
+  fixed: t('Fixed', '修复'),
+  upgrade: t('Before you update', '升级须知'),
+};
+---
+
+{(Object.keys(sections) as Array<keyof typeof sections>).map((key) => {
+  const lines = note[locale][key];
+  return lines?.length ? (
+    <div class="changes">
+      <h3>{sections[key]}</h3>
+      <ul>
+        {lines.map((line) => (
+          <li>{line}</li>
+        ))}
+      </ul>
+    </div>
+  ) : null;
+})}
+<style>
+  .changes h3 {
+    margin-top: 1.8rem;
+    font-size: 1.1rem;
+  }
+  .changes ul {
+    margin-top: 0.45rem;
+  }
+</style>

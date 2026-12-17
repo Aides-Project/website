@@ -1,0 +1,62 @@
+---
+import Page from '../../../layouts/Page.astro';
+import Notes from '../../../components/Notes.astro';
+import Release from '../../../components/Release.astro';
+import { bothPages, local, translate, formatDate, org, type Locale } from '../../../lib/i18n';
+import { notes, releases, current, type Note } from '../../../lib/delivery';
+export function getStaticPaths() {
+  return bothPages().flatMap((p) =>
+    notes.map((note) => ({ params: { ...p.params, version: note.version }, props: { ...p.props, note } })),
+  );
+}
+interface Props {
+  note: Note;
+  locale: Locale;
+}
+const { locale, note } = Astro.props;
+const t = translate(locale);
+const release = releases.find((r) => r.version === note.version);
+---
+
+<Page
+  title={'Aides ' + note.version}
+  description={t('Release notes for Aides ', 'Aides 更新说明 · ') + note.version}
+>
+  <article class="reading bodypage">
+    <a class="crumb" href={local('/changelog', locale)}>
+      ← {t('Changelog', '更新日志')}
+    </a>
+    <h1>Aides {note.version}</h1>
+    <p>
+      {formatDate(note.publishedAt, locale)} ·{' '}
+      <a href={org + '/aides-app/' + (note.tag ? 'tree/' + note.tag : 'commit/' + note.commit)}>
+        {t('Source', '源码')} ↗
+      </a>
+    </p>
+    <Notes note={note} />
+    <section>
+      <h2>{t('Installation', '安装')}</h2>
+      <a class="textlink" href={local('/docs/permissions', locale)}>
+        {t('Back up your workspace →', '备份工作区 →')}
+      </a>
+      {release ? (
+        <>
+          {release !== current && (
+            <p>
+              {t(
+                'Historical version. Check data compatibility before installing.',
+                '历史版本，安装前请核对数据兼容性。',
+              )}
+            </p>
+          )}
+          <Release release={release} />
+        </>
+      ) : (
+        <p>{t('No verified download here for this version.', '本站暂未提供该版本的已验证安装包。')}</p>
+      )}
+      <a class="textlink" href={local('/download', locale)}>
+        {t('Current download options →', '查看当前下载选项 →')}
+      </a>
+    </section>
+  </article>
+</Page>

@@ -10,3 +10,8 @@ src/data/
 public/schemas/
 public/developers/
 scripts/sync-*
+.cloudflare
+tests/registry-vectors.json
+scripts/upstream/
+cloudflare.config.ts
+tests/release-vectors.json

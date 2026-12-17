@@ -1,0 +1,79 @@
+---
+import Page from '../../layouts/Page.astro';
+import { translate, local, bothPages, type Locale } from '../../lib/i18n';
+interface Props {
+  locale: Locale;
+}
+export const getStaticPaths = bothPages;
+const { locale } = Astro.props;
+const t = translate(locale);
+---
+
+<Page
+  title={t('Privacy', '隐私')}
+  description={t(
+    'Where Aides stores information and what can leave your Mac.',
+    '了解 Aides 如何存储信息，以及哪些数据可能离开 Mac。',
+  )}
+>
+  <article class="bodypage reading">
+    <h1>{t('Privacy', '隐私')}</h1>
+    <p class="sub">
+      {t(
+        'The Mac running the App Server hosts your workspace. The model, component and service you choose determine which information travels beyond it.',
+        '工作区由运行 App Server 的 Mac 托管。哪些信息会离开这台 Mac，取决于你选择的模型、组件和服务。',
+      )}
+    </p>
+    <section>
+      <h2>{t('The host Mac', '主机 Mac')}</h2>
+      <p>
+        {t(
+          'Chats, settings, managed files, datasets, bindings and operation receipts live in the host workspace. Paired devices send requests to that host and can receive authorized content. Check Settings → Server & Devices to see the current server and revoke devices you no longer use.',
+          '聊天、设置、受管理文件、数据集、绑定和操作回执保存在主机工作区。配对设备向主机发送请求，并可接收获准查看的内容。在「设置 → 服务器与设备」查看当前服务器，撤销不再使用的设备。',
+        )}
+      </p>
+    </section>
+    <section>
+      <h2>{t('Models and services', '模型与外部服务')}</h2>
+      <p>
+        {t(
+          'Local MLX inference runs on the host. Downloading a model contacts the model source. When you choose a cloud model, its provider receives the selected prompt and any permitted history, preferences or reference material included in the request. The provider’s terms govern its handling of that content.',
+          '本地 MLX 推理在主机上进行。下载模型时会联系模型来源。选择云端模型后，服务商会收到本次消息和请求中获准加入的历史、偏好及参考资料。服务商按其条款处理这些内容。',
+        )}
+      </p>
+      <p>
+        {t(
+          'Components can request access to specific accounts, datasets or folders. An external operation can send information to another service even when you use a local model. Review the destination, fields and effects before granting access.',
+          '组件可请求访问特定账户、数据集或文件夹。即使使用本地模型，外部操作仍可能向其他服务发送信息。授权前请核对目标、字段及影响。',
+        )}
+      </p>
+    </section>
+    <section>
+      <h2>{t('Website, downloads and updates', '网站、下载与更新')}</h2>
+      <p>
+        {t(
+          'You can read this site without signing in. Search runs in your browser. The site downloads a search index and keeps your theme choice in browser storage. We use no advertising or session replay scripts. Marketplace links pass only a component ID to the app.',
+          '本站无需登录。搜索在浏览器内进行，网站会下载搜索索引，并在浏览器存储中保留外观选择。本站不使用广告或会话录制脚本。组件市场链接只向应用传递组件 ID。',
+        )}
+      </p>
+      <p>
+        {t(
+          'Cloudflare handles site and distribution requests. GitHub serves project pages, community releases and older update paths. These services receive normal connection information such as IP address, requested path and browser or client headers, and may keep operational or security logs. Aides can check for software and component updates automatically.',
+          'Cloudflare 处理网站和分发请求。GitHub 提供项目页面、社区发布和旧的更新入口。这些服务会收到 IP 地址、请求路径、浏览器或客户端请求头等连接信息，并可能保留运行或安全日志。Aides 可以自动检查软件和组件更新。',
+        )}
+      </p>
+    </section>
+    <section>
+      <h2>{t('Export and removal', '导出与移除')}</h2>
+      <p>
+        {t(
+          'Export a collection from Workspace data before deleting managed copies. Disconnect accounts and revoke bindings to stop future access. Uninstalling a component can leave datasets behind. Removing a document copy keeps its external original. Archiving a chat retains the chat. For data already sent to a provider, use that service’s controls.',
+          '删除受管理的副本前，请先在「工作区数据」导出集合。断开账户并撤销绑定可以阻止后续访问。卸载组件后数据集可能仍会保留。删除文档副本会保留外部原件，归档聊天也会保留原对话。已经发送给服务商的数据需通过相应服务管理。',
+        )}
+      </p>
+      <a class="textlink" href={local('/docs/permissions', locale)}>
+        {t('Permissions and backups →', '权限与备份 →')}
+      </a>
+    </section>
+  </article>
+</Page>

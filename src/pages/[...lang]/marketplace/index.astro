@@ -1,0 +1,239 @@
+---
+import Page from '../../../layouts/Page.astro';
+import { bothPages, local, translate, formatDate, type Locale } from '../../../lib/i18n';
+import { registry } from '../../../lib/delivery';
+import { matchExample, category } from '../../../lib/examples';
+import Box from '@lucide/astro/icons/box';
+import Search from '@lucide/astro/icons/search';
+import ArrowRight from '@lucide/astro/icons/arrow-right';
+interface Props {
+  locale: Locale;
+}
+export const getStaticPaths = bothPages;
+const { locale } = Astro.props;
+const t = translate(locale);
+const items = registry?.entries || [];
+const categories = [...new Set(items.map((x) => x.category))];
+const description = t(
+  'Find official components for your workspace. Choose resources and permissions in Aides.',
+  '为工作区寻找官方组件。在 Aides 中选择资源与权限。',
+);
+---
+
+<Page title={t('Marketplace', '组件市场')} description={description}>
+  <article class="wrap bodypage catalog">
+    <h1>{t('Marketplace', '组件市场')}</h1>
+    <p class="sub">{description}</p>
+    {items.length ? (
+      <>
+        <div class="filter js-only">
+          <label>
+            <Search size={18} />
+            <input
+              id="query"
+              type="search"
+              maxlength="120"
+              aria-label={t('Search components', '搜索组件')}
+              placeholder={t('Search components…', '搜索组件…')}
+            />
+          </label>
+          <select id="category" aria-label={t('Category', '分类')}>
+            <option value="">{t('All categories', '全部分类')}</option>
+            {categories.map((x) => (
+              <option value={x}>{category(x, locale)}</option>
+            ))}
+          </select>
+          <button id="clear" class="plain">
+            {t('Clear filters', '清除筛选')}
+          </button>
+        </div>
+        <p role="status" id="no-match" hidden>
+          {t(
+            'No matches. Try another term or clear the filters.',
+            '没有匹配的组件，请更换关键词或清除筛选。',
+          )}
+        </p>
+        {items.map((item) => {
+          const demo = matchExample(item, locale),
+            Icon = demo?.icon || Box;
+          return (
+            <a
+              class="entry"
+              href={local('/marketplace/' + item.id, locale)}
+              data-category={item.category}
+              data-searchable={[item.id, item.name, item.description, demo?.summary].join(' ')}
+            >
+              <span class="glyph">
+                <Icon size={25} />
+              </span>
+              <div>
+                <h2>{item.name}</h2>
+                <p>{demo?.summary || item.description}</p>
+                <span class="fine">
+                  {[...new Set(item.entries.map((x) => x.kind[0].toUpperCase() + x.kind.slice(1)))].join(
+                    ' · ',
+                  )}
+                </span>
+              </div>
+              <span class="fine">
+                {category(item.category, locale)} · {item.version}
+              </span>
+              <ArrowRight size={20} />
+            </a>
+          );
+        })}
+        {registry && (
+          <p class="fine">
+            {t('Catalog revision', '目录修订号')} {registry.revision} ·{' '}
+            {formatDate(registry.issuedAt, locale)}
+          </p>
+        )}
+      </>
+    ) : (
+      <section>
+        <Box size={34} />
+        <h2>
+          {registry
+            ? t('No official components have been released yet.', '官方组件尚未发布。')
+            : t('The catalog is temporarily unavailable.', '暂时无法获取组件目录。')}
+        </h2>
+        <p>
+          {t(
+            'Check back later. You can still import a local ZIP or connect a community repository.',
+            '请稍后再试。你仍可以导入本地 ZIP 或连接社区仓库。',
+          )}
+        </p>
+      </section>
+    )}
+    <section>
+      <h2>{t('Bring your own component', '使用自己的组件')}</h2>
+      <p>
+        {t(
+          'Install a trusted package from GitHub or a local file. Each installation keeps its own access settings.',
+          '从 GitHub 或本地文件安装可信的组件。每个安装实例单独管理访问权限。',
+        )}
+      </p>
+      <a class="textlink" href={local('/docs/components', locale)}>
+        {t('How to install and bind', '了解安装与绑定')} <ArrowRight size={16} />
+      </a>
+      <a class="textlink" href={local('/developers/getting-started', locale)}>
+        {t('Build a Skill', '创建技能')} <ArrowRight size={16} />
+      </a>
+    </section>
+  </article>
+</Page>
+<script>
+  const query = document.querySelector<HTMLInputElement>('#query');
+  if (query) {
+    const category = document.querySelector<HTMLSelectElement>('#category')!;
+    const rows = [...document.querySelectorAll<HTMLElement>('a[data-searchable]')];
+    const clear = document.querySelector<HTMLButtonElement>('#clear')!;
+    const url = new URL(location.href);
+    query.value = (url.searchParams.get('q') || '').slice(0, 120);
+    category.value = url.searchParams.get('category') || '';
+    if (category.selectedIndex === -1) category.value = '';
+    function update() {
+      const term = query!.value.toLowerCase().trim();
+      for (const row of rows)
+        row.hidden =
+          Boolean(category.value && category.value !== row.dataset.category) ||
+          !row.dataset.searchable!.toLowerCase().includes(term);
+      document.querySelector<HTMLElement>('#no-match')!.hidden = rows.some((row) => !row.hidden);
+      clear.hidden = !(category.value || query!.value);
+      for (const [key, value] of [
+        ['q', query!.value],
+        ['category', category.value],
+      ]) {
+        if (value) url.searchParams.set(key, value);
+        else url.searchParams.delete(key);
+      }
+      history.replaceState(null, '', url);
+      dispatchEvent(new Event('aides-filter'));
+    }
+    query.oninput = update;
+    category.onchange = update;
+    clear.onclick = () => {
+      query.value = '';
+      category.value = '';
+      update();
+      query.focus();
+    };
+    update();
+  }
+</script>
+<style>
+  .catalog {
+    max-width: 61rem;
+  }
+  .filter {
+    display: flex;
+    gap: 0.8rem;
+    flex-wrap: wrap;
+    margin: 2.7rem 0 2rem;
+  }
+  .filter label,
+  .filter select {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    background: var(--surface);
+    padding: 0.7rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 0.6rem;
+  }
+  .filter label {
+    flex: 1;
+    min-width: min(100%, 18rem);
+  }
+  .filter input {
+    min-width: 0;
+    flex: 1;
+    outline: none;
+    border: none;
+    background: transparent;
+  }
+  .filter label:focus-within {
+    border-color: var(--blue);
+  }
+  .entry {
+    display: grid;
+    grid-template-columns: 3.2rem 1fr auto 1.4rem;
+    gap: 1.5rem;
+    align-items: center;
+    padding: 1.7rem 0.6rem;
+    text-decoration: none;
+    border-top: 1px solid var(--line);
+  }
+  .entry:hover {
+    background: var(--hover);
+  }
+  .bodypage .entry h2 {
+    font-size: 1.29rem;
+  }
+  .bodypage .entry p {
+    font-size: 1rem;
+    margin: 0.25rem 0;
+  }
+  .glyph {
+    border: 1px solid var(--line);
+    border-radius: 0.8rem;
+    background: var(--surface);
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+  }
+  @media (max-width: 45rem) {
+    .entry {
+      grid-template-columns: 2.6rem 1fr;
+      gap: 0.7rem;
+      align-items: start;
+      padding-inline: 0;
+    }
+    .entry > .fine {
+      grid-column: 2;
+    }
+    .entry > svg {
+      display: none;
+    }
+  }
+</style>

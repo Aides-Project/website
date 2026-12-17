@@ -1,0 +1,123 @@
+---
+import Page from '../../layouts/Page.astro';
+import Release from '../../components/Release.astro';
+import { bothPages, local, translate, type Locale } from '../../lib/i18n';
+import { current, releases, versionPath, size } from '../../lib/delivery';
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+interface Props {
+  locale: Locale;
+}
+export const getStaticPaths = bothPages;
+const { locale } = Astro.props;
+const t = translate(locale);
+const title = t('Download Aides', '下载 Aides');
+const history = releases.filter((release) => release !== current);
+---
+
+<Page
+  title={title}
+  description={t(
+    'Check Mac requirements, verify the download and open Aides for the first time.',
+    '查看 Mac 系统要求，校验下载文件并首次打开 Aides。',
+  )}
+>
+  <article class="reading bodypage">
+    <h1>{title}</h1>
+    {current ? (
+      <section>
+        <h2>Aides {current.version}</h2>
+        <Release release={current} summary />
+      </section>
+    ) : (
+      <>
+        <p class="sub">macOS 15+ · Apple silicon</p>
+        <div class="status">
+          <strong>{t('Download unavailable.', '暂无可用安装包。')}</strong>
+          <p>
+            {t(
+              'The signed and notarized download is not available here yet. The older GitHub build 0.5.0 uses ad hoc signing. Its DMG has no stapled notarization ticket. This version does not support installation links from the Marketplace.',
+              '本站暂未提供已签名并公证的安装包。GitHub 旧版 0.5.0 使用临时签名，DMG 未装订公证票据。此版本不支持组件市场的安装链接。',
+            )}
+          </p>
+          <p class="fine">
+            0.5.0 · SHA-256
+            <br />
+            <code>cbdd7b0ee84858047339c161129bc5ae2803fe430921fcd2e48e6e69cc4a453b</code>
+          </p>
+          <a href="#install">{t('View installation help', '查看安装帮助')}</a>
+          <a href="https://github.com/Aides-Project/aides-app/releases/tag/0.5.0" class="textlink">
+            {t('Aides 0.5.0 on GitHub', 'GitHub 上的 Aides 0.5.0')} <ArrowUpRight size={15} />
+          </a>
+        </div>
+      </>
+    )}
+    <section id="install">
+      <h2>{t('Install on a Mac', '在 Mac 上安装')}</h2>
+      <ol>
+        <li>
+          {t(
+            'Check the chip and macOS version under Apple menu → About This Mac. Allow extra storage if you plan to download local models.',
+            '在「苹果菜单 → 关于本机」检查芯片和 macOS 版本。如需下载本地模型，请预留额外存储空间。',
+          )}
+        </li>
+        <li>
+          {t(
+            'Compare the SHA-256 digest of the DMG with the checksum for that exact version. Stop if it differs.',
+            '将 DMG 的 SHA-256 摘要与同版本的校验值比较。结果不一致时请停止。',
+          )}
+        </li>
+        <li>
+          {t(
+            'Open the disk image, drag Aides to Applications and eject the image. Launch the app from Applications. Check the source if macOS displays a warning.',
+            '打开磁盘映像，将 Aides 拖入「应用程序」，然后推出映像。从「应用程序」启动。如果 macOS 显示警告，请核实来源。',
+          )}
+        </li>
+      </ol>
+      <a class="textlink" href={local('/docs/getting-started', locale)}>
+        {t('Start your first chat →', '开始第一次聊天 →')}
+      </a>
+    </section>
+    <section>
+      <h2>{t('Check the checksum', '核对校验值')}</h2>
+      <p>
+        {t(
+          'In Terminal, type the following command, add a space, drag the downloaded DMG into the window and press Return. Compare all 64 characters.',
+          '在终端输入以下命令，加一个空格，将下载的 DMG 拖入终端窗口并按 Return。请逐一核对全部 64 个字符。',
+        )}
+      </p>
+      <pre><code>shasum -a 256</code></pre>
+    </section>
+    <section>
+      <h2>{t('Updating Aides', '更新 Aides')}</h2>
+      <p>
+        {t(
+          'Back up your workspace before upgrading. Use Check for Updates in the Aides menu. Older clients may offer a manual download.',
+          '升级前先备份工作区。从 Aides 菜单选择「检查更新」。较早的版本可能提示手动下载。',
+        )}
+      </p>
+      <a class="textlink" href={local('/docs/troubleshooting', locale)}>
+        {t('Installation and update help →', '安装与更新问题 →')}
+      </a>
+    </section>
+    <section>
+      <h2>{t('Version history', '历史版本')}</h2>
+      <p>
+        {t(
+          'Check compatibility before installing an older version. Restore backups on separate copies.',
+          '安装旧版前请确认兼容性。恢复备份时请使用独立副本。',
+        )}
+      </p>
+      {history.map((release) => (
+        <a class="list-row" href={local(versionPath(release.version), locale)}>
+          Aides {release.version}
+          <span>
+            macOS {release.minimumSystemVersion}+ · {size(release.sizeBytes)}
+          </span>
+        </a>
+      ))}
+      <a class="textlink" href={local('/changelog', locale)}>
+        {t('See all release notes →', '查看全部更新说明 →')}
+      </a>
+    </section>
+  </article>
+</Page>

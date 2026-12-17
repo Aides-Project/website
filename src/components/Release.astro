@@ -1,0 +1,51 @@
+---
+import Download from '@lucide/astro/icons/download';
+import { formatDate, localeOf, local, translate } from '../lib/i18n';
+import { size, versionPath, type Release } from '../lib/delivery';
+interface Props {
+  release: Release;
+  summary?: boolean;
+}
+const { release, summary } = Astro.props;
+const locale = localeOf(Astro.url.pathname);
+const t = translate(locale);
+---
+
+<p>
+  {formatDate(release.publishedAt, locale)} · macOS {release.minimumSystemVersion}+ · Apple silicon ·{' '}
+  {size(release.sizeBytes)}
+</p>
+<div class="actions">
+  <a data-download class="button" href={release.downloadURL}>
+    <Download size={18} /> {t('Download for macOS', '下载 macOS 版')}
+  </a>
+  <button class="button light js-only" data-copy={release.downloadURL}>
+    {t('Copy download link', '复制下载链接')}
+  </button>
+</div>
+<dl>
+  <dt>{t('File', '文件')}</dt>
+  <dd>
+    <code>{release.filename}</code>
+  </dd>
+  <dt>SHA-256</dt>
+  <dd>
+    <code>{release.sha256}</code>{' '}
+    <button class="small-action js-only" data-copy={release.sha256}>
+      {t('Copy checksum', '复制校验值')}
+    </button>
+  </dd>
+  <dt>{t('Verification', '验证')}</dt>
+  <dd>
+    <a href={release.checksumsURL}>SHA256SUMS.txt</a>
+  </dd>
+  {summary && (
+    <>
+      <dt>{t('Release notes', '更新说明')}</dt>
+      <dd>
+        <a href={local(versionPath(release.version), locale)}>Aides {release.version}</a> ·{' '}
+        {t('Build', '构建号')} {release.build}
+      </dd>
+    </>
+  )}
+</dl>

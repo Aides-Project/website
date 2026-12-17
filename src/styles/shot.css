@@ -1,0 +1,68 @@
+.shot {
+  position: relative;
+  display: block;
+  line-height: 0;
+  cursor: zoom-in;
+  border-radius: clamp(0.4rem, 1.4vw, 1rem);
+  overflow: hidden;
+  box-shadow:
+    0 0 0 1px var(--shade),
+    0 14px 45px -7px var(--shade),
+    0 4px 12px -4px var(--shade);
+  max-width: 100%;
+  width: 100%;
+}
+.shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+}
+.shot span {
+  display: grid;
+  place-items: center;
+  width: 2.3rem;
+  aspect-ratio: 1;
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  border-radius: 0.5rem;
+  opacity: 0;
+  transition: opacity 0.18s;
+}
+.shot:is(:hover, :focus-visible) span {
+  opacity: 1;
+}
+.zoom {
+  background: none;
+  border: none;
+  padding: 0;
+  overflow: visible;
+}
+.zoom::backdrop {
+  background: rgba(10, 10, 12, 0.74);
+}
+.zoom img {
+  display: block;
+  max-width: 92vw;
+  max-height: 88dvh;
+  object-fit: contain;
+  border-radius: 0.75rem;
+}
+.zoom button {
+  position: absolute;
+  right: -0.5rem;
+  top: -0.5rem;
+  display: grid;
+  place-content: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  font-size: 1.4rem;
+  line-height: 1;
+}
