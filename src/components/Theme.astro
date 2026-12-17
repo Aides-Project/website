@@ -1,0 +1,18 @@
+<script is:inline>
+  (() => {
+    let theme;
+    try {
+      theme = localStorage.getItem('aides-theme');
+    } catch {
+      /* storage blocked */
+    }
+    const root = document.documentElement;
+    root.classList.add('js');
+    root.dataset.theme =
+      theme === 'dark' || theme === 'light'
+        ? theme
+        : matchMedia('(prefers-color-scheme:dark)').matches
+          ? 'dark'
+          : 'light';
+  })();
+</script>

@@ -1,0 +1,74 @@
+---
+import Search from '@lucide/astro/icons/search';
+import Languages from '@lucide/astro/icons/languages';
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+import Menu from '@lucide/astro/icons/menu';
+import X from '@lucide/astro/icons/x';
+import { localeOf, local, language, translate, org } from '../lib/i18n';
+import NavLinks from './NavLinks.astro';
+const path = Astro.url.pathname.replace(/\.html$/, '');
+const locale = localeOf(path);
+const other = locale === 'zh' ? 'en' : 'zh';
+const t = translate(locale);
+const starlight = /^\/(?:zh\/)?(?:docs|developers)(?:\/|$)/.test(path);
+---
+
+<nav class="mast wrap" aria-label={t('Main', '主导航')}>
+  <a class="brand" href={local('/', locale)}>
+    <img src="/brand/mark.svg" alt="" width="34" height="34" /> Aides
+  </a>
+  <div class="wide nav-links">
+    <NavLinks />
+  </div>
+  <div class="tools">
+    <a class="wide git" href={org + '/aides-app'}>
+      GitHub <ArrowUpRight size={14} />
+    </a>
+    <button class="plain search js-only" data-search aria-label={t('Search', '搜索')} aria-haspopup="dialog">
+      <Search size={18} />
+    </button>
+    <a
+      class="wide language"
+      data-locale
+      href={local(path, other)}
+      hreflang={language(other)}
+      lang={language(other)}
+    >
+      <Languages size={17} />
+      {t('中文', 'EN')}
+    </a>
+    <a class="button mini" href={local('/download', locale)}>
+      {t('Download', '下载')}
+    </a>
+    {!starlight && (
+      <details class="narrow mobile-menu">
+        <summary aria-label={t('Menu', '菜单')}>
+          <Menu size={21} />
+        </summary>
+        <div class="nav-links">
+          <NavLinks mobile />
+        </div>
+      </details>
+    )}
+  </div>
+</nav>
+<dialog id="search" aria-label={t('Search Aides', '搜索 Aides')}>
+  <div class="searchrow">
+    <Search size={20} />
+    <input
+      type="search"
+      aria-label={t('Search the site', '搜索站内内容')}
+      placeholder={t('Search Aides…', '搜索 Aides…')}
+      autocomplete="off"
+      maxlength="150"
+    />
+    <button class="plain" data-close aria-label={t('Close search', '关闭搜索')}>
+      <X size={18} />
+    </button>
+  </div>
+  <p role="status"></p>
+  <div id="results"></div>
+</dialog>
+<script>
+  import '../lib/interactions';
+</script>

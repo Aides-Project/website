@@ -1,0 +1,39 @@
+---
+import { org, language, localeOf, local, translate } from '../lib/i18n';
+interface Props {
+  mobile?: boolean;
+}
+const path = Astro.url.pathname.replace(/\.html$/, '');
+const locale = localeOf(path);
+const other = locale === 'en' ? 'zh' : 'en';
+const t = translate(locale);
+const links = [
+  ['/marketplace', t('Marketplace', '组件市场')],
+  ['/docs', t('Docs', '用户文档')],
+  ['/developers', t('Developers', '开发者')],
+  ['/changelog', t('Changelog', '更新日志')],
+];
+---
+
+{links.map(([href, label]) => (
+  <a
+    href={local(href, locale)}
+    aria-current={
+      local(path, locale) === local(href, locale)
+        ? 'page'
+        : local(path, locale).startsWith(local(href, locale) + '/')
+          ? 'true'
+          : undefined
+    }
+  >
+    {label}
+  </a>
+))}
+{Astro.props.mobile && (
+  <>
+    <a href={org + '/aides-app'}>GitHub ↗</a>
+    <a data-locale href={local(path, other)} hreflang={language(other)} lang={language(other)}>
+      {t('简体中文', 'English')}
+    </a>
+  </>
+)}

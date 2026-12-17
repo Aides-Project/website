@@ -1,0 +1,59 @@
+import { defineConfig } from 'astro/config';
+import starlight from '@astrojs/starlight';
+
+export default defineConfig({
+  site: 'https://aides.dev',
+  trailingSlash: 'never',
+  build: { format: 'file', inlineStylesheets: 'never' },
+  integrations: [
+    starlight({
+      title: 'Aides',
+      locales: { root: { label: 'English', lang: 'en' }, zh: { label: '简体中文', lang: 'zh-Hans' } },
+      defaultLocale: 'root',
+      sidebar: [
+        {
+          label: 'Docs',
+          translations: { 'zh-Hans': '用户文档' },
+          items: [
+            'docs',
+            'docs/getting-started',
+            'docs/concepts',
+            'docs/models',
+            'docs/areas',
+            'docs/components',
+            'docs/permissions',
+            'docs/devices',
+            'docs/troubleshooting',
+          ],
+        },
+        {
+          label: 'Developers',
+          translations: { 'zh-Hans': '开发者' },
+          items: [
+            'developers',
+            'developers/getting-started',
+            'developers/components',
+            'developers/reference',
+            'developers/examples',
+            'developers/publishing',
+          ],
+        },
+      ],
+      components: {
+        Sidebar: './src/components/DocSidebar.astro',
+        Header: './src/components/Header.astro',
+        Footer: './src/components/DocsFooter.astro',
+        ThemeProvider: './src/components/Theme.astro',
+        MobileMenuFooter: './src/components/Empty.astro',
+      },
+      customCss: ['./src/styles/base.css', './src/styles/docs.css'],
+      editLink: { baseUrl: 'https://github.com/Aides-Project/website/edit/main/' },
+      head: [{ tag: 'meta', attrs: { property: 'og:image', content: 'https://aides.dev/brand/share.png' } }],
+      favicon: '/brand/mark.svg',
+      disable404Route: true,
+      pagefind: false,
+      credits: false,
+      expressiveCode: false,
+    }),
+  ],
+});

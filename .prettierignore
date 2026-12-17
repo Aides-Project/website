@@ -1,0 +1,12 @@
+node_modules
+.astro
+dist
+test-results
+playwright-report
+coverage
+.github
+pnpm-lock.yaml
+src/data/
+public/schemas/
+public/developers/
+scripts/sync-*
