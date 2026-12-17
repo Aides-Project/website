@@ -1,7 +1,12 @@
 import { execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 
-const { CLOUDFLARE_ACCOUNT_ID: account, CLOUDFLARE_API_TOKEN: token, INITIAL_WORKER_VERSION: initial, SITE_LIVE: live } = process.env;
+const {
+  CLOUDFLARE_ACCOUNT_ID: account,
+  CLOUDFLARE_API_TOKEN: token,
+  INITIAL_WORKER_VERSION: initial,
+  SITE_LIVE: live,
+} = process.env;
 assert(/^[0-9a-f]{32}$/.test(account) && token);
 const args = ['exec', 'cf', 'deploy', 'dist'];
 // A single-Worker token requires an existing Worker. Adopt only the empty,
@@ -10,18 +15,33 @@ if (initial && live !== 'true') {
   assert(/^[a-f0-9-]{36}$/.test(initial));
   const inspect = async (resource) => {
     const response = await fetch(
-      'https://api.cloudflare.com/client/v4/accounts/' + account + '/workers/scripts/aides-website/' + resource,
-      { headers: { Authorization: 'Bearer ' + token }, redirect: 'error', signal: AbortSignal.timeout(15000) },
+      'https://api.cloudflare.com/client/v4/accounts/' +
+        account +
+        '/workers/scripts/aides-website/' +
+        resource,
+      {
+        headers: { Authorization: 'Bearer ' + token },
+        redirect: 'error',
+        signal: AbortSignal.timeout(15000),
+      },
     );
     assert.equal(response.status, 200, 'Could not inspect ' + resource);
     const { success, result } = await response.json();
     assert(success);
     return result;
   };
-  const [{ deployments }, { items }, settings] = await Promise.all(['deployments', 'versions', 'settings'].map(inspect));
+  const [{ deployments }, { items }, settings] = await Promise.all(
+    ['deployments', 'versions', 'settings'].map(inspect),
+  );
   assert.equal(deployments.length, 1);
-  assert.deepEqual(deployments[0].versions.map(({ version_id, percentage }) => [version_id, percentage]), [[initial, 100]]);
-  assert.deepEqual(items.map(({ id }) => id), [initial]);
+  assert.deepEqual(
+    deployments[0].versions.map(({ version_id, percentage }) => [version_id, percentage]),
+    [[initial, 100]],
+  );
+  assert.deepEqual(
+    items.map(({ id }) => id),
+    [initial],
+  );
   assert.equal(settings.bindings.length, 0);
   args.push('--force');
 }
