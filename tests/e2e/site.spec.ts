@@ -27,9 +27,12 @@ for (const [locale, phrase] of [
     await page.locator('.mast .language').click();
     await expect(page.locator('html')).toHaveAttribute('lang', locale ? 'en' : 'zh-Hans');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-    expect(await page.evaluate(() => document.querySelector('dialog.zoom')?.hasAttribute('open'))).toBe(
-      false,
-    );
+    await expect(page.locator('dialog.zoom')).toBeAttached();
+    await expect(page.locator('dialog.zoom')).not.toHaveAttribute('open', '');
+    await page.locator('.hero a.shot').click();
+    await expect(page.locator('dialog.zoom')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('dialog.zoom')).toBeHidden();
   });
   test('mobile guides and real 404 ' + phrase, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
