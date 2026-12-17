@@ -106,3 +106,34 @@ test('no JavaScript still exposes source and guides', async ({ browser }) => {
   await expect(page.locator('main pre').first()).toBeVisible();
   await page.close();
 });
+
+test('stale component URLs cannot issue an installation', async ({ page }) => {
+  const result = await page.goto('/zh/marketplace/unlisted-test-component');
+  expect(result?.status()).toBe(404);
+  await expect(page.locator('h1')).toHaveText('组件暂不可用');
+  await expect(page.locator('a[href^="aides:"]')).toHaveCount(0);
+  await page.locator('.mast .language').click();
+  await expect(page).toHaveURL(/\/marketplace$/);
+});
+test('copy uses the unmodified command and handles an unavailable clipboard', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: {
+        writeText: async (value: string) => {
+          if (document.body.dataset.copied) throw new Error('denied');
+          document.body.dataset.copied = value;
+        },
+      },
+    });
+  });
+  await page.goto('/developers/getting-started');
+  const blocks = page.locator('.code-block');
+  await blocks.first().getByRole('button').click();
+  await expect(page.locator('body')).toHaveAttribute(
+    'data-copied',
+    await blocks.first().locator('pre').innerText(),
+  );
+  await expect(blocks.first().getByRole('button')).toHaveText('Copied');
+  await blocks.nth(1).getByRole('button').click();
+  await expect(blocks.nth(1).getByRole('button')).toHaveText('Select and copy manually');
+});

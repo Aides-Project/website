@@ -16,8 +16,8 @@ const t = translate(locale);
 >
   <article class="reading bodypage">
     <div class="eyebrow">404</div>
-    <h1>{t('Page not found', '未找到页面')}</h1>
-    <p>
+    <h1 id="missing">{t('Page not found', '未找到页面')}</h1>
+    <p id="reason">
       {t(
         'The page may have moved. For a component, check the current catalog.',
         '页面可能已移动。若要查找组件，请查看当前目录。',
@@ -36,3 +36,15 @@ const t = translate(locale);
     </div>
   </article>
 </Page>
+
+<script>
+  import { translate, localeOf } from '../../lib/i18n';
+  if (/^\/(?:zh\/)?marketplace\/[a-z][a-z0-9_-]{0,63}\/?$/.test(location.pathname)) {
+    const t = translate(localeOf(location.pathname));
+    document.querySelector('#missing')!.textContent = t('Component unavailable', '组件暂不可用');
+    document.querySelector('#reason')!.textContent = t(
+      'This component may have been withdrawn or renamed. Check the current catalog before installing.',
+      '此组件可能已经下架或更名。安装前请查看当前目录。',
+    );
+  }
+</script>

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { parseHTML } from 'linkedom';
 import sharp from 'sharp';
+import { gunzipSync } from 'node:zlib';
 
 const origin = 'https://aides.dev';
 const input = (file) => readFileSync(file, 'utf8');
@@ -158,3 +159,16 @@ console.log(
     schemas.size +
     ' referenced schemas verified',
 );
+
+const indexed = new Set();
+for (const file of files.filter((file) => file.endsWith('.pf_fragment'))) {
+  const content = gunzipSync(readFileSync('dist/' + file), { maxOutputLength: 1024 * 1024 }).toString('utf8');
+  assert(!prohibited.test(content), 'Unexpected private content in ' + file);
+  const fragment = JSON.parse(content.slice(content.indexOf('{')));
+  const path = fragment.url.replace(/\.html$/, '').replace(/^\/zh$/, '/zh/');
+  assert(pages.has(path) && !skipPage(path), 'Unexpected indexed page ' + fragment.url);
+  assert(fragment.content && fragment.meta.title, 'Incomplete search record ' + path);
+  indexed.add(path);
+}
+assert.deepEqual(indexed, new Set([...pages.keys()].filter((path) => !skipPage(path))));
+console.log(indexed.size + ' public search records inspected');

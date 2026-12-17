@@ -1,4 +1,4 @@
-import { localeOf, translate } from './i18n';
+import { localeOf, translate, local } from './i18n';
 const t = translate(localeOf(location.pathname));
 const theme = document.querySelector<HTMLSelectElement>('#theme')!;
 const os = matchMedia('(prefers-color-scheme:dark)');
@@ -23,6 +23,12 @@ theme.onchange = () => {
 os.addEventListener('change', applyTheme);
 function alignLocale() {
   document.querySelectorAll<HTMLAnchorElement>('a[data-locale]').forEach((a) => {
+    if (
+      location.pathname.includes('/marketplace/') &&
+      document.querySelector('meta[name="robots"][content="noindex"]')
+    ) {
+      a.pathname = local('/marketplace', a.hreflang === 'en' ? 'en' : 'zh');
+    }
     a.search = location.search;
     const anchors = JSON.parse(a.dataset.anchors || '{}');
     const id = location.hash.slice(1);
@@ -105,7 +111,7 @@ async function showResults() {
       const a = document.createElement('a'),
         title = document.createElement('strong'),
         excerpt = document.createElement('span');
-      a.href = url.pathname.replace(/\.html$/, '') + url.hash;
+      a.href = local(url.pathname, localeOf(url.pathname)) + url.hash;
       title.textContent = item.meta.title || url.pathname;
       excerpt.textContent = item.excerpt.replace(/<\/?mark>/g, '');
       a.append(title, excerpt);
@@ -131,23 +137,20 @@ dialog.addEventListener('keydown', (e) => {
   }
   if (e.key === 'Enter' && e.target === input && !e.isComposing) links[0].click();
 });
-function copyFrom(button: HTMLButtonElement, value: string) {
+async function copyFrom(button: HTMLButtonElement, value: string) {
   const previous = button.textContent;
   button.disabled = true;
-  navigator.clipboard
-    .writeText(value)
-    .then(() => {
-      button.textContent = t('Copied', '已复制');
-    })
-    .catch(() => {
-      button.textContent = t('Select and copy manually', '请手动选择并复制');
-    })
-    .finally(() =>
-      setTimeout(() => {
-        button.disabled = false;
-        button.textContent = previous;
-      }, 1800),
-    );
+  try {
+    await navigator.clipboard.writeText(value);
+    button.textContent = t('Copied', '已复制');
+  } catch {
+    button.textContent = t('Select and copy manually', '请手动选择并复制');
+  } finally {
+    setTimeout(() => {
+      button.disabled = false;
+      button.textContent = previous;
+    }, 1800);
+  }
 }
 document.querySelectorAll('pre').forEach((pre) => {
   const block = document.createElement('div'),
