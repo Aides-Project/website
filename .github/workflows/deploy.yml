@@ -74,7 +74,9 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-        run: pnpm exec cf deploy dist
+          SITE_LIVE: ${{ vars.SITE_LIVE }}
+          INITIAL_WORKER_VERSION: ${{ vars.INITIAL_WORKER_VERSION }}
+        run: node scripts/deploy-site.mjs
       - name: Verify the live publication
         if: vars.SITE_LIVE == 'true' && vars.DEPLOY_ENABLED == 'true'
         run: |
