@@ -1,0 +1,108 @@
+import { test, expect } from '@playwright/test';
+for (const [locale, phrase] of [
+  ['', 'Operation receipts'],
+  ['/zh', '操作回执'],
+]) {
+  test('keyboard search and return focus ' + phrase, async ({ page }) => {
+    await page.goto(locale + '/docs/permissions');
+    const trigger = page.locator('.mast [data-search]');
+    await trigger.focus();
+    await page.keyboard.press('Control+k');
+    await page.locator('#search input').fill(phrase);
+    await expect(page.locator('#results a').first()).toHaveAttribute('href', locale + '/docs/permissions');
+    await page.keyboard.press('Escape');
+    await expect(trigger).toBeFocused();
+    await page.keyboard.press('Meta+k');
+    await expect(page.locator('#search input')).toBeFocused();
+  });
+  test('localized navigation ' + phrase, async ({ page }) => {
+    await page.goto(locale + '/');
+    await page.getByRole('tab').first().focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(page.locator('#areas-finance')).toBeVisible();
+    await page.locator('.hero a.shot').click();
+    await expect(page.locator('dialog.zoom')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await page.selectOption('#theme', 'dark');
+    await page.locator('.mast .language').click();
+    await expect(page.locator('html')).toHaveAttribute('lang', locale ? 'en' : 'zh-Hans');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    expect(await page.evaluate(() => document.querySelector('dialog.zoom')?.hasAttribute('open'))).toBe(
+      false,
+    );
+  });
+  test('mobile guides and real 404 ' + phrase, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(locale + '/docs');
+    await page.locator('.sl-menu-button').click();
+    await page.locator('.sidebar-pane a[href="' + locale + '/developers/getting-started"]').click();
+    await expect(page.locator('main pre').first()).toBeVisible();
+    await expect(page.locator('.code-block button').first()).toBeVisible();
+    const response = await page.goto(locale + '/missing-test-page');
+    expect(response?.status()).toBe(404);
+    await expect(page.locator('html')).toHaveAttribute('lang', locale ? 'zh-Hans' : 'en');
+    await page.locator('article [data-search]').click();
+    await expect(page.locator('#search')).toBeVisible();
+  });
+}
+test('stable anchors switch language', async ({ page }) => {
+  await page.goto('/docs/permissions#operation-receipts');
+  await page.locator('.mast .language').click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'zh-Hans');
+  expect(await page.evaluate(() => decodeURIComponent(location.hash))).toBe('#操作回执');
+});
+test('marketplace with and without active releases', async ({ page }) => {
+  await page.goto('/marketplace');
+  const rows = page.locator('a[data-category]');
+  if (!(await rows.count())) {
+    await expect(page.locator('main h2').first()).toHaveText(/No official|temporarily unavailable/);
+    expect(await page.locator('a[href^="aides:"]').count()).toBe(0);
+    return;
+  }
+  const title = await rows.first().locator('h2').innerText();
+  await page.fill('#query', 'unmatched target');
+  await expect(page.locator('#no-match')).toBeVisible();
+  await page.locator('#clear').click();
+  await page.fill('#query', title);
+  await expect(rows.first()).toBeVisible();
+  await page.locator('.mast .language').click();
+  await expect(page.locator('#query')).toHaveValue(title);
+  await rows.first().click();
+  await expect(page.locator('h1')).toContainText(title);
+  await expect(page.locator('article code').last()).toHaveText(/^[a-f0-9]{64}$/);
+});
+test('public pages work at multiple widths', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 850 });
+    for (const route of [
+      '/',
+      '/zh/',
+      '/download',
+      '/zh/marketplace',
+      '/developers/reference',
+      '/zh/docs/components',
+      '/security',
+    ]) {
+      const result = await page.goto(route);
+      expect(result?.status()).toBe(200);
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+        ),
+        route + ' at ' + width,
+      ).toBe(true);
+    }
+  }
+  expect(errors).toEqual([]);
+});
+test('no JavaScript still exposes source and guides', async ({ browser }) => {
+  const page = await browser.newPage({ javaScriptEnabled: false });
+  await page.goto('http://127.0.0.1:4321/');
+  await expect(page.locator('.hero [data-download]')).toBeVisible();
+  await expect(page.locator('#components-library')).toBeVisible();
+  await page.goto('http://127.0.0.1:4321/developers/getting-started');
+  await expect(page.locator('main pre').first()).toBeVisible();
+  await page.close();
+});

@@ -3,17 +3,18 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { extname, resolve, sep } from 'node:path';
 
 const root = resolve('dist');
-const headers = () => Object.fromEntries(
-  readFileSync('dist/_headers', 'utf8')
-    .split('/_astro/*')[0]
-    .trim()
-    .split('\n')
-    .slice(1)
-    .map((line) => {
-      const offset = line.indexOf(':');
-      return [line.slice(0, offset).trim(), line.slice(offset + 1).trim()];
-    }),
-);
+const headers = () =>
+  Object.fromEntries(
+    readFileSync('dist/_headers', 'utf8')
+      .split('/_astro/*')[0]
+      .trim()
+      .split('\n')
+      .slice(1)
+      .map((line) => {
+        const offset = line.indexOf(':');
+        return [line.slice(0, offset).trim(), line.slice(offset + 1).trim()];
+      }),
+  );
 const mime = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript',

@@ -1,0 +1,160 @@
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { parseHTML } from 'linkedom';
+import sharp from 'sharp';
+
+const origin = 'https://aides.dev';
+const input = (file) => readFileSync(file, 'utf8');
+const get = (file) => input('dist/' + file);
+const pages = new Map();
+const files = readdirSync('dist', { recursive: true, withFileTypes: true })
+  .filter((f) => f.isFile())
+  .map((f) => f.parentPath.replace(/^dist\/?/, '') + (f.parentPath === 'dist' ? '' : '/') + f.name);
+const prohibited =
+  /\/Users\/[^/]+\/|(?:^|\/)aides-docs\/|-----BEGIN [A-Z ]*PRIVATE KEY-----|gh[pousr]_[A-Za-z0-9]{25,}|github_pat_[A-Za-z0-9_]{30,}/i;
+for (const file of files) {
+  assert(!/(^|\/)(\.git|tests|node_modules|\.env|\.DS_Store)(\/|$)|\.map$/i.test(file), file);
+  if (/\.(json|html|md|txt|js|xml|css)$/i.test(file)) assert(!prohibited.test(get(file)), file);
+  if (file.endsWith('.webp') || file.endsWith('.png')) {
+    const { exif, xmp, iptc } = await sharp('dist/' + file).metadata();
+    assert(!exif && !xmp && !iptc, 'Unexpected image metadata in ' + file);
+  }
+  if (file.endsWith('.html')) {
+    const { document } = parseHTML(get(file));
+    const path =
+      '/' +
+      file
+        .replace(/(?:^|\/)index\.html$/, (part) => (part.startsWith('/') ? '/' : ''))
+        .replace(/\.html$/, '');
+    assert.equal(document.querySelectorAll('h1').length, 1, path + ' must have one main heading');
+    assert.equal(document.documentElement.lang, path.startsWith('/zh/') ? 'zh-Hans' : 'en', path);
+    assert(
+      document.title && document.querySelector('meta[name="description"]')?.getAttribute('content'),
+      path,
+    );
+    assert(document.querySelector('meta[property="og:image"]'), path);
+    pages.set(path, document);
+  }
+}
+function local(path) {
+  return pages.has(path) || files.includes(path.slice(1));
+}
+const { catalog, installEnabled } = JSON.parse(input('src/data/registry.json'));
+const { latest, releases, notes } = JSON.parse(input('src/data/releases.json'));
+assert.equal(Boolean(latest), Boolean(releases.find((r) => r.version === latest)));
+if (catalog) assert(Date.parse(catalog.expiresAt) > Date.now(), 'The catalog needs renewal');
+const sitemap = get('sitemap-0.xml');
+const routeTitles = new Set();
+const skipPage = (path) => path.endsWith('/404');
+for (const [path, doc] of pages) {
+  if (!skipPage(path)) {
+    const canonical = doc.querySelector('link[rel="canonical"]')?.getAttribute('href');
+    assert.equal(canonical, origin + path);
+    const title = doc.title + ' ' + doc.documentElement.lang;
+    assert(!routeTitles.has(title), 'Repeated title ' + title);
+    routeTitles.add(title);
+    assert(sitemap.includes('<loc>' + canonical + '</loc>'), 'Missing sitemap entry for ' + path);
+    assert(doc.querySelector('[data-pagefind-body]'), path);
+    const other = path.startsWith('/zh/') ? path.slice(3) : '/zh' + path;
+    assert(
+      pages.has(other) && doc.querySelector('link[rel="alternate"][href="' + origin + other + '"]'),
+      'Translation missing for ' + path,
+    );
+  } else assert(!sitemap.includes('<loc>' + origin + path + '</loc>'));
+  for (const el of doc.querySelectorAll('a[href],script[src],img[src],link[href]')) {
+    const value = el.getAttribute('href') || el.getAttribute('src');
+    const url = new URL(value, origin + path);
+    if (url.protocol === 'aides:') {
+      assert(
+        installEnabled &&
+          catalog?.entries.some(
+            (x) => 'aides://install/' + x.id === value && path.endsWith('/marketplace/' + x.id),
+          ),
+        value,
+      );
+      continue;
+    }
+    assert.equal(url.protocol, 'https:', value);
+    if (url.hostname === 'download.aides.dev')
+      assert(
+        releases.some((x) => [x.downloadURL, x.checksumsURL].includes(value)),
+        value,
+      );
+    if (url.hostname === 'registry.aides.dev')
+      assert(
+        catalog?.entries.some(
+          (x) => 'https://registry.aides.dev/packages/' + x.id + '/' + x.version + '/' + x.filename === value,
+        ),
+        value,
+      );
+    if (url.origin !== origin) continue;
+    assert(local(url.pathname), path + ' links to missing ' + url.pathname);
+    if (url.hash && pages.has(url.pathname))
+      assert(
+        pages.get(url.pathname).getElementById(decodeURIComponent(url.hash.slice(1))),
+        path + ' links to missing ' + value,
+      );
+    if (el.localName === 'img') {
+      assert(
+        el.hasAttribute('width') && el.hasAttribute('height') && el.hasAttribute('alt'),
+        path + ' missing image attributes',
+      );
+      for (const src of el.getAttribute('srcset')?.split(',') || [])
+        assert(local(src.trim().split(' ')[0]), src);
+    }
+  }
+  if (/^\/(zh\/)?(developers|docs)(\/|$)/.test(path)) {
+    const edit = doc.querySelector('a[href*="/website/edit/main/"]');
+    assert(edit && existsSync(edit.href.split('/website/edit/main/')[1]), 'Invalid edit link ' + path);
+  }
+}
+for (const prefix of ['', '/zh']) {
+  const market = pages.get(prefix + '/marketplace');
+  assert.equal(market.querySelectorAll('a.entry').length, catalog?.entries.length || 0);
+  for (const entry of catalog?.entries || []) {
+    const detail = pages.get(prefix + '/marketplace/' + entry.id);
+    assert(detail?.body.textContent.includes(entry.digest), entry.id);
+    assert.equal(Boolean(detail.querySelector('a[href^="aides:"]')), installEnabled);
+  }
+  for (const note of notes)
+    assert(pages.get(prefix + '/changelog/' + note.version)?.body.textContent.includes(note.version));
+  const target = releases.find((r) => r.version === latest)?.downloadURL || prefix + '/download';
+  assert.equal(
+    pages
+      .get(prefix + '/')
+      .querySelector('[data-download]')
+      .getAttribute('href'),
+    target,
+  );
+}
+for (const [, path] of get('llms.txt').matchAll(/\(https:\/\/aides\.dev(\/[^)]+)\)/g))
+  assert(local(path), path);
+const schemas = new Map();
+for (const name of ['component', 'connector', 'shape', 'ui']) {
+  const schema = JSON.parse(get('schemas/v1/' + name + '.json'));
+  assert(schema.$id.endsWith('/schemas/v1/' + name + '.json'));
+  schemas.set(schema.$id, schema);
+}
+function checkRefs(value, id) {
+  if (!value || typeof value !== 'object') return;
+  if (value.$ref) {
+    const [root, pointer] = new URL(value.$ref, id).href.split('#');
+    let target = schemas.get(root);
+    for (const part of pointer?.split('/').slice(1) || [])
+      target = target?.[part.replaceAll('~1', '/').replaceAll('~0', '~')];
+    assert(target, 'Unresolved schema reference ' + value.$ref);
+  }
+  for (const item of Object.values(value)) checkRefs(item, id);
+}
+for (const [id, schema] of schemas) checkRefs(schema, id);
+const langs = JSON.parse(get('pagefind/pagefind-entry.json')).languages;
+assert(langs.en && langs['zh-hans']);
+assert(get('_headers').includes("frame-ancestors 'none'"));
+console.log(
+  pages.size +
+    ' pages in two languages, ' +
+    files.length +
+    ' public files, ' +
+    schemas.size +
+    ' referenced schemas verified',
+);

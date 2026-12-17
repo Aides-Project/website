@@ -70,6 +70,9 @@ document.addEventListener('keydown', (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
     e.preventDefault();
     openSearch();
+  } else if (e.key === 'Escape' && dialog.open && !e.isComposing) {
+    e.preventDefault();
+    dialog.close();
   } else if (e.key === 'Escape' && menu?.open) {
     menu.open = false;
     menu.querySelector('summary')?.focus();
