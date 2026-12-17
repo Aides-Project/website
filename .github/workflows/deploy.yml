@@ -42,7 +42,13 @@ jobs:
         run: |
           if [[ "$SITE_LIVE" == true ]]; then
             curl --fail --silent --show-error --max-time 30 --retry 3 --max-filesize 131072 "https://aides.dev/publication.json?run=$GITHUB_RUN_ID" > .previous.json
-            git merge-base --is-ancestor "$(node -p 'require("./.previous.json").commit')" "$GITHUB_SHA"
+            prior=$(node -p 'require("./.previous.json").commit')
+            [[ "$prior" =~ ^[a-f0-9]{40}$ ]]
+            git merge-base --is-ancestor "$prior" "$GITHUB_SHA"
+            if [[ "$prior" != "$GITHUB_SHA" && "$GITHUB_EVENT_NAME" != push && "$GITHUB_EVENT_NAME" != workflow_dispatch ]]; then
+              echo 'A source change requires a validated push or manual run'
+              exit 1
+            fi
           fi
           node --test scripts/sync-content.test.mjs
           node scripts/sync-content.mjs
