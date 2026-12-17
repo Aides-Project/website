@@ -9,3 +9,7 @@ To regenerate schema and Markdown mirrors run
 The script reads specific Git blobs. It never evaluates upstream content.
 The source URLs inside the JSON schemas preserve their original identities.
 Release test vectors come from the app's distribution directory.
+
+mac.mjs mirrors the app publisher's reviewed artifacts.mjs in scripts/macos/deliver.
+The updater key matches the verified 0.5.0 client. New release notes come from
+distribution/notes.json in the public application repository.
