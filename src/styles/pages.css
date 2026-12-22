@@ -474,63 +474,6 @@
   object-fit: contain;
 }
 
-.hero .conversation {
-  max-width: 47rem;
-  text-align: left;
-  padding: clamp(1.35rem, 4vw, 3.25rem);
-  border: 1px solid var(--line);
-  border-radius: 1.4rem;
-  background: var(--paper);
-  box-shadow: 0 10px 38px -12px var(--shade);
-}
-.hero .conversation figcaption {
-  margin: 0 0 1.5rem;
-  border-bottom: 1px solid var(--line);
-  padding-bottom: 1rem;
-  font-size: 0.9rem;
-}
-.conversation dl {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 1.4rem 1.5rem;
-  line-height: 1.6;
-  margin: 0;
-}
-.conversation dt {
-  font-weight: 620;
-}
-.conversation dd {
-  margin: 0;
-}
-.conversation dt:nth-of-type(odd),
-.conversation dd:nth-of-type(odd) {
-  color: var(--muted);
-}
-.example-reading {
-  padding: clamp(1.2rem, 4vw, 3.1rem);
-  background: var(--hover);
-  border-radius: 1.2rem;
-}
-.example-reading h3 {
-  font-size: 1.75rem;
-  letter-spacing: -0.025em;
-  margin: 0 0 1.25rem;
-}
-.example-reading p {
-  font-size: 1.12rem;
-  line-height: 1.65;
-  max-width: 36em;
-}
-@media (max-width: 480px) {
-  .conversation dl {
-    grid-template-columns: 1fr;
-    gap: 0.35rem;
-  }
-  .conversation dd:not(:last-child) {
-    margin-bottom: 0.85rem;
-  }
-}
-
 /* Wider fallback fonts can make the final English word longer than a phone screen. */
 .hero h1:lang(en) {
   font-size: clamp(1.85rem, min(9.7vw, 6.3vw + 1.125rem), 5rem);

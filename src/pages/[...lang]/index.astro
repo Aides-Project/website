@@ -2,6 +2,7 @@
 import Page from '../../layouts/Page.astro';
 import Download from '../../components/Download.astro';
 import Gallery from '../../components/Gallery.astro';
+import Shot from '../../components/Shot.astro';
 import { translate, org, local, bothPages, type Locale } from '../../lib/i18n';
 import { registry } from '../../lib/delivery';
 import { examples, matchExample } from '../../lib/examples';
@@ -55,33 +56,21 @@ const links = [
       <h1>{title}</h1>
       <p class="lead">{description}</p>
       <Download />
-      <figure class="conversation">
-        <figcaption>{t('Weekend book club · Sample chat', '周末读书会 · 示例对话')}</figcaption>
-        <dl>
-          <dt>{t('You', '你')}</dt>
-          <dd>
-            {t(
-              'Two new people are joining our book club. How can I help them get involved?',
-              '这周读书会有两位新朋友，怎么让他们也能轻松参与？',
-            )}
-          </dd>
-          <dt>Aides</dt>
-          <dd>
-            {t(
-              'Start with a scene everyone remembers. Give people a minute to find a line they liked, then share in pairs before opening the discussion.',
-              '先从大家都记得的场景聊起。留一分钟找一句喜欢的话，两人一组交流，再一起讨论。',
-            )}
-          </dd>
-          <dt>{t('You', '你')}</dt>
-          <dd>{t('Give me an opening line.', '帮我写一句开场白。')}</dd>
-          <dt>Aides</dt>
-          <dd>
-            {t(
-              '“If you could step into one scene from this book for an afternoon, where would you go?”',
-              '“如果可以走进书里的一个场景，待上一个下午，你会选哪里？”',
-            )}
-          </dd>
-        </dl>
+      <figure>
+        <Shot
+          name="chat"
+          alt={t(
+            'Aides suggests how to welcome new readers, then drafts a book club opening line',
+            '在 Aides 中讨论如何让读书会新人参与，再追问一句开场白',
+          )}
+          eager
+        />
+        <figcaption>
+          {t(
+            'Sample conversation. You can chat before installing any components.',
+            '示例对话。无需安装组件就能开始聊天。',
+          )}
+        </figcaption>
       </figure>
     </div>
   </section>
@@ -91,8 +80,8 @@ const links = [
     <div class="line">
       <p class="sub">
         {t(
-          'Search a passage in Library, check the week ahead in Calendar or review a file in Finance. Explore a sample task for each component.',
-          '用资料库查找段落，用日历查看未来七天，或在财务中核对账单。选择一个组件，看看它能做什么。',
+          'Search a passage in Library, check the week ahead in Calendar or review a file in Finance. Choose a component to see it in action with sample data.',
+          '用资料库查找段落，用日历查看未来七天，或在财务中核对账单。选择一个组件，看看它如何处理示例数据。',
         )}
       </p>
       <a class="textlink" href={href('/marketplace')}>
@@ -115,6 +104,15 @@ const links = [
         {t('Set up components', '配置组件')} <ArrowRight size={17} />
       </a>
     </div>
+    <figure class="area-example">
+      <Shot
+        name="workspace"
+        alt={t(
+          'Studio with chats, Library, Calendar, upcoming dates and the ledger balance',
+          'Studio 领域中的聊天、资料库、日历、近期日程和账本余额',
+        )}
+      />
+    </figure>
   </section>
   <section class="chapter wrap">
     <div class="eyebrow">{t('Models', '模型')}</div>
@@ -131,6 +129,7 @@ const links = [
           {t('Set up a model', '设置模型')}
           <ArrowRight size={16} />
         </a>
+        <Shot name="models" alt={t('Aides model settings', 'Aides 模型设置')} />
       </div>
       <div>
         <p>
@@ -143,6 +142,7 @@ const links = [
           {t('Read about privacy', '了解隐私')}
           <ArrowRight size={16} />
         </a>
+        <Shot name="permissions" alt={t('Component settings for the Studio Area', 'Studio 领域的组件设置')} />
       </div>
     </div>
   </section>

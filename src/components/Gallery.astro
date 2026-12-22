@@ -1,5 +1,6 @@
 ---
 import { localeOf, translate } from '../lib/i18n';
+import Shot from './Shot.astro';
 import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
 import ArrowRight from '@lucide/astro/icons/arrow-right';
 import type BookOpen from '@lucide/astro/icons/book-open';
@@ -9,7 +10,6 @@ interface Props {
     name: string;
     id: string;
     summary: string;
-    guide: string;
     icon: typeof BookOpen;
     link?: string;
     official?: boolean;
@@ -30,7 +30,7 @@ const t = translate(localeOf(Astro.url.pathname));
     ))}
   </div>
   <div class="panels">
-    {items.map(({ id: key, name, summary, guide, link, official }) => (
+    {items.map(({ id: key, name, summary, link, official }) => (
       <section class="scene" id={id + '-' + key} aria-labelledby={id + '-tab-' + key}>
         {['github', 'finance', 'calendar', 'library'].includes(key) && (
           <span class="old-anchor" id={'areas-' + key} aria-hidden="true">
@@ -54,10 +54,7 @@ const t = translate(localeOf(Astro.url.pathname));
             </a>
           )}
         </div>
-        <div class="example-reading">
-          <h3>{name}</h3>
-          <p>{guide}</p>
-        </div>
+        <Shot name={key} alt={name + ' · ' + summary} />
       </section>
     ))}
   </div>

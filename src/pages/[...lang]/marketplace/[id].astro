@@ -1,5 +1,6 @@
 ---
 import Page from '../../../layouts/Page.astro';
+import Shot from '../../../components/Shot.astro';
 import { local, bothPages, translate, type Locale } from '../../../lib/i18n';
 import { github, registry, installEnabled, installLink, type Component } from '../../../lib/delivery';
 import { matchExample, category } from '../../../lib/examples';
@@ -77,6 +78,15 @@ const description = demo?.summary || item.description;
       <section>
         <h2>{t('Use in an Area', '在领域中使用')}</h2>
         <p>{demo.guide}</p>
+        <figure>
+          <Shot name={item.id} alt={description} />
+          <figcaption>
+            {t(
+              'Aides with sample data. GitHub activity is simulated offline.',
+              'Aides 原生窗口与示例数据。GitHub 活动为离线模拟。',
+            )}
+          </figcaption>
+        </figure>
       </section>
     )}
     <section>
