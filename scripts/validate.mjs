@@ -151,7 +151,7 @@ assert(get('llms.txt').includes(github));
 for (const [, path] of get('llms.txt').matchAll(/\(https:\/\/aides\.dev(\/[^)]+)\)/g))
   assert(local(path), path);
 const schemas = new Map();
-for (const name of ['component', 'connector', 'shape', 'ui']) {
+for (const name of ['component', 'connector', 'shape', 'ui', 'locale']) {
   const schema = JSON.parse(get('schemas/v1/' + name + '.json'));
   assert(schema.$id.endsWith('/schemas/v1/' + name + '.json'));
   schemas.set(schema.$id, schema);
