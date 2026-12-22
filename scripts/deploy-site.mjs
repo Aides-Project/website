@@ -45,4 +45,9 @@ if (initial && live !== 'true') {
   assert.equal(settings.bindings.length, 0);
   args.push('--force');
 }
-execFileSync('pnpm', args, { stdio: 'inherit' });
+if (live === 'true') {
+  const { publishStatic } = await import('./static-version.mjs');
+  await publishStatic(account, token);
+} else {
+  execFileSync('pnpm', args, { stdio: 'inherit' });
+}

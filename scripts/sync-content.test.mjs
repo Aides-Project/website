@@ -37,3 +37,24 @@ test('expiry hides previously verified components without losing the rollback wa
  await assert.rejects(run(prior,async url=>url.endsWith('index.json')?bytes:Buffer.alloc(0)),/snapshot/)
  await assert.rejects(run(prior,async()=>{throw Error('network')}),/network/)
 })
+
+test('static versions require an uninterrupted deployment and the previous publication', async () => {
+  const {checkHistory} = await import('./static-version.mjs')
+  const previous = {digest:'886db6d648a9eecfd8e3a4af1d87844c0c192d114adada3a4d6340aac9170f34'}
+  const restoration = {live:{id:'6decab57-1309-4da4-a043-8017879e8ae7',
+    versions:[{percentage:100,version_id:'3a377bea-cd79-4a36-96ab-d5edcb45a9f1'}]},
+    latest:{id:'0ea8e2ce-e0c9-42fd-b5ab-fe7071dee07b'},bindings:[]}
+  checkHistory(restoration,previous,'workflow_dispatch')
+  assert.throws(()=>checkHistory(restoration,previous,'schedule'))
+  assert.throws(()=>checkHistory(restoration,{digest:'other'},'workflow_dispatch'))
+  assert.throws(()=>checkHistory({...restoration,latest:{id:'other'}},previous,'workflow_dispatch'))
+  const annotations={'workers/message':'aides.dev publication '+previous.digest}
+  const site={live:{id:'production',annotations,versions:[{percentage:100,version_id:'one'}]},
+    latest:{id:'one',annotations},bindings:[]}
+  checkHistory(site,previous,'schedule')
+  assert.throws(()=>checkHistory({...site,bindings:[{}]},previous))
+  assert.throws(()=>checkHistory({...site,latest:{id:'pending',annotations}},previous))
+  assert.throws(()=>checkHistory(site,{digest:'other'}))
+  site.live.versions[0].percentage=80
+  assert.throws(()=>checkHistory(site,previous))
+})
