@@ -13,4 +13,4 @@ description: '学习如何创建技能、声明连接器并独立发布组件。
 
 ## 独立发布
 
-申请权限前先阅读[宿主技术参考](/zh/developers/reference)。凭据、审批和交付由宿主管理。你可以通过[已校验的 ZIP 或 GitHub Release](/zh/developers/publishing)直接分发。供工具和 Agent 使用的入口见 [llms.txt](/llms.txt)。
+申请权限前先阅读[宿主技术参考](/zh/developers/reference)。凭据、审批和交付由宿主管理。[发布说明](/zh/developers/publishing)区分了独立开发归档与正式版安装。供工具和 Agent 使用的入口见 [llms.txt](/llms.txt)。

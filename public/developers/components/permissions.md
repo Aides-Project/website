@@ -14,13 +14,176 @@ Provide input, output, effects and availability. Choose only necessary callers f
 | mcp | Specify a fixed HTTPS url or one approved local program leaf name under a bound directory with execute permission, a tool and its schemaDigest. Only explicitly mapped arguments may be sent. Changes in discovery cannot increase privileges. |
 | browser | Supply a fixed-origin HTTPS url and navigate or submit action. Navigate requires read and outbound. Submit requires create or update plus outbound, and uses explicitly selected body fields. Sessions belong to the host. Never rely on client JavaScript or redirects. |
 
-The host grants each script invocation a new restricted environment. Use sdk.operations.read or sdk.storage.query for a declared read. The host checks every page and call against the remaining budget. Return sdk.proposals.create(collection, records, revision) for an uncommitted proposal. Only a host-authorized operation can commit it. Use config, resources and context only for their designated purpose. Keep logs free of user data. [The sample script](https://github.com/Aides-Project/components/blob/85825e0a2c09f1f55bbec3be90db24d296250c60/examples/observations/connector/scripts/compare.js) uses two typed reads.
+The host grants each script invocation a new restricted environment. Use sdk.operations.read or sdk.storage.query for a declared read. The host checks every page and call against the remaining budget. Return sdk.proposals.create(collection, records, revision) for an uncommitted proposal. Only a host-authorized operation can commit it. Use config, resources and context only for their designated purpose. Keep logs free of user data. [The sample script](https://github.com/Aides-Project/components/blob/f03f5dccee3d99d7ae541014ed22cc97dadfaa89/examples/observations/connector/scripts/compare.js) uses two typed reads.
 
 ## Native presentation and scheduling
 
-[Page and widget schemas](https://github.com/Aides-Project/components/blob/85825e0a2c09f1f55bbec3be90db24d296250c60/schemas/v1/ui.json) use the same native controls. Include a title and nonempty layout. A control's source selects a dataSources item. A control's action selects an actions item. Both reference the operation ID and optional input map. A value such as $state.name references current form state. $row.id selects a row field. Use $data.rows.revision for a known source revision and $result.records for a prior action's reviewed result. Declare emptyState and errorState. Do not embed scripts, HTML or remote images. Each page instance needs explicit binding. Selecting a record does not automatically attach it to a Chat.
+[Page and widget schemas](https://github.com/Aides-Project/components/blob/f03f5dccee3d99d7ae541014ed22cc97dadfaa89/schemas/v1/ui.json) use the same native controls. Include a title and nonempty layout. A control's source selects a dataSources item. A control's action selects an actions item. Both reference the operation ID and optional input map. A value such as $state.name references current form state. $row.id selects a row field. Use $data.rows.revision for a known source revision and $result.records for a prior action's reviewed result. Declare emptyState and errorState. Do not embed scripts, HTML or remote images. Each page instance needs explicit binding. Selecting a record does not automatically attach it to a Chat.
 
 Events and automation declarations name possible triggers and operations. They cannot schedule work or pay for model usage by themselves. Users must confirm a host rule specifying the binding, time zone, event or schedule, allowed arguments, budget and destination. Background work cannot reuse a Chat approval. Revocation applies to future attempts. Persisted receipts and stable trigger IDs allow the host to detect redelivery.
 
+### Native presentation 2
 
-[Component Schema v1](https://github.com/Aides-Project/components/blob/85825e0a2c09f1f55bbec3be90db24d296250c60/specifications/v1/README.md) · [MIT license](https://github.com/Aides-Project/components/blob/85825e0a2c09f1f55bbec3be90db24d296250c60/LICENSE)
+Keep schemaVersion 1. Opt each page in with `"presentationVersion": 2` and require a stable minAidesVersion of at least 0.6.0. See the [example](https://github.com/Aides-Project/components/blob/f03f5dccee3d99d7ae541014ed22cc97dadfaa89/conformance/presentation.json). Omit the entire extension for legacy pages. The host rejects unsupported clients before page loading, invocation or approval. Preview never invokes a service.
+
+- `translations` maps up to 256 authored labels in English to Simplified Chinese. It only changes component UI strings. Row contents, IDs, parameters and trusted approval messages never use this map.
+- On a control, `columns` maps a declared field to its label, optional format and detail visibility. Numeric decimal, currency and percent formats accept scale 0–8 and signed. Currency requires a known uppercase three-letter code. Percent displays a ratio. A unit is a localized suffix. Use unitOne alongside unit to name one item. Date is a calendar day. DateTime uses an ISO timestamp and requires UTC or local timeZone. Path and lines display plain selectable output. Raw values remain unchanged.
+- A sheet groups native input and review controls behind a toolbar action. List and table children edit one selected row. A changed target resets nested form inputs. An input with an action submits on Return. A calendar createAction uses host-generated row.id, row.date and row.title. Moves retain the observed record version. A binding control displays host-supplied context.
+- A result names the matching action and fields. An optional itemsKey selects the result array, and highlight names a state field used for text matching. Editing the form invalidates the result. The documents flag requests a host-controlled reference button for rows verified against the active connector's document ID and version. The user must choose each reference. Use storage action documents with explicit document and version inputs for a bounded preview. The host revalidates the selected copy and all chat permissions separately.
+
+### Native presentation 3
+
+The manifest stays at schemaVersion 1. Set minAidesVersion to at least 0.7.0 and
+presentationVersion to 3 on each localized View or Widget. Negotiation uses the
+exact page version on load, operation and approval. Legacy 1 and 2 pages retain
+their existing wire format. Use a new release when migrating signed content.
+
+English (`en`) is always the source, default and last fallback. Every package
+with a v3 page includes `locales/en.json` inside component/. A Skill with no
+UI needs no file. Each [dictionary](https://github.com/Aides-Project/components/blob/f03f5dccee3d99d7ae541014ed22cc97dadfaa89/schemas/v1/locale.json) has one
+canonical BCP 47 file name. For example, `locales/zh-Hans.json` adds Simplified
+Chinese. A regional English file supplements en.json. Names and aliases are
+checked with Intl.getCanonicalLocales. A manifest cannot choose a default
+language. All package, path, byte, file count and nesting limits still apply.
+
+Use `@l10n:ledger.title` to reference the flat key `ledger.title`. Keys start
+with an ASCII letter and use ASCII letters, digits, hyphen or underscore in
+dot-separated segments, up to 128 characters. Values are nonempty UTF-8 text
+up to 8192 bytes per template. Preserve keys across English revisions. Use
+separate keys for distinct meanings. Legacy per-page translations are v2 only.
+Plain display strings are literals. References are valid in the following slots.
+
+- Page title, emptyState, errorState and accessibility, action and data source
+  names, and configuration property titles and descriptions.
+- Control title, accessibility and display text. Code, diff, icon identifiers,
+  assets and operation arguments retain their raw values. A picker may declare
+  optionLabels parallel to options. Only the label is translated.
+- Column label and unit. A referenced unit formats the whole quantity using
+  `{count}`. Use a plural rather than unitOne in v3.
+- An optional dictionary entry named `component.name` or `component.description`
+  provides metadata. Use `view.ledger.name`, `widget.balance.name` and the
+  same convention for skill and connector names and descriptions. An explicit
+  user alias wins. Keep the manifest's English fallback. The signed registry,
+  access decisions, host warnings and approval targets stay under host control.
+- Optional native UI labels use `ui.` followed by previous_week, next_week,
+  today, start_date, new_event, move_event, event_title, all_day_date, cancel,
+  create_event, filter, no_results, no_visible_entries or copy.
+
+A text control can bind 1–16 named arguments to a single row or state field.
+Names start with an ASCII letter and contain letters, digits or underscores.
+Every translation and each plural form must use the same names. Braces are
+reserved for complete named parameters. Substitution is single pass. Values
+are data. No component scripts run during validation or preview.
+
+~~~json
+{"type":"text","text":"@l10n:ledger.entries","arguments":{"count":"$state.total","owner":"$row.name"}}
+~~~
+
+~~~json
+{"ledger.entries":{"one":"{owner} has {count} entry","other":"{owner} has {count} entries"}}
+~~~
+
+Plural messages require count and other. The platform selects a CLDR cardinal
+form from zero, one, two, few, many or other. A missing category uses other.
+Dates, currency codes and numeric formatting follow the host's region.
+Per-key selection tries the requested language tag, compatible script and base
+language. The Follow Aides option also uses the remaining ordered system
+preferences when the app follows System. Preserve Chinese script distinctions.
+A missing translation falls back to English. The host never rewrites bindings
+or replays actions on a language change. Missing English messages, duplicate
+keys and tags, unsafe paths and parameter mismatches block installation.
+
+See [offline authoring](https://github.com/Aides-Project/components/blob/f03f5dccee3d99d7ae541014ed22cc97dadfaa89/docs/development.md) and the shared
+[validation cases](https://github.com/Aides-Project/components/blob/f03f5dccee3d99d7ae541014ed22cc97dadfaa89/conformance/localization.json).
+
+### Native presentation 4
+
+Keep schemaVersion 1. Set presentationVersion to 4 and minAidesVersion to
+0.8.0 or later. Retain the v3 English source dictionary and per-key fallback.
+The page capability is exact at load, invocation and approval. A client lacking
+the required renderer must ask for an upgrade before reading data.
+
+A page with operations binds to one connector in its installation. Declare
+it in requires, or in optionalRequires when there is no required connector.
+Every operation must allow the actual view or widget caller. Automatic
+dataSources require read and can additionally declare outbound. They cannot
+use MCP or mutation effects. The installer and CLI check literal parameters,
+required fields, declared result columns, source names, action targets and
+mapped fields before activation. An open shape defers unknown fields to the
+host. Runtime permission and value checks still apply to every invocation.
+
+Use id and title on each editor. Set required to true for mandatory values.
+A list or table can contain an editor in children. Its initialField names a
+field of the selected row. Changing the selection restores the appropriate
+initial value. Map edited values with $state.field and preserve the observed
+$row.id, $row.version and $data.rows.revision when saving an edit. Use
+$new.id in a create action for one host-generated UUID per submission.
+A result being reviewed is invalidated by changes to the draft.
+
+| Type | Value or presentation |
+| --- | --- |
+| date, time | Local civil date YYYY-MM-DD and wall time HH:mm. Declare a separate IANA zone when a reminder or event needs one. |
+| dateRange | Object with start and end civil dates in ascending order. |
+| number | Finite JSON number. Set integer to true for a safe whole number. |
+| decimal | Exact decimal string with up to 24 integer digits and scale 0–8. The editor accepts the local decimal separator. |
+| multiline, search | Text. A search with an action submits it on Return. A search without an action refreshes its page sources. |
+| picker, segmented, multiselect | Supply distinct options with parallel localized optionLabels, or a source with fields naming the string identifier and display column. A multiselect emits an array of identifiers. |
+| file | Select a document already listed for this binding. Returns id and version. A pointer never grants access to bytes. |
+| progress | Fraction between zero and one from source and fields. |
+| badge, tag | Short localized text or a projected field. |
+
+~~~json
+{"type":"table","source":"rows","fields":["title","due"],"reference":["title","due"],
+ "children":[{"type":"date","id":"editedDue","title":"@l10n:field.due","initialField":"due","required":true},
+             {"type":"button","action":"edit","title":"@l10n:action.save"}]}
+~~~
+
+A list or table can offer a record to Chat by listing a nonempty subset of
+displayed fields in reference. Return a stable id and a version for local rows.
+The server issues bounded scalar projections only after an authorized read.
+A user reviews the exact projection and timestamp before selection. Cloud
+use also requires an eligible binding and explicit one-turn consent. The
+host checks device, workspace, Area, installation, binding and revision again
+before use. An external reference is a timestamped snapshot, never permission
+to repeat the external call. Expired selections must be made again.
+
+## Host 0.8 component capabilities
+
+This is a development contract. Production installations require a signed official catalog recommendation. Keep schemaVersion 1 and require minAidesVersion 0.8.0 for new descriptors. A dataset version tracks its record structure independently. Review changes in callers, scripts, data definitions, UI, destinations and permissions before renewing a grant. Previously signed packages keep their original bytes.
+
+### Caller eligibility
+
+The SDK and validators share [caller vectors](https://github.com/Aides-Project/components/blob/f03f5dccee3d99d7ae541014ed22cc97dadfaa89/conformance/eligibility.json) and [page cases](https://github.com/Aides-Project/components/blob/f03f5dccee3d99d7ae541014ed22cc97dadfaa89/conformance/page-contract.json). These are upper bounds. An explicit caller, active installation, enabled Area, matching workspace and project, selected connector, operation, target, resource, account and unexpired grant are still required. Bind each page to a compatible connector. Both required and optional references resolve inside one installation. Automatic reads must use a declared read operation without execute or mutation effects.
+
+| Adapter | Agent | View | Widget | Automation | Script |
+| --- | --- | --- | --- | --- | --- |
+| Storage | Read or propose mutation | Read or review mutation | Read | Read | Read |
+| JavaScript | Read or return a proposal | Read or prepare | Read | Local read | No |
+| HTTP | Scoped GET or verified write proposal | Read or approve write | GET | Opt-in projected GET | Scoped GET |
+| Files | No | Fixed leaf | Read | No | Read |
+| CLI | Local model proposal | Approve fixed command | No | No | No |
+| Browser | No | Static navigation or reviewed submit | Navigate | No | No |
+| MCP | No | Fixed verified tool | No | No | No |
+
+Declare object input and a bounded result schema. The host validates both. A button does not grant consent to send model data elsewhere. Use explicit destination and intent for external calls. HTTP Agent operations require a declared connection, resource or fixed bound configuration. Writes require a verification id or equality map. Include read and outbound for external reads. Effectful calls pass through host policy and receipts. An unknown result stops automatic retries. Agents receive a fresh, scoped handle from capability search. Use aliases, keywords and examples for multilingual discovery, up to 32 short strings per property.
+
+### Records, scripts and time
+
+Use execution.slot for a named dataset or document resource. A single slot may be implicit. A manager and each reader need separate grants. Readers see only projected fields. Explicitly imported copies live in a workspace collection independently of source file grants. Prefer versioned references to copying source text into records.
+
+List and summary support filter, where, ids, fields, sort, descending, offset, limit and revision. A where clause has field, op and value. Operators are eq, ne, lt, lte, gt, gte and contains. Use up to 500 ids or results. Read items, total, partial and revision. Restart pagination on a conflict. Use groupBy with summary to obtain groups and count, sum, average, min and max. Submit records with the observed revision and record versions. For delete send revision, id and version. Keep exact decimals as strings.
+
+The script context supplies now, today, timeZone, locale and offsetMinutes. Use local calendar dates for day arithmetic. The [date helper](https://github.com/Aides-Project/components/blob/f03f5dccee3d99d7ae541014ed22cc97dadfaa89/sdk/typescript/civil-date.mjs) is a build-time source module. Bundle only the functions you need. A dataset civilTimes entry names collection, date, time and timeZone fields. A missing time and zone denotes an all-day record. For a timed event, supply a local HH:mm and an IANA zone.
+
+A script may read only listed operations also available to script. Every child repeats live permission checks. To request review, set execution.proposes to one Agent mutation ID on a local read script. Return a proposal object with operation and input. The host verifies its shape, resolves the actual target and asks for approval. No script can submit a write or call another installation.
+
+### Network and scheduled delivery
+
+For a single slash-separated resource use execution.resourceFields to name its ordered segments. Use bind for configuration keys and fixed for short constant strings. Bound names are distinct from operation inputs. Only listed query and body fields are sent. Child HTTP reads preserve parent arguments except declared pagination keys. Each is an integer query field bounded to 1 through 100. Only the compatibility decoder supplies implicit legacy path and pagination fields.
+
+Select a subtree with select, then map output names to dotted paths including zero-based array indexes. Map errors by HTTP status to denied, limit, unavailable, conflict or failed. The host rejects redirects, strips secrets, and enforces byte and request limits. An unavailable GET may retry at most twice. Writes never retry automatically. A refresh GET must declare automation, a result map and refresh true. It requires a separate time zone, schedule, request budget and user network consent. A rule can reuse an ETag only within the same authorization. Render fetchedAt and cacheState and label stale data.
+
+A connector may declare notices with id, slot, collection, dateField, titleField and optional timeField, zoneField and when equality filters. Enable a storage list operation with automation availability for that collection. Scheduling requires a separate record rule on the chosen receiving device. The host uses strict local time, chooses the first repeated instant, and rechecks the record version on delivery and click. A notification can be private. Denied or missed delivery is visible in automation status. Removal or pause invalidates old notification handles.
+
+
+[Component Schema v1](https://github.com/Aides-Project/components/blob/f03f5dccee3d99d7ae541014ed22cc97dadfaa89/specifications/v1/README.md) · [MIT license](https://github.com/Aides-Project/components/blob/f03f5dccee3d99d7ae541014ed22cc97dadfaa89/LICENSE)

@@ -10,7 +10,7 @@ const base = 'https://github.com/Aides-Project/components/blob/'+commit+'/'
 const schemaDir = 'public/schemas/v1/'
 mkdirSync(schemaDir,{recursive:true})
 mkdirSync('public/developers/components',{recursive:true})
-for(const name of ['component','connector','shape','ui']){
+for(const name of ['component','connector','shape','ui','locale']){
   const file=name+'.json'
   const raw=read('schemas/v1/'+file)
   assert.equal(JSON.parse(raw).$id?.split('/').pop(),file)

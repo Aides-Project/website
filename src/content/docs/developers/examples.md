@@ -26,7 +26,7 @@ Close the preview and repeat with empty, error and denied in place of normal. If
 
 ## Library and Finance
 
-Use the checkout and package commands in each repository’s README. Import the verified ZIP in an isolated workspace.
+Use the checkout and package commands in each repository’s README. Test the ZIP only in an isolated debug host.
 
 - [Library](https://github.com/Aides-Project/comp-library) connects a document collection to a search view. Import a synthetic text file and find a distinctive phrase. Verify the source location.
 - [Finance](https://github.com/Aides-Project/comp-finance) previews CSV rows before approval. Use the sample from the README. Import twice and check the duplicate count before saving anything else.

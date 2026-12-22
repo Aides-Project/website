@@ -13,7 +13,7 @@ Install that same file in an isolated workspace. Test approval, revocation, unin
 
 Keep the template’s reusable workflows pinned to the same reviewed commit. Protect the release environment and tags. Once authorized, push a stable tag such as `v1.0.0` matching the manifest. Check that CI passes and the published GitHub Release contains the ZIP and checksum. Download both and verify again. Investigate a failed draft before retrying. Never overwrite an existing release.
 
-Users can install from your GitHub repository or import the verified ZIP locally. Registration is optional. A fork with the same short ID is a separate source and requires its own bindings.
+Production Aides installs only verified recommendations from its signed official catalog. Independent GitHub releases and ZIPs are development artifacts. A fork with the same short ID is a separate source and requires its own bindings.
 
 ## Official distribution
 

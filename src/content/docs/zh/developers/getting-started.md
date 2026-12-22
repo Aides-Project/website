@@ -38,4 +38,12 @@ node .aides-tools/cli/index.mts verify dist/writing-1.0.0.zip dist/writing-1.0.0
 
 ## 预览并核对
 
-导入校验通过的 ZIP，在一个领域启用 **Edit prose**，从「技能与参考资料」选择它，再选择模型，输入 `test/fixtures/edit.json` 中的示例文本并加入一个缩写。对照原文检查姓名、数字和缩写提示。模型回答可能变化。准备[公开发布](/zh/developers/publishing)时，再替换 ID、示例、测试和文档。
+在隔离调试宿主内导入校验通过的 ZIP，在一个领域启用 **Edit prose**，从「技能与参考资料」选择它，再选择模型，输入 `test/fixtures/edit.json` 中的示例文本并加入一个缩写。对照原文检查姓名、数字和缩写提示。模型回答可能变化。准备[公开发布](/zh/developers/publishing)时，再替换 ID、示例、测试和文档。
+
+## 隔离验收（开发预览）
+
+使用支持 0.8 组件契约的调试构建。将 `AIDES_DEBUG_SERVER` 设为调试版 AidesServer 的绝对路径，并将 AidesComponentRunner 放在它旁边。运行以下命令可校验摘要、启动临时工作区、安装、绑定、卸载并清理。正式版只接受官方签名目录。
+
+```sh
+node .aides-tools/cli/isolated.mts dist/writing-1.0.0.zip
+```

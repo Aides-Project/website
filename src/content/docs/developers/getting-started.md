@@ -38,4 +38,12 @@ Expect a single Skill and a verified archive. If a reference fails, check its pa
 
 ## Preview and check
 
-Import the verified ZIP, enable **Edit prose** in one Area, choose it under **Skills and references**, select a model and supply the input in `test/fixtures/edit.json`. Include one abbreviation. Compare the names, numbers and abbreviation note with your input. Model output can vary. For a public project, replace the ID, sample, tests and documentation before [publishing](/developers/publishing).
+In a disposable debug host, import the verified ZIP, enable **Edit prose** in one Area, choose it under **Skills and references**, select a model and supply the input in `test/fixtures/edit.json`. Include one abbreviation. Compare the names, numbers and abbreviation note with your input. Model output can vary. For a public project, replace the ID, sample, tests and documentation before [publishing](/developers/publishing).
+
+## Isolated checks (development preview)
+
+Use a debug build supporting the 0.8 component contract. Set `AIDES_DEBUG_SERVER` to the absolute AidesServer executable path with AidesComponentRunner beside it. The following command verifies the digest, starts a temporary workspace, installs and binds the Skill, then uninstalls and cleans up. Production Aides accepts only its signed official catalog.
+
+```sh
+node .aides-tools/cli/isolated.mts dist/writing-1.0.0.zip
+```

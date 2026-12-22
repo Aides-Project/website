@@ -28,3 +28,9 @@ description: '定义操作、账户绑定、数据集和原生视图。'
 按 [ui.json](/schemas/v1/ui.json) 定义布局、数据源和操作。每个实例单独绑定。提供空状态和错误状态，通过 `$state.name` 或 `$row.id` 引用字段，验证拒绝访问和引用失效的情况。
 
 CLI 命令可带 `--json` 运行。退出码 0 表示成功，退出码 1 时检查 `code`、`field` 和 `message`。外部操作结果未知时暂停，核对准确目标后再继续。详见[完整规范](https://github.com/Aides-Project/components/tree/main/specifications/v1)。
+
+## 0.8 组件契约（开发预览）
+
+清单仍为 v1。原生呈现 4 需要最低宿主版本 0.8.0。使用[语言文件 Schema](/schemas/v1/locale.json)，完整英文源文案放在 `locales/en.json`，简体中文放在 `locales/zh-Hans.json`。逐项缺译回退到英文。预览正常、空、错误和拒绝四种状态。
+
+按[调用资格表](/developers/components/permissions.md)逐入口核对。页面自动数据源只能读取。脚本仅可读取同一连接器声明的子操作，变更须由宿主审批。外部读取和发送给云模型分别授权。资料集合保存显式导入的副本，原件访问需要另行授权。多个读取者分别绑定到具名资源槽，查询分页须核对修订号。定时网络读取与记录提醒要单独选择设备、时区和预算。

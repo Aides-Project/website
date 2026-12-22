@@ -28,3 +28,9 @@ Scripts can read through `sdk.operations.read` or `sdk.storage.query`. Return a 
 Use [ui.json](/schemas/v1/ui.json) for layouts, data sources and actions. Explicitly bind each instance. Include empty and error states. Reference fields with `$state.name` or `$row.id`. Verify denied access and stale references.
 
 Run CLI commands with `--json`. Exit status 0 means success. For status 1 inspect `code`, `field` and `message`. Pause on an uncertain external delivery and reconcile against the exact target before proceeding. [Review the full contract](https://github.com/Aides-Project/components/tree/main/specifications/v1).
+
+## 0.8 component contract (development preview)
+
+Keep manifest v1. Native presentation 4 requires a minimum host of 0.8.0. Use the [locale schema](/schemas/v1/locale.json) with complete English messages in `locales/en.json` and Simplified Chinese in `locales/zh-Hans.json`. Missing keys fall back to English. Preview normal, empty, error and denied states.
+
+Review the [caller matrix](/developers/components/permissions.md). Automatic page sources can only read. Scripts may request declared child reads within their connector and propose changes for host review. Authorize external reads and cloud disclosure separately. Explicitly imported document copies have their own lifetime. Original files require separate access. Bind each reader to named resource slots and check revisions on every page of a query. Authorize scheduled reads and record notifications with their own device, zone and budget.

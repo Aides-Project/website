@@ -13,4 +13,4 @@ A component is a small package with an explicit manifest. Start with a [single S
 
 ## Ship independently
 
-Read the [host reference](/developers/reference) before requesting permissions. The host controls credentials, approvals and delivery. You can distribute a [verified ZIP or GitHub release](/developers/publishing) directly to users. For tools and agents, start at [llms.txt](/llms.txt).
+Read the [host reference](/developers/reference) before requesting permissions. The host controls credentials, approvals and delivery. See [publishing](/developers/publishing) for the difference between independent archives and production installation. For tools and agents, start at [llms.txt](/llms.txt).
