@@ -530,3 +530,9 @@
     margin-bottom: 0.85rem;
   }
 }
+
+/* Wider fallback fonts can make the final English word longer than a phone screen. */
+.hero h1:lang(en) {
+  font-size: clamp(1.85rem, min(9.7vw, 6.3vw + 1.125rem), 5rem);
+  overflow-wrap: anywhere;
+}
