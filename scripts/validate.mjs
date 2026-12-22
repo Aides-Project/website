@@ -134,9 +134,15 @@ for (const prefix of ['', '/zh']) {
     assert(pages.get(prefix + '/changelog/' + note.version)?.body.textContent.includes(note.version));
   const home = pages.get(prefix + '/');
   assert.equal(home.querySelectorAll('main a[data-download]').length, 2);
-  assert.equal(home.querySelectorAll('.hero .conversation dd').length, 4);
-  assert.equal(home.querySelectorAll('#components .example-reading').length, 5);
-  assert.equal(home.querySelectorAll('img[src^="/screenshots/"]').length, 0);
+  const lang = prefix ? '-zh' : '';
+  assert.equal(home.querySelector('.hero img').getAttribute('src'), '/screenshots/chat' + lang + '.webp');
+  const photos = [...home.querySelectorAll('a.shot img')];
+  assert.equal(photos.length, 9);
+  for (const image of photos) {
+    const path = image.getAttribute('src');
+    assert(path.endsWith(lang + '.webp') && local(path), path);
+    for (const width of [640, 1160]) assert(local(path.replace('.webp', '-' + width + '.webp')), path);
+  }
   const help = pages.get(prefix + '/download');
   assert.equal(help.querySelector('article a[data-download]').getAttribute('href'), github);
   assert.equal(help.querySelector('article button[data-copy]').getAttribute('data-copy'), github);

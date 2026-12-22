@@ -18,7 +18,10 @@ for (const [locale, phrase] of [
   test('chat first, components next and GitHub downloads ' + phrase, async ({ page }) => {
     const target = 'https://github.com/Aides-Project/aides-app/releases/latest';
     await page.goto(locale + '/');
-    await expect(page.locator('.hero .conversation dd')).toHaveCount(4);
+    await expect(page.locator('.hero img')).toHaveAttribute(
+      'src',
+      '/screenshots/chat' + (locale ? '-zh' : '') + '.webp',
+    );
     await expect(page.locator('.hero + #components .scene')).toHaveCount(5);
     await expect(page.locator('main a[data-download]')).toHaveCount(2);
     for (const link of await page.locator('a[data-download]').all())
@@ -45,12 +48,19 @@ for (const [locale, phrase] of [
     await page.keyboard.press('ArrowRight');
     await expect(page.getByRole('tab').nth(1)).toHaveAttribute('aria-selected', 'true');
     await expect(page.locator('.gallery .scene:visible')).toHaveCount(1);
+    await page.locator('.hero a.shot').click();
+    await expect(page.locator('dialog.zoom')).toBeVisible();
     await page.keyboard.press('Escape');
     await page.selectOption('#theme', 'dark');
     await page.locator('.mast .language').click();
     await expect(page.locator('html')).toHaveAttribute('lang', locale ? 'en' : 'zh-Hans');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect(page.locator('dialog.zoom')).toBeAttached();
+    await expect(page.locator('dialog.zoom')).not.toHaveAttribute('open', '');
+    await page.locator('.hero a.shot').click();
+    await expect(page.locator('dialog.zoom')).toBeVisible();
     await page.keyboard.press('Escape');
+    await expect(page.locator('dialog.zoom')).toBeHidden();
   });
   test('mobile guides and real 404 ' + phrase, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });

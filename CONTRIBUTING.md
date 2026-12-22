@@ -12,9 +12,11 @@ Use the [local setup and checks](README.md). Start with one user task, make the 
 
 ## Artwork
 
-The mark uses the offset eyes and curve from the application icon. The share card uses the same mark. Use system fonts, monochrome controls, restrained dot patterns and the existing tokens in `src/styles/base.css`. Keep text clear of decorative patterns. Preserve responsive layouts at 320, 390, 768 and 1440 CSS pixels and test both themes.
+The mark uses the offset eyes and curve from the application icon. The share card uses that geometry and a captured demo workspace. Use system fonts, monochrome controls, restrained dot patterns and the existing tokens in `src/styles/base.css`. Keep text clear of decorative patterns. Preserve responsive layouts at 320, 390, 768 and 1440 CSS pixels and test both themes.
 
-Publish only complete, active native windows captured in isolated demo workspaces. Keep the three colored macOS window controls visible. Use signed catalog builds with synthetic data and offline GitHub examples. Never post a comment from a demo.
+Use the latest released Aides in a fresh, isolated workspace with synthetic conversations and projects. Install matching packages from the verified official catalog and connect only example data. For GitHub, use the matching release’s offline Component Preview with fictional pull requests. Never post a comment.
+
+Capture the entire active macOS window in English and Simplified Chinese. Include the title bar, all three colored window controls and the four rounded corners. Keep the main window visible when showing a settings panel. Exclude the desktop, cursor and shadow. Record the version and sample steps in `public/screenshots/README.txt`. Update the share image with the complete chat window.
 
 Review every visible label and strip metadata before importing WebP files to `public/screenshots/`. Check the dashboard, window title, folder names, account selectors and status messages. Keep usernames, machine paths, personal information and production data out of the repository. Provide both English and Chinese alt text. Source previews are separate from the catalog. Component detail imagery must match the repository number, component ID and version in `src/lib/examples.ts`.
 
