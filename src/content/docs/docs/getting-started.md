@@ -7,7 +7,7 @@ You need a Mac with Apple silicon and macOS 15 or later. Check **Apple menu → 
 
 ## Install Aides
 
-1. Open [Download](/download) and check which builds are available. Use a build that supports the features you need. This guide covers the Component v1 interface.
+1. Download the DMG for your Mac from Assets on the [latest GitHub release](https://github.com/Aides-Project/aides-app/releases/latest). Follow the [installation guide](/download) to check its checksum.
 2. Open the DMG, drag **Aides** to **Applications** and eject the disk image. Open Aides from Applications. If macOS blocks it, check the source and signature before proceeding.
 3. Wait for the local App Server to connect. You should see Home and a blank composer. A new workspace has no components installed.
 

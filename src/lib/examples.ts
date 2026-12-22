@@ -56,8 +56,8 @@ export function examples(locale: Locale) {
       name: 'GitHub',
       icon: GitPullRequest,
       summary: t(
-        'Check pull requests and review a comment before sending.',
-        '查看拉取请求，发送前核对评论。',
+        'Review a pull request with offline sample data. No comment is sent.',
+        '用离线示例查看拉取请求，不会发送评论。',
       ),
       guide: t(
         'Connect a GitHub account on the host. Limit its token and binding to selected repositories. Open Pull requests for a review. Enable commenting only if needed. Check the destination and text before approval. For an uncertain result, check GitHub first.',

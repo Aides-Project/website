@@ -1,4 +1,5 @@
 ---
+import { github } from '../lib/delivery';
 import { org, language, localeOf, local, translate } from '../lib/i18n';
 interface Props {
   mobile?: boolean;
@@ -31,6 +32,9 @@ const links = [
 ))}
 {Astro.props.mobile && (
   <>
+    <a data-download href={github}>
+      {t('Download on GitHub', '在 GitHub 下载')} ↗
+    </a>
     <a href={org + '/aides-app'}>GitHub ↗</a>
     <a data-locale href={local(path, other)} hreflang={language(other)} lang={language(other)}>
       {t('简体中文', 'English')}

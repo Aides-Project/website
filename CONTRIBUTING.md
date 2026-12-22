@@ -12,9 +12,9 @@ Use the [local setup and checks](README.md). Start with one user task, make the 
 
 ## Artwork
 
-The mark uses the offset eyes and curve from the application icon. The share card uses that geometry and a captured demo workspace. Use system fonts, monochrome controls, restrained dot patterns and the existing tokens in `src/styles/base.css`. Keep text clear of decorative patterns. Preserve responsive layouts at 320, 390, 768 and 1440 CSS pixels and test both themes.
+The mark uses the offset eyes and curve from the application icon. The share card uses the same mark. Use system fonts, monochrome controls, restrained dot patterns and the existing tokens in `src/styles/base.css`. Keep text clear of decorative patterns. Preserve responsive layouts at 320, 390, 768 and 1440 CSS pixels and test both themes.
 
-The initial English captures use Aides 0.5.0 with an isolated workspace, synthetic projects and locally imported component packages. The GitHub view uses offline Component Preview with simulated pull requests. To retake a capture, start a new isolated host, import a reviewed local package, enable its entries in a demo Area and bind only example data. Use the relevant repository’s sample flow. Capture the native window in English. For GitHub use the offline fixture and never post a comment.
+Publish only complete, active native windows captured in isolated demo workspaces. Keep the three colored macOS window controls visible. Use signed catalog builds with synthetic data and offline GitHub examples. Never post a comment from a demo.
 
 Review every visible label and strip metadata before importing WebP files to `public/screenshots/`. Check the dashboard, window title, folder names, account selectors and status messages. Keep usernames, machine paths, personal information and production data out of the repository. Provide both English and Chinese alt text. Source previews are separate from the catalog. Component detail imagery must match the repository number, component ID and version in `src/lib/examples.ts`.
 

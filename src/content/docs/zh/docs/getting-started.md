@@ -7,7 +7,7 @@ description: '在搭载 Apple 芯片的 Mac 上安装 Aides，发送消息并创
 
 ## 安装 Aides
 
-1. 前往[下载页](/zh/download)查看可用版本，确认版本支持你需要的功能。本指南介绍支持组件 v1 的界面。
+1. 在 [GitHub 最新发行页](https://github.com/Aides-Project/aides-app/releases/latest) 的 Assets 中下载适用的 DMG，按[安装帮助](/zh/download)核对校验值。
 2. 打开 DMG，将 **Aides** 拖入「应用程序」，推出磁盘映像，再从「应用程序」启动。如果 macOS 阻止打开，先核实来源和签名。
 3. 等待本机 App Server 连接。看到主页和空白输入框即可开始。新工作区没有预装组件。
 

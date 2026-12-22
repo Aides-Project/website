@@ -2,6 +2,9 @@
 
 > A personal AI workspace for macOS. The host Mac manages model access, components and approvals.
 
+- [Download Aides for macOS on GitHub](https://github.com/Aides-Project/aides-app/releases/latest)
+- [Installation help](https://aides.dev/download)
+
 ## User guides
 
 - [Start using Aides](https://aides.dev/docs/getting-started)

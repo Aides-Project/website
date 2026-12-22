@@ -2,16 +2,11 @@
 import Page from '../../layouts/Page.astro';
 import Download from '../../components/Download.astro';
 import Gallery from '../../components/Gallery.astro';
-import Shot from '../../components/Shot.astro';
 import { translate, org, local, bothPages, type Locale } from '../../lib/i18n';
 import { registry } from '../../lib/delivery';
 import { examples, matchExample } from '../../lib/examples';
 import ArrowRight from '@lucide/astro/icons/arrow-right';
 import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
-import Code from '@lucide/astro/icons/code';
-import Wallet from '@lucide/astro/icons/wallet';
-import Coffee from '@lucide/astro/icons/coffee';
-import GraduationCap from '@lucide/astro/icons/graduation-cap';
 interface Props {
   locale: Locale;
 }
@@ -19,46 +14,11 @@ export const getStaticPaths = bothPages;
 const { locale } = Astro.props;
 const t = translate(locale);
 const href = (path: string) => local(path, locale);
-const title = t('Your personal AI agent.', '你的个人 AI 搭档。');
+const title = t('Start with a conversation.', '从一次对话开始。');
 const description = t(
-  'A private, extensible workspace for the things you care about.',
-  '在自己的工作空间里，用 AI 管理工作、学习和生活。',
+  'Think through an idea, edit a draft or plan your next step. Add components when you need more from Aides.',
+  '和 Aides 一起梳理想法、修改文字、安排下一步。需要更多功能时，再添加组件。',
 );
-const areas = [
-  {
-    id: 'github',
-    icon: Code,
-    name: t('Development', '开发'),
-    summary: t(
-      'Review checks for a pull request before you comment.',
-      '先检查拉取请求的运行结果，再决定是否评论。',
-    ),
-  },
-  {
-    id: 'finance',
-    icon: Wallet,
-    name: t('Finances', '财务'),
-    summary: t(
-      'Spot a duplicate transaction before saving the next batch.',
-      '保存下一批交易前，先找出重复记录。',
-    ),
-  },
-  {
-    id: 'calendar',
-    icon: Coffee,
-    name: t('Personal', '个人'),
-    summary: t('Find an open day in the week ahead.', '查看未来一周，找出空闲的一天。'),
-  },
-  {
-    id: 'library',
-    icon: GraduationCap,
-    name: t('Study', '学习'),
-    summary: t(
-      'Trace a claim in your notes back to a passage in the reading.',
-      '回到阅读材料里，找到笔记中一条论点的出处。',
-    ),
-  },
-];
 const components = examples(locale).map((example) => {
   const official = registry?.entries.some((entry) => matchExample(entry, locale)?.id === example.id);
   return {
@@ -95,51 +55,66 @@ const links = [
       <h1>{title}</h1>
       <p class="lead">{description}</p>
       <Download />
-      <figure>
-        <Shot
-          name="workspace"
-          alt={t(
-            'Aides on macOS with an example Area and installed components',
-            'macOS 上的 Aides，示例领域内已安装组件',
-          )}
-          eager
-        />
-        <figcaption>
-          {t(
-            'Preview workspace with sample data. New workspaces start with no components.',
-            '演示工作区使用合成数据。新工作区没有预装组件。',
-          )}
-        </figcaption>
+      <figure class="conversation">
+        <figcaption>{t('Weekend book club · Sample chat', '周末读书会 · 示例对话')}</figcaption>
+        <dl>
+          <dt>{t('You', '你')}</dt>
+          <dd>
+            {t(
+              'Two new people are joining our book club. How can I help them get involved?',
+              '这周读书会有两位新朋友，怎么让他们也能轻松参与？',
+            )}
+          </dd>
+          <dt>Aides</dt>
+          <dd>
+            {t(
+              'Start with a scene everyone remembers. Give people a minute to find a line they liked, then share in pairs before opening the discussion.',
+              '先从大家都记得的场景聊起。留一分钟找一句喜欢的话，两人一组交流，再一起讨论。',
+            )}
+          </dd>
+          <dt>{t('You', '你')}</dt>
+          <dd>{t('Give me an opening line.', '帮我写一句开场白。')}</dd>
+          <dt>Aides</dt>
+          <dd>
+            {t(
+              '“If you could step into one scene from this book for an afternoon, where would you go?”',
+              '“如果可以走进书里的一个场景，待上一个下午，你会选哪里？”',
+            )}
+          </dd>
+        </dl>
       </figure>
     </div>
   </section>
-  <section class="chapter wrap">
-    <div class="eyebrow">{t('Areas', '领域')}</div>
-    <h2>{t('A space for every part of your life.', '每件事，都有自己的空间。')}</h2>
-    <p class="sub">
-      {t(
-        'Keep related chats, projects and tools together. Switch Areas to focus on the work at hand.',
-        '把相关的聊天、项目和工具放在一起。切换领域，专注眼前这件事。',
-      )}
-    </p>
-    <Gallery id="areas" items={areas} label={t('Example Areas', '示例领域')} />
-  </section>
-  <section class="chapter wrap">
+  <section class="chapter wrap" id="components">
     <div class="eyebrow">{t('Components', '组件')}</div>
-    <h2>{t('Make Aides your own.', '按需添加你用得上的功能。')}</h2>
+    <h2>{t('Go from a question to the source.', '从一个问题，回到原文。')}</h2>
     <div class="line">
       <p class="sub">
         {t(
-          'Add a skill, connect a resource or open a native view. Choose what each Area can access.',
-          '添加技能、连接资源，或打开原生视图。每个领域能访问什么，由你选择。',
+          'Search a passage in Library, check the week ahead in Calendar or review a file in Finance. Explore a sample task for each component.',
+          '用资料库查找段落，用日历查看未来七天，或在财务中核对账单。选择一个组件，看看它能做什么。',
         )}
       </p>
       <a class="textlink" href={href('/marketplace')}>
-        {t('Explore Marketplace', '浏览组件市场')}
-        <ArrowRight size={17} />
+        {t('Explore Marketplace', '浏览组件市场')} <ArrowRight size={17} />
       </a>
     </div>
     <Gallery id="components" label={t('Example components', '组件示例')} items={components} />
+  </section>
+  <section class="chapter wrap" id="areas">
+    <div class="eyebrow">{t('Areas', '领域')}</div>
+    <h2>{t('Keep the reading and the plan together.', '把阅读资料和日程放在一起。')}</h2>
+    <div class="line">
+      <p class="sub">
+        {t(
+          'Install components in your workspace, add them to an Area and choose what they can access. Open a view beside your chats, use a skill for a repeated task or connect a collection through a connector. Widgets bring upcoming events to your dashboard.',
+          '先在工作区安装组件，再加入领域，按需授予访问权。在聊天旁打开组件页面，用技能处理重复任务，或通过连接器访问指定的资料集。小组件还能把即将到来的日程放上概览页。',
+        )}
+      </p>
+      <a class="textlink" href={href('/docs/components')}>
+        {t('Set up components', '配置组件')} <ArrowRight size={17} />
+      </a>
+    </div>
   </section>
   <section class="chapter wrap">
     <div class="eyebrow">{t('Models', '模型')}</div>
@@ -156,7 +131,6 @@ const links = [
           {t('Set up a model', '设置模型')}
           <ArrowRight size={16} />
         </a>
-        <Shot name="models" alt={t('Aides model settings', 'Aides 模型设置')} />
       </div>
       <div>
         <p>
@@ -169,7 +143,6 @@ const links = [
           {t('Read about privacy', '了解隐私')}
           <ArrowRight size={16} />
         </a>
-        <Shot name="permissions" alt={t('Component settings for the Studio Area', 'Studio 领域的组件设置')} />
       </div>
     </div>
   </section>

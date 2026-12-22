@@ -3,6 +3,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      recover_maintenance:
+        description: 'Resume the verified December maintenance deployment once'
+        type: boolean
+        default: false
   repository_dispatch:
     types: [registry-published, macos-published]
   schedule:
@@ -32,16 +37,27 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
       - uses: ./.github/actions/install
+      - name: Check the exact maintenance deployment and restore its verified publication
+        if: github.event_name == 'workflow_dispatch' && inputs.recover_maintenance
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          SITE_LIVE: ${{ vars.SITE_LIVE }}
+          DEPLOY_ENABLED: ${{ vars.DEPLOY_ENABLED }}
+        run: node scripts/resume-site.mjs
       - name: Reconcile independent public inputs
         id: inputs
         env:
+          RECOVERY: ${{ github.event_name == 'workflow_dispatch' && inputs.recover_maintenance }}
           SITE_LIVE: ${{ vars.SITE_LIVE }}
           SYNC_REGISTRY: ${{ vars.SYNC_REGISTRY }}
           SYNC_RELEASES: ${{ vars.SYNC_RELEASES }}
           SYNC_NOTES: ${{ vars.SYNC_NOTES }}
         run: |
           if [[ "$SITE_LIVE" == true ]]; then
-            curl --fail --silent --show-error --max-time 30 --retry 3 --max-filesize 131072 "https://aides.dev/publication.json?run=$GITHUB_RUN_ID" > .previous.json
+            if [[ "$RECOVERY" != true ]]; then
+              curl --fail --silent --show-error --max-time 30 --retry 3 --max-filesize 131072 "https://aides.dev/publication.json?run=$GITHUB_RUN_ID" > .previous.json
+            fi
             prior=$(node -p 'require("./.previous.json").commit')
             [[ "$prior" =~ ^[a-f0-9]{40}$ ]]
             git merge-base --is-ancestor "$prior" "$GITHUB_SHA"
@@ -75,6 +91,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           SITE_LIVE: ${{ vars.SITE_LIVE }}
+          RECOVERY: ${{ github.event_name == 'workflow_dispatch' && inputs.recover_maintenance }}
           INITIAL_WORKER_VERSION: ${{ vars.INITIAL_WORKER_VERSION }}
         run: node scripts/deploy-site.mjs
       - name: Verify the live publication
