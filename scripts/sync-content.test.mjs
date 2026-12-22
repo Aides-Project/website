@@ -58,3 +58,21 @@ test('static versions require an uninterrupted deployment and the previous publi
   site.live.versions[0].percentage=80
   assert.throws(()=>checkHistory(site,previous))
 })
+
+import channels from '../tests/registry-channels.json' with {type:'json'}
+for (const [index,item] of channels.cases.entries()) test('signed channel vector '+index,()=>{
+  const run=(channel,prior)=>verify(Buffer.from(item.document),channels.keys,prior,Date.parse(channels.now),channel)
+  if(!item.valid) {
+    assert.throws(()=>run(item.schemaVersion),/host operations/)
+    return
+  }
+  const {payload,digest}=run(item.schemaVersion)
+  assert.equal(payload.schemaVersion,item.schemaVersion)
+  const other=item.schemaVersion===2?1:2
+  assert.throws(()=>run(other),/invalid schema/)
+  const prior={schemaVersion:item.schemaVersion,revision:payload.revision,digest}
+  assert.equal(run(item.schemaVersion,prior).digest,digest)
+  assert.throws(()=>run(item.schemaVersion,{...prior,schemaVersion:other}),/wrong watermark/)
+  assert.throws(()=>run(item.schemaVersion,{...prior,revision:payload.revision+1}),/rollback/)
+  assert.throws(()=>run(item.schemaVersion,{...prior,digest:'0'.repeat(64)}),/conflict/)
+})

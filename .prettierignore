@@ -12,6 +12,7 @@ public/developers/
 scripts/sync-*
 .cloudflare
 tests/registry-vectors.json
+tests/registry-channels.json
 scripts/upstream/
 cloudflare.config.ts
 tests/release-vectors.json

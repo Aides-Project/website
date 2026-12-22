@@ -1,7 +1,11 @@
 # Public inputs
 
-The verifier and MIT license come from [components at 85825e0](https://github.com/Aides-Project/components/tree/85825e0a2c09f1f55bbec3be90db24d296250c60).
-The catalog vectors are from the same commit. Update the reviewed verifier and test vectors together.
+The catalog verifier and both sets of catalog test vectors mirror the reviewed
+components Git commit `31283025ddd907d0c7510c5b713408d984bdc6e0`.
+Before publishing, verify this revision is available in Aides-Project/components
+and compare `registry/verify.mts`, `conformance/registry/vectors.json` and
+`conformance/registry/channels.json` byte for byte. Update all three together.
+The MIT license is from [components at 85825e0](https://github.com/Aides-Project/components/tree/85825e0a2c09f1f55bbec3be90db24d296250c60).
 Review new signing keys independently before changing keys.json. The signing service lives in components.
 
 To regenerate schema and Markdown mirrors run
