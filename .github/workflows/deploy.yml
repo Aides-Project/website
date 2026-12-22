@@ -92,6 +92,8 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           SITE_LIVE: ${{ vars.SITE_LIVE }}
           RECOVERY: ${{ github.event_name == 'workflow_dispatch' && inputs.recover_maintenance }}
+          DEPLOY_ENABLED: ${{ vars.DEPLOY_ENABLED }}
+
           INITIAL_WORKER_VERSION: ${{ vars.INITIAL_WORKER_VERSION }}
         run: node scripts/deploy-site.mjs
       - name: Verify the live publication
