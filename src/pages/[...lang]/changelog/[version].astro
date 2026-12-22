@@ -3,7 +3,7 @@ import Page from '../../../layouts/Page.astro';
 import Notes from '../../../components/Notes.astro';
 import Release from '../../../components/Release.astro';
 import { bothPages, local, translate, formatDate, org, type Locale } from '../../../lib/i18n';
-import { notes, releases, current, type Note } from '../../../lib/delivery';
+import { notes, releases, current, github, type Note } from '../../../lib/delivery';
 export function getStaticPaths() {
   return bothPages().flatMap((p) =>
     notes.map((note) => ({ params: { ...p.params, version: note.version }, props: { ...p.props, note } })),
@@ -54,8 +54,8 @@ const release = releases.find((r) => r.version === note.version);
       ) : (
         <p>{t('No verified download here for this version.', '本站暂未提供该版本的已验证安装包。')}</p>
       )}
-      <a class="textlink" href={local('/download', locale)}>
-        {t('Current download options →', '查看当前下载选项 →')}
+      <a class="textlink" data-download href={github}>
+        {t('Download the latest Aides on GitHub ↗', '在 GitHub 下载最新版 Aides ↗')}
       </a>
     </section>
   </article>

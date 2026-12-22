@@ -4,6 +4,7 @@ import { parseHTML } from 'linkedom';
 import sharp from 'sharp';
 import { gunzipSync } from 'node:zlib';
 
+const github = 'https://github.com/Aides-Project/aides-app/releases/latest';
 const origin = 'https://aides.dev';
 const input = (file) => readFileSync(file, 'utf8');
 const get = (file) => input('dist/' + file);
@@ -62,6 +63,18 @@ for (const [path, doc] of pages) {
       'Translation missing for ' + path,
     );
   } else assert(!sitemap.includes('<loc>' + origin + path + '</loc>'));
+  for (const link of doc.querySelectorAll('a[data-download]'))
+    assert.equal(link.getAttribute('href'), github, path);
+  for (const copy of doc.querySelectorAll('[data-copy^="https:"]')) {
+    const target = copy.getAttribute('data-copy');
+    assert(
+      target === github ||
+        releases.some(
+          (r) => r.version !== latest && path.endsWith('/changelog/' + r.version) && target === r.downloadURL,
+        ),
+      path,
+    );
+  }
   for (const el of doc.querySelectorAll('a[href],script[src],img[src],link[href]')) {
     const value = el.getAttribute('href') || el.getAttribute('src');
     const url = new URL(value, origin + path);
@@ -119,15 +132,16 @@ for (const prefix of ['', '/zh']) {
   }
   for (const note of notes)
     assert(pages.get(prefix + '/changelog/' + note.version)?.body.textContent.includes(note.version));
-  const target = releases.find((r) => r.version === latest)?.downloadURL || prefix + '/download';
-  assert.equal(
-    pages
-      .get(prefix + '/')
-      .querySelector('[data-download]')
-      .getAttribute('href'),
-    target,
-  );
+  const home = pages.get(prefix + '/');
+  assert.equal(home.querySelectorAll('main a[data-download]').length, 2);
+  assert.equal(home.querySelectorAll('.hero .conversation dd').length, 4);
+  assert.equal(home.querySelectorAll('#components .example-reading').length, 5);
+  assert.equal(home.querySelectorAll('img[src^="/screenshots/"]').length, 0);
+  const help = pages.get(prefix + '/download');
+  assert.equal(help.querySelector('article a[data-download]').getAttribute('href'), github);
+  assert.equal(help.querySelector('article button[data-copy]').getAttribute('data-copy'), github);
 }
+assert(get('llms.txt').includes(github));
 for (const [, path] of get('llms.txt').matchAll(/\(https:\/\/aides\.dev(\/[^)]+)\)/g))
   assert(local(path), path);
 const schemas = new Map();

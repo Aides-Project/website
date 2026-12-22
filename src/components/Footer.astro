@@ -1,4 +1,5 @@
 ---
+import { github } from '../lib/delivery';
 import { org, localeOf, language, local, translate } from '../lib/i18n';
 const path = Astro.url.pathname.replace(/\.html$/, '');
 const locale = localeOf(path);
@@ -8,7 +9,8 @@ const sections = [
   {
     label: t('Product', '产品'),
     links: [
-      ['/download', t('Download', '下载')],
+      [github, t('Download on GitHub', '在 GitHub 下载') + ' ↗'],
+      ['/download', t('Installation help', '安装帮助')],
       ['/marketplace', t('Marketplace', '组件市场')],
       ['/docs', t('Docs', '用户文档')],
       ['/changelog', t('Changelog', '更新日志')],
@@ -48,7 +50,12 @@ const sections = [
       <div>
         <strong>{section.label}</strong>
         {section.links.map(([href, text]) => (
-          <a href={href.startsWith('/') ? local(href, locale) : href}>{text}</a>
+          <a
+            data-download={href === github ? '' : undefined}
+            href={href.startsWith('/') ? local(href, locale) : href}
+          >
+            {text}
+          </a>
         ))}
       </div>
     ))}

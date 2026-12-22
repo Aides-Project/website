@@ -1,8 +1,7 @@
 ---
 import Page from '../../../layouts/Page.astro';
-import Shot from '../../../components/Shot.astro';
 import { local, bothPages, translate, type Locale } from '../../../lib/i18n';
-import { registry, installEnabled, installLink, type Component } from '../../../lib/delivery';
+import { github, registry, installEnabled, installLink, type Component } from '../../../lib/delivery';
 import { matchExample, category } from '../../../lib/examples';
 import Box from '@lucide/astro/icons/box';
 import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
@@ -51,14 +50,6 @@ const description = demo?.summary || item.description;
       {t('Requires', '要求')} Aides {item.minAidesVersion}+
     </p>
     <div class="actions">
-      {!link && (
-        <a
-          class="button"
-          href={'https://registry.aides.dev/packages/' + item.id + '/' + item.version + '/' + item.filename}
-        >
-          {t('Download ZIP', '下载 ZIP')}
-        </a>
-      )}{' '}
       {link && (
         <a class="button" href={link}>
           {t('Open in Aides', '在 Aides 中打开')}
@@ -69,30 +60,23 @@ const description = demo?.summary || item.description;
       </a>
     </div>
     <p>
-      {link
-        ? t('Didn’t open?', '没有打开？')
-        : t('Direct opening needs a compatible release.', '直接打开需要兼容的软件版本。')}{' '}
-      <a href={local('/download', locale)}>{t('Get Aides', '获取 Aides')}</a>
-      {link
-        ? t(' or search in Settings → Components.', '，或在「设置 → 组件」搜索。')
-        : t(
-            ' and verify the ZIP against the SHA-256 below. Import it in Settings → Components as a local copy. Local copies need manual updates and keep a separate identity from official catalog installs.',
-            '，对照下方 SHA-256 校验 ZIP。在「设置 → 组件」中将它导入为本地副本。本地副本需要手动更新，与官方目录安装的实例相互独立。',
-          )}
+      {t(
+        'In Aides, open Settings → Components and search the official catalog for',
+        '在 Aides 的「设置 → 组件」中打开官方目录，搜索',
+      )}{' '}
+      <strong>{item.name}</strong>
+      {t(
+        '. Review the version and access details before confirming.',
+        '。确认安装前，请核对版本与访问范围。',
+      )}
+      <a data-download href={github}>
+        {t('Get Aides on GitHub ↗', '在 GitHub 获取 Aides ↗')}
+      </a>
     </p>
     {demo && (
       <section>
         <h2>{t('Use in an Area', '在领域中使用')}</h2>
         <p>{demo.guide}</p>
-        <figure>
-          <Shot name={item.id} alt={description} />
-          <figcaption>
-            {t(
-              'Native preview with sample data, captured using local packages.',
-              '原生界面预览，使用本地组件和合成数据。',
-            )}
-          </figcaption>
-        </figure>
       </section>
     )}
     <section>

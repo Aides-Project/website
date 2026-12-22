@@ -1,28 +1,23 @@
 ---
 import Download from '@lucide/astro/icons/download';
-import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
-import { localeOf, translate, org, local } from '../lib/i18n';
-import { current, size, download } from '../lib/delivery';
+import ArrowRight from '@lucide/astro/icons/arrow-right';
+import { localeOf, translate, local } from '../lib/i18n';
+import { current, github, download } from '../lib/delivery';
 const locale = localeOf(Astro.url.pathname);
 const t = translate(locale);
 ---
 
 <div class="download-actions">
   <div class="actions">
-    <a class="button" data-download href={current?.downloadURL || local(download, locale)}>
+    <a class="button" data-download href={github}>
       <Download size={18} />
-      {current ? t('Download for macOS', '下载 macOS 版') : t('Get Aides for macOS', '获取 macOS 版')}
+      {t('Download Aides on GitHub', '在 GitHub 下载 Aides')}
     </a>
-    <a class="button light" href={org + '/aides-app'}>
-      GitHub <ArrowUpRight size={17} />
+    <a class="button light" href={local('/marketplace', locale)}>
+      {t('Browse components', '浏览组件')} <ArrowRight size={17} />
     </a>
   </div>
   <p class="fine">
-    {current && (
-      <>
-        {current.version} · {size(current.sizeBytes)} ·{' '}
-      </>
-    )}
     macOS {current?.minimumSystemVersion || '15'}+ · Apple silicon
     <a href={local(download, locale)}>{t('Installation help', '安装帮助')}</a>
   </p>

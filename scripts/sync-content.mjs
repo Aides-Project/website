@@ -25,7 +25,21 @@ export async function get(url, cap, request=fetch) {
 }
 export async function catalog(previous, download=get, trusted=keys, now=Date.now()){
   const bytes=await download(registry+'v1/index.json',limit)
-  const {payload,digest}=verify(bytes,trusted,previous,now)
+  let checked
+  try {
+    checked=verify(bytes,trusted,previous,now)
+  } catch(error) {
+    // Only the already accepted, signed payload may age out. Do not publish
+    // an entry, discard the watermark or turn a failed request into an empty catalog.
+    if(!previous || error.message!=='Registry: expired')throw error
+    const payload=Buffer.from(JSON.parse(bytes).payload,'base64')
+    assert.equal(sha(payload),previous.digest,'Expired payload differs from the accepted registry')
+    assert.equal(JSON.parse(payload).revision,previous.revision)
+    const snapshot=await download(registry+'v1/snapshots/'+previous.revision+'.json',limit)
+    assert(bytes.equals(snapshot),'Expired index and immutable snapshot differ')
+    return {payload:null,watermark:previous}
+  }
+  const {payload,digest}=checked
   const snapshot=await download(registry+'v1/snapshots/'+payload.revision+'.json',limit)
   assert(bytes.equals(snapshot),'Current index and immutable snapshot differ')
   for(const item of payload.entries){
@@ -91,6 +105,7 @@ export async function sync(env=process.env,download=get){
     const result=await catalog(prior.registry,download)
     local.catalog=result.payload
     record.registry=result.watermark
+    if(!result.payload)record.registryExpired=true
   }else assert(!local.catalog)
   local.installEnabled=!!(local.catalog && releases.latest && compare(releases.latest,'0.6.0')>=0)
   record.notes=sha(JSON.stringify(releases.notes))

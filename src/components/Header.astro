@@ -1,4 +1,5 @@
 ---
+import { github } from '../lib/delivery';
 import Search from '@lucide/astro/icons/search';
 import Languages from '@lucide/astro/icons/languages';
 import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
@@ -36,7 +37,12 @@ const t = translate(locale);
       <Languages size={17} />
       {t('中文', 'EN')}
     </a>
-    <a class="button mini" href={local('/download', locale)}>
+    <a
+      class="button mini"
+      data-download
+      href={github}
+      title={t('Download Aides on GitHub', '在 GitHub 下载 Aides')}
+    >
       {t('Download', '下载')}
     </a>
 

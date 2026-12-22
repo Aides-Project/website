@@ -8,6 +8,10 @@ const {
   SITE_LIVE: live,
 } = process.env;
 assert(/^[0-9a-f]{32}$/.test(account) && token);
+if (process.env.RECOVERY === 'true') {
+  const { verifyMaintenance } = await import('./resume-site.mjs');
+  await verifyMaintenance();
+}
 const args = ['exec', 'cf', 'deploy', 'dist'];
 // A single-Worker token requires an existing Worker. Adopt only the empty,
 // unbound reservation approved by an operator, never an existing traffic split.

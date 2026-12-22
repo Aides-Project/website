@@ -2,7 +2,7 @@
 import Page from '../../layouts/Page.astro';
 import Release from '../../components/Release.astro';
 import { bothPages, local, translate, type Locale } from '../../lib/i18n';
-import { current, releases, versionPath, size } from '../../lib/delivery';
+import { current, github, releases, versionPath, size } from '../../lib/delivery';
 import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
 interface Props {
   locale: Locale;
@@ -23,34 +23,31 @@ const history = releases.filter((release) => release !== current);
 >
   <article class="reading bodypage">
     <h1>{title}</h1>
+    <p class="sub">macOS 15+ · Apple silicon</p>
     {current ? (
-      <section>
-        <h2>Aides {current.version}</h2>
-        <Release release={current} summary />
-      </section>
+      <Release release={current} summary />
     ) : (
-      <>
-        <p class="sub">macOS 15+ · Apple silicon</p>
-        <div class="status">
-          <strong>{t('Download unavailable.', '暂无可用安装包。')}</strong>
-          <p>
-            {t(
-              'The signed and notarized download is not available here yet. The older GitHub build 0.5.0 uses ad hoc signing. Its DMG has no stapled notarization ticket. This version does not support installation links from the Marketplace.',
-              '本站暂未提供已签名并公证的安装包。GitHub 旧版 0.5.0 使用临时签名，DMG 未装订公证票据。此版本不支持组件市场的安装链接。',
-            )}
-          </p>
-          <p class="fine">
-            0.5.0 · SHA-256
-            <br />
-            <code>cbdd7b0ee84858047339c161129bc5ae2803fe430921fcd2e48e6e69cc4a453b</code>
-          </p>
-          <a href="#install">{t('View installation help', '查看安装帮助')}</a>
-          <a href="https://github.com/Aides-Project/aides-app/releases/tag/0.5.0" class="textlink">
-            {t('Aides 0.5.0 on GitHub', 'GitHub 上的 Aides 0.5.0')} <ArrowUpRight size={15} />
-          </a>
-        </div>
-      </>
+      <div class="actions">
+        <a href={github} data-download class="button">
+          {t('Download Aides on GitHub', '在 GitHub 下载 Aides')} <ArrowUpRight size={16} />
+        </a>
+        <button class="button light js-only" data-copy={github}>
+          {t('Copy download link', '复制下载链接')}
+        </button>
+      </div>
     )}
+    <p>
+      {t(
+        'Open Assets on the latest GitHub release. Download the DMG for your Mac and SHA256SUMS.txt from the same release.',
+        '在 GitHub 最新发行页展开 Assets，下载适用于这台 Mac 的 DMG 和同一版本的 SHA256SUMS.txt。',
+      )}
+    </p>
+    <p>
+      {t(
+        'The current GitHub build uses ad hoc signing and has not been notarized by Apple. If macOS blocks it, stop and check the release information. Keep system protections enabled.',
+        '当前 GitHub 版本使用临时签名，尚未通过 Apple 公证。如果 macOS 阻止打开，请先停下并核对发行说明，保留系统安全保护。',
+      )}
+    </p>
     <section id="install">
       <h2>{t('Install on a Mac', '在 Mac 上安装')}</h2>
       <ol>

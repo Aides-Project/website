@@ -1,12 +1,13 @@
 ---
 import Download from '@lucide/astro/icons/download';
 import { formatDate, localeOf, local, translate } from '../lib/i18n';
-import { size, versionPath, type Release } from '../lib/delivery';
+import { current, github, size, versionPath, type Release } from '../lib/delivery';
 interface Props {
   release: Release;
   summary?: boolean;
 }
 const { release, summary } = Astro.props;
+const historical = release !== current;
 const locale = localeOf(Astro.url.pathname);
 const t = translate(locale);
 ---
@@ -16,10 +17,17 @@ const t = translate(locale);
   {size(release.sizeBytes)}
 </p>
 <div class="actions">
-  <a data-download class="button" href={release.downloadURL}>
-    <Download size={18} /> {t('Download for macOS', '下载 macOS 版')}
+  <a
+    data-download={historical ? undefined : ''}
+    class="button"
+    href={historical ? release.downloadURL : github}
+  >
+    <Download size={18} />{' '}
+    {historical
+      ? t('Download this version', '下载此历史版本')
+      : t('Download Aides on GitHub', '在 GitHub 下载 Aides')}
   </a>
-  <button class="button light js-only" data-copy={release.downloadURL}>
+  <button class="button light js-only" data-copy={historical ? release.downloadURL : github}>
     {t('Copy download link', '复制下载链接')}
   </button>
 </div>

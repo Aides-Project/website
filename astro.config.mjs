@@ -48,7 +48,7 @@ export default defineConfig({
       },
       customCss: ['./src/styles/base.css', './src/styles/docs.css'],
       editLink: { baseUrl: 'https://github.com/Aides-Project/website/edit/main/' },
-      head: [{ tag: 'meta', attrs: { property: 'og:image', content: 'https://aides.dev/brand/share.png' } }],
+      head: [{ tag: 'meta', attrs: { property: 'og:image', content: 'https://aides.dev/brand/mark.svg' } }],
       favicon: '/brand/mark.svg',
       disable404Route: true,
       pagefind: false,

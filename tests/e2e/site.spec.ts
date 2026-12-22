@@ -15,24 +15,42 @@ for (const [locale, phrase] of [
     await page.keyboard.press('Meta+k');
     await expect(page.locator('#search input')).toBeFocused();
   });
+  test('chat first, components next and GitHub downloads ' + phrase, async ({ page }) => {
+    const target = 'https://github.com/Aides-Project/aides-app/releases/latest';
+    await page.goto(locale + '/');
+    await expect(page.locator('.hero .conversation dd')).toHaveCount(4);
+    await expect(page.locator('.hero + #components .scene')).toHaveCount(5);
+    await expect(page.locator('main a[data-download]')).toHaveCount(2);
+    for (const link of await page.locator('a[data-download]').all())
+      await expect(link).toHaveAttribute('href', target);
+    await page.goto(locale + '/#areas-calendar');
+    await expect(page.locator('#components-calendar')).toBeVisible();
+    await page.addInitScript(() =>
+      Object.defineProperty(navigator, 'clipboard', {
+        value: {
+          writeText: async (value: string) => {
+            document.documentElement.dataset.copied = value;
+          },
+        },
+      }),
+    );
+    await page.goto(locale + '/download');
+    await expect(page.locator('article a[data-download]')).toHaveAttribute('href', target);
+    await page.locator('article button[data-copy]').first().click();
+    await expect(page.locator('html')).toHaveAttribute('data-copied', target);
+  });
   test('localized navigation ' + phrase, async ({ page }) => {
     await page.goto(locale + '/');
     await page.getByRole('tab').first().focus();
     await page.keyboard.press('ArrowRight');
-    await expect(page.locator('#areas-finance')).toBeVisible();
-    await page.locator('.hero a.shot').click();
-    await expect(page.locator('dialog.zoom')).toBeVisible();
+    await expect(page.getByRole('tab').nth(1)).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('.gallery .scene:visible')).toHaveCount(1);
     await page.keyboard.press('Escape');
     await page.selectOption('#theme', 'dark');
     await page.locator('.mast .language').click();
     await expect(page.locator('html')).toHaveAttribute('lang', locale ? 'en' : 'zh-Hans');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-    await expect(page.locator('dialog.zoom')).toBeAttached();
-    await expect(page.locator('dialog.zoom')).not.toHaveAttribute('open', '');
-    await page.locator('.hero a.shot').click();
-    await expect(page.locator('dialog.zoom')).toBeVisible();
     await page.keyboard.press('Escape');
-    await expect(page.locator('dialog.zoom')).toBeHidden();
   });
   test('mobile guides and real 404 ' + phrase, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });

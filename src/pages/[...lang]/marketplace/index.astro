@@ -99,18 +99,18 @@ const description = t(
         </h2>
         <p>
           {t(
-            'Check back later. You can still import a local ZIP or connect a community repository.',
-            '请稍后再试。你仍可以导入本地 ZIP 或连接社区仓库。',
+            'Try again later or check the official catalog in Aides.',
+            '请稍后重试，或在 Aides 内查看官方目录。',
           )}
         </p>
       </section>
     )}
     <section>
-      <h2>{t('Bring your own component', '使用自己的组件')}</h2>
+      <h2>{t('Connect a component to an Area', '将组件连接到领域')}</h2>
       <p>
         {t(
-          'Install a trusted package from GitHub or a local file. Each installation keeps its own access settings.',
-          '从 GitHub 或本地文件安装可信的组件。每个安装实例单独管理访问权限。',
+          'Install from the official catalog in Aides. Choose an Area and grant only the access needed for the task.',
+          '在 Aides 官方目录中安装组件，选择使用它的领域，只授予任务需要的访问权。',
         )}
       </p>
       <a class="textlink" href={local('/docs/components', locale)}>

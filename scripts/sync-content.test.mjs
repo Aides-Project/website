@@ -24,3 +24,16 @@ test('failed fetches, mismatched snapshots and packages stop publication', async
  await assert.rejects(get('https://example.invalid/',2,async()=>new Response('123')))
  await assert.rejects(get('https://example.invalid/',99,async()=>new Response('',{status:302})))
 })
+
+test('expiry hides previously verified components without losing the rollback watermark', async()=>{
+ const bytes=Buffer.from(vectors.cases[0].document)
+ const {payload,digest}=verify(bytes,vectors.keys,undefined,Date.parse(vectors.now))
+ const prior={revision:payload.revision,digest}
+ const expired=Date.parse(payload.expiresAt)
+ const run=(previous,load=async()=>bytes)=>catalog(previous,load,vectors.keys,expired)
+ assert.deepEqual(await run(prior),{payload:null,watermark:prior})
+ await assert.rejects(run(undefined),/expired/)
+ await assert.rejects(run({...prior,digest:'0'.repeat(64)}),/differs/)
+ await assert.rejects(run(prior,async url=>url.endsWith('index.json')?bytes:Buffer.alloc(0)),/snapshot/)
+ await assert.rejects(run(prior,async()=>{throw Error('network')}),/network/)
+})

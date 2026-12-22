@@ -9,7 +9,8 @@ interface Props {
   alt: string;
   eager?: boolean;
 }
-const { name, alt, eager = false } = Astro.props;
+const { name: stem, alt, eager = false } = Astro.props;
+const name = localeOf(Astro.url.pathname) === 'zh' ? stem + '-zh' : stem;
 const t = translate(localeOf(Astro.url.pathname));
 const path = '/screenshots/' + name + '.webp';
 const available = existsSync('public' + path);
