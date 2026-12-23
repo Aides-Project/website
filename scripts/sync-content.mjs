@@ -6,6 +6,7 @@ import { verify, packagePath, limit } from './upstream/registry.mts'
 import { metadata, feed, verifyDMG, verifyPair, maxDMG, base, compare, sha, version } from './upstream/mac.mjs'
 
 import { chineseCopy } from './marketplace-copy.mjs'
+import { upcoming } from '../src/lib/upcoming.ts'
 import { supportsCatalog } from '../src/lib/compatibility.ts'
 
 const registry = 'https://registry.aides.dev/'
@@ -113,7 +114,15 @@ export async function sync(env=process.env,download=get,trusted=keys){
     if(Object.hasOwn(prior,'registryV2'))checkWatermark(prior.registryV2,2)
   }
   const releases=read('src/data/releases.json'), local=read('src/data/registry.json')
-  if(env.SYNC_NOTES==='true')releases.notes=releaseNotes(JSON.parse(await download(project,256*1024)))
+  if(env.SYNC_NOTES==='true'){
+    releases.notes=releaseNotes(JSON.parse(await download(project,256*1024)))
+    const draft=upcoming(releases.notes)
+    if(draft){
+      const url=new URL('upcoming/'+draft.version+'.json',project).href
+      const reviewed=readFileSync('src/data/upcoming.json')
+      assert(reviewed.equals(await download(url,32*1024)),'Candidate differs from the reviewed application notes')
+    }
+  }
   const record={commit:env.GITHUB_SHA||'local',specifications:read('src/data/specifications.json').commit}
   if(env.SYNC_RELEASES==='true'||prior.software){
     const result=await stable(prior.software,releases.notes,download)
