@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { execPath } from 'node:process';
 import { URL, fileURLToPath } from 'node:url';
 import { verifySchemas } from '../../scripts/specification-schemas.mjs';
@@ -26,12 +26,44 @@ const extended = () => ({
     $defs: { execution: { $ref: '#/$defs/settings' }, settings: { type: 'object' } },
   },
 });
+function services() {
+  const files = extended();
+  files['connector.json'].allOf.push(
+    { $ref: 'apple.json#/$defs/connector' },
+    { $ref: 'drive.json#/$defs/connector' },
+  );
+  files['host.json'].allOf = [{ $ref: 'apple.json' }, { $ref: 'drive.json#/$defs/host' }];
+  files['apple.json'] = { $id: base + 'apple.json', $ref: 'apple-matrix.json', $defs: { connector: {} } };
+  files['apple-matrix.json'] = { $id: base + 'apple-matrix.json' };
+  files['drive.json'] = { $id: base + 'drive.json', $defs: { connector: {}, host: {} } };
+  return files;
+}
 const verify = (schemas) => verifySchemas(Object.keys(schemas), (file) => JSON.stringify(schemas[file]));
 
 describe('offline v1 schema references', () => {
   it('accepts the original five schemas and complete host snapshots', () => {
     expect(verify(legacy)).toBe(5);
     expect(verify(extended())).toBe(6);
+  });
+  it('requires complete and referenced Apple and Drive extensions', () => {
+    expect(verify(services())).toBe(9);
+    const files = services();
+    delete files['drive.json'].$defs.host;
+    expect(() => verify(files)).toThrow('Unresolved schema reference drive.json#/$defs/host');
+    files['host.json'].allOf.pop();
+    expect(() => verify(files)).toThrow('Unexpected drive schema for host.json');
+    files['connector.json'].allOf.pop();
+    delete files['drive.json'];
+    expect(verify(files)).toBe(8);
+    delete files['apple-matrix.json'];
+    expect(() => verify(files)).toThrow('Unresolved schema reference apple-matrix.json');
+    delete files['apple.json'].$ref;
+    expect(() => verify(files)).toThrow('Incomplete Apple schemas');
+    const orphan = services();
+    orphan['connector.json'].allOf.splice(2, 1);
+    expect(() => verify(orphan)).toThrow('Unexpected apple schema for connector.json');
+    orphan['apple.json'].$ref = 'https://example.invalid/apple-matrix.json';
+    expect(() => verify(orphan)).toThrow('Unresolved schema reference');
   });
   it('requires the host file, its execution definition and internal references together', () => {
     const files = extended();
@@ -61,7 +93,8 @@ it('imports only reviewed Git blobs and preserves the last snapshot if verificat
     const git = (...args) => execFileSync('git', args, { cwd: repo, encoding: 'utf8' }).trim();
     const path = (name) => join(repo, 'schemas/v1', name);
     const read = (file) => readFileSync(join(cwd, file), 'utf8');
-    const sync = (commit) => execFileSync(execPath, [script, repo, commit], { cwd, stdio: 'pipe' });
+    const sync = (commit, ...args) =>
+      execFileSync(execPath, [script, repo, commit, ...args], { cwd, stdio: 'pipe' });
     function snapshot(files) {
       for (const [name, json] of Object.entries(files)) writeFileSync(path(name), JSON.stringify(json));
       git('add', '.');
@@ -86,7 +119,47 @@ it('imports only reviewed Git blobs and preserves the last snapshot if verificat
     const current = snapshot(extended());
     rmSync(path('host.json'));
     const broken = snapshot({ 'shape.json': { ...legacy['shape.json'], title: 'partial' } });
+    for (const [source, target] of Object.entries({
+      'registry/verify.mts': 'scripts/upstream/registry.mts',
+      'registry/keys.json': 'scripts/upstream/keys.json',
+      'cli/lib/fields.mts': 'scripts/upstream/fields.mts',
+      'cli/lib/archive.mts': 'scripts/upstream/archive.mts',
+      'conformance/registry/vectors.json': 'tests/registry-vectors.json',
+      'conformance/registry/channels.json': 'tests/registry-channels.json',
+    })) {
+      for (const file of [join(repo, source), join(cwd, target)]) {
+        mkdirSync(dirname(file), { recursive: true });
+        writeFileSync(file, source);
+      }
+    }
+    mkdirSync(join(repo, 'specifications/oauth/v1'), { recursive: true });
+    writeFileSync(join(repo, 'specifications/oauth/v1/README.md'), '# OAuth');
+    writeFileSync(join(repo, 'specifications/v1/apple-routes.json'), '[]');
+    writeFileSync(
+      join(repo, 'specifications/v1/README.md'),
+      '# Reference\n## Operations\n[Apple](apple-routes.json) [Auth](../oauth/v1/README.md#issuer) [Cases](../../conformance/registry/) [Section](#operations)',
+    );
+    const latest = snapshot(services());
+    rmSync(join(repo, 'specifications/v1/apple-routes.json'));
+    const stale = snapshot({});
+    sync(latest);
+    sync(latest, '--check');
+    const doc = read('public/developers/components/permissions.md');
+    expect(doc).toContain('/blob/' + latest + '/specifications/v1/apple-routes.json');
+    expect(doc).toContain('/blob/' + latest + '/specifications/oauth/v1/README.md#issuer');
+    expect(doc).toContain('/tree/' + latest + '/conformance/registry)');
+    expect(doc).toContain('[Section](#operations)');
+    expect(() => sync(stale)).toThrow('apple-routes.json');
+    expect(JSON.parse(read('src/data/specifications.json')).commit).toBe(latest);
+    writeFileSync(join(cwd, 'scripts/upstream/fields.mts'), 'changed');
+    expect(() => sync(latest, '--check')).toThrow(
+      'Mirror differs from reviewed commit: scripts/upstream/fields.mts',
+    );
     sync(current);
+    for (const file of ['apple.json', 'apple-matrix.json', 'drive.json']) {
+      expect(() => read('public/schemas/v1/' + file)).toThrow(/ENOENT/);
+    }
+    expect(read('scripts/upstream/fields.mts')).toBe('changed');
     expect(JSON.parse(read('public/schemas/v1/host.json'))).toEqual(extended()['host.json']);
     expect(read('public/developers/components/permissions.md')).toContain('/blob/' + current + '/');
     expect(() => sync(broken)).toThrow('Unresolved schema reference host.json');
