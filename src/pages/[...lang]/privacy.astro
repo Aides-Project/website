@@ -28,8 +28,8 @@ const t = translate(locale);
       <h2>{t('The host Mac', '主机 Mac')}</h2>
       <p>
         {t(
-          'Chats, settings, managed files, datasets, bindings and operation receipts live in the host workspace. Paired devices send requests to that host and can receive authorized content. Check Settings → Server & Devices to see the current server and revoke devices you no longer use.',
-          '聊天、设置、受管理文件、数据集、绑定和操作回执保存在主机工作区。配对设备向主机发送请求，并可接收获准查看的内容。在「设置 → 服务器与设备」查看当前服务器，撤销不再使用的设备。',
+          'Chats, settings, managed files, datasets, bindings and operation receipts live in the host workspace. Paired devices send requests to that host and can receive authorized content. Check the current host in Settings → Server. Revoke devices you no longer use in Settings → Devices.',
+          '聊天、设置、受管理文件、数据集、绑定和操作回执保存在主机工作区。配对设备向主机发送请求，并可接收获准查看的内容。在「设置 → 服务器」查看当前主机，在「设置 → 设备」撤销不再使用的设备。',
         )}
       </p>
     </section>
@@ -45,6 +45,27 @@ const t = translate(locale);
         {t(
           'Components can request access to specific accounts, datasets or folders. An external operation can send information to another service even when you use a local model. Review the destination, fields and effects before granting access.',
           '组件可请求访问特定账户、数据集或文件夹。即使使用本地模型，外部操作仍可能向其他服务发送信息。授权前请核对目标、字段及影响。',
+        )}
+      </p>
+    </section>
+    <section>
+      <h2>{t('Components in Aides 0.8.0 and later', 'Aides 0.8.0 及以上版本的组件')}</h2>
+      <p>
+        {t(
+          'The host stores credentials for connected component accounts in the workspace. Protect full workspace backups accordingly. If you enable scheduled read-only sync, the host can contact the service and cache results even when the component window is closed.',
+          '主机会在工作区内保存组件所连接账户的凭据，请妥善保管工作区的完整备份。启用定时只读同步后，即使关闭组件窗口，主机仍可访问相应服务并缓存结果。',
+        )}
+      </p>
+      <p>
+        {t(
+          'Opening a file for preview and importing a workspace copy are separate actions. Check which file you are saving changes to. If you use Translator with a cloud model, the model provider receives the text you submit for translation.',
+          '预览文件和将副本导入工作区是两项独立操作。保存更改前，请核对目标文件。使用「翻译」组件的云端模型时，模型服务商会收到你提交的待译文本。',
+        )}
+      </p>
+      <p>
+        {t(
+          'Record reminders omit titles by default. If you turn on “Include record title in notifications”, macOS can show the title in notification previews on that device.',
+          '记录提醒默认隐藏标题。开启「通知中显示记录标题」后，macOS 可在该设备的通知预览中显示标题。',
         )}
       </p>
     </section>
