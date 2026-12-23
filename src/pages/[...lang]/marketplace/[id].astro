@@ -145,8 +145,8 @@ const hostOperations = item.capabilities.some((op) => op.adapter === 'host');
       {hostOperations && (
         <p>
           {t(
-            'Operations marked “host” use features of the workspace host. Check its Aides version and the selected resources before granting access.',
-            '标有「host」的操作使用工作区主机提供的功能。授权前请核对主机上的 Aides 版本和选定资源。',
+            'The workspace host checks operations marked “host”. Some run on a selected Mac. Check the target device, its system permissions and the selected resources before granting access.',
+            '工作区主机会核验标有「host」的操作。部分操作在选定的 Mac 上执行。授权前请核对目标设备、系统权限和选定资源。',
           )}
         </p>
       )}
