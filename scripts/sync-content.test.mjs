@@ -83,6 +83,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { sync } from './sync-content.mjs'
 import { sha } from './upstream/mac.mjs'
+import { pack } from './upstream/archive.mts'
+import { chineseCopy } from './marketplace-copy.mjs'
 import { packagePath } from './upstream/registry.mts'
 
 // Only the test process supplies this ephemeral key. No environment setting
@@ -101,11 +103,16 @@ test('migration freezes v1, pins v2 and commits no inputs on verification failur
   write('src/data/registry.json',{catalog:null,installEnabled:false})
   const {privateKey,publicKey}=generateKeyPairSync('ed25519')
   const keys={local:publicKey.export({type:'spki',format:'der'}).subarray(-32).toString('base64')}
-  const zip=Buffer.from('package bytes')
   function snapshot(schemaVersion,revision,{expired=false,withdraw=false,version='1.0.0'}={}){
     const sample=channels.cases[schemaVersion===1?0:2]
     const entry=JSON.parse(Buffer.from(JSON.parse(sample.document).payload,'base64')).entries[0]
     const timestamp=offset=>new Date(Date.now()+offset).toISOString().slice(0,19)+'Z'
+    const manifest={...entry,version}
+    const zip=pack(new Map([
+      ['component.json',Buffer.from(JSON.stringify(manifest))],
+      ['locales/en.json',Buffer.from(JSON.stringify({'component.name':entry.name}))],
+      ['locales/zh-Hans.json',Buffer.from(JSON.stringify({'component.name':'演示'}))]
+    ]))
     Object.assign(entry,{version,filename:entry.id+'-'+version+'.zip',digest:sha(zip),size:zip.length})
     const bytes=Buffer.from(JSON.stringify({schemaVersion,revision,issuedAt:timestamp(-120000),
       expiresAt:timestamp(expired?-60000:3600000),entries:withdraw?[]:[entry]}))
@@ -154,12 +161,13 @@ test('migration freezes v1, pins v2 and commits no inputs on verification failur
   assert.equal(before.installEnabled,false)
   assert.equal(before.catalog.schemaVersion,2)
   assert.equal(before.catalog.entries.length,1)
+  assert.deepEqual(before.chinese[before.catalog.entries[0].digest],{name:'演示'})
   for (const [download,reason] of [
     [snapshot(2,1),/rollback/],
     [snapshot(2,2,{version:'1.2.0'}),/conflict/],
     [snapshot(2,3,{expired:true}),/expired/],
     [async()=>{throw Error('offline')},/offline/],
-    [async url=>url.endsWith('.zip')?Buffer.alloc(zip.length):fresh(url),/Package mismatch/],
+    [async url=>url.endsWith('.zip')?Buffer.alloc((await fresh(url)).length):fresh(url),/Package mismatch/],
     [async url=>url.includes('snapshots')?Buffer.from('other'):fresh(url),/snapshot/],
     [async url=>snapshot(1,99)(url.replace('/v2/','/v1/')),/schema/]
   ]){
@@ -177,4 +185,24 @@ test('migration freezes v1, pins v2 and commits no inputs on verification failur
   const withdrawn=await sync(fixture,snapshot(2,3,{withdraw:true}),keys)
   assert.equal(withdrawn.registryV2.revision,3)
   assert.deepEqual(read('src/data/registry.json').catalog.entries,[])
+  assert.deepEqual(read('src/data/registry.json').chinese,{})
+})
+
+test('only matching plain presentation fields from a canonical package reach the Marketplace',()=>{
+  const item={id:'example',version:'1.0.0',minAidesVersion:'0.8.0',name:'Sample',description:'A sample.'}
+  const archived=(zh,en='Sample')=>pack(new Map([
+    ['component.json',Buffer.from(JSON.stringify(item))],
+    ['locales/en.json',Buffer.from(JSON.stringify({'component.name':en,'component.description':item.description}))],
+    ...(zh?[['locales/zh-Hans.json',Buffer.from(zh)]]:[])
+  ]))
+  const translated='{"component.name":"示例","component.description":"示例说明","other":"not for display"}'
+  assert.deepEqual(chineseCopy(archived(translated),item),{name:'示例',description:'示例说明'})
+  assert.deepEqual(chineseCopy(archived(translated,'Changed'),item),{description:'示例说明'})
+  assert.deepEqual(chineseCopy(archived(),item),{})
+  for(const bad of [' ',1,{},'{count}','文本\u202e']){
+    assert.deepEqual(chineseCopy(archived(JSON.stringify({'component.name':bad})),item),{})
+  }
+  assert.throws(()=>chineseCopy(archived('{"x":0,"x":1}'),item),/duplicate JSON/)
+  assert.throws(()=>chineseCopy(archived(translated),{...item,id:'other'}),/disagree/)
+  assert.throws(()=>chineseCopy(Buffer.alloc(42),item),/canonical/)
 })

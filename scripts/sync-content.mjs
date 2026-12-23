@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { verify, packagePath, limit } from './upstream/registry.mts'
 import { metadata, feed, verifyDMG, verifyPair, maxDMG, base, compare, sha, version } from './upstream/mac.mjs'
 
+import { chineseCopy } from './marketplace-copy.mjs'
 import { supportsCatalog } from '../src/lib/compatibility.ts'
 
 const registry = 'https://registry.aides.dev/'
@@ -46,13 +47,15 @@ export async function catalog(previous, download=get, trusted=keys, now=Date.now
   const {payload,digest}=checked
   const snapshot=await download(root+'snapshots/'+payload.revision+'.json',limit)
   assert(bytes.equals(snapshot),'Current index and immutable snapshot differ')
+  const chinese={}
   for(const item of payload.entries){
     const zip=await download(registry+packagePath(item),item.size)
     assert(zip.length===item.size && sha(zip)===item.digest,'Package mismatch for '+item.id)
+    if(channel===2)chinese[item.digest]=chineseCopy(zip,item)
   }
   const watermark={revision:payload.revision,digest}
   if(channel===2)watermark.schemaVersion=2
-  return {payload,watermark}
+  return channel===2 ? {payload,watermark,chinese} : {payload,watermark}
 }
 function releaseNotes(items){
   const seen=new Set()
@@ -120,6 +123,7 @@ export async function sync(env=process.env,download=get,trusted=keys){
   }else assert(!releases.latest && !releases.releases.length)
   // Only a protected deployment setting can start v2. Notifications are
   // wake-ups, never a source of versions, URLs, keys or rollback state.
+  delete local.chinese
   if(env.SYNC_REGISTRY_V2==='true'||prior.registryV2){
     const result=await catalog(prior.registryV2,download,trusted,Date.now(),2)
     // Avoid retiring an existing catalog in favour of an unpopulated new
@@ -127,6 +131,7 @@ export async function sync(env=process.env,download=get,trusted=keys){
     assert(prior.registryV2 || !prior.registry || result.payload.entries.length,
       'Will not replace the previous registry with an empty v2 bootstrap')
     local.catalog=result.payload
+    local.chinese=result.chinese
     if(prior.registry)record.registry=prior.registry
     record.registryV2=result.watermark
   }else if(env.SYNC_REGISTRY==='true'||prior.registry){
