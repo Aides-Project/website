@@ -1,7 +1,7 @@
 # Public inputs
 
 The v1 schemas, Markdown reference, catalog verifier, ZIP reader, JSON reader and both sets of catalog test vectors mirror the reviewed
-components Git commit `f19e42698722472ea718e510336b9839af3677d6`.
+components Git commit `bb2d56b006abea5aeef6d83cda1ef158d635e01b`.
 Before publishing, verify this revision is available in Aides-Project/components
 and compare `registry/verify.mts`, `conformance/registry/vectors.json`,
 `conformance/registry/channels.json`, `cli/lib/archive.mts` and `cli/lib/fields.mts`

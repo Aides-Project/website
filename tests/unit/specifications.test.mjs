@@ -213,3 +213,26 @@ describe('reviewed service and presentation contract', () => {
     }
   });
 });
+
+it('resolves both public Markdown mirrors against the reviewed service and control revision', () => {
+  const read = (file) => readFileSync(new URL('../../' + file, import.meta.url), 'utf8');
+  const { commit } = JSON.parse(read('src/data/specifications.json'));
+  expect(read('scripts/upstream/README.md')).toContain(commit);
+  const repository = 'https://github.com/Aides-Project/components/';
+  for (const name of ['manifest', 'permissions']) {
+    const doc = read('public/developers/components/' + name + '.md');
+    for (const source of [
+      'specifications/v1/apple-routes.json',
+      'specifications/oauth/v1/README.md',
+      'schemas/v1/drive.json',
+      'conformance/controls/map.json',
+      'conformance/controls/plot.json',
+    ]) {
+      expect(doc).toContain(repository + 'blob/' + commit + '/' + source);
+    }
+    expect(doc).toContain(repository + 'tree/' + commit + '/conformance/drive)');
+    expect(doc).toContain('plotView:1');
+    expect(doc).toContain('driveView:1');
+    expect(doc).not.toMatch(/\]\((?!https:\/\/|#)/);
+  }
+});
