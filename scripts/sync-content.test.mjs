@@ -76,3 +76,105 @@ for (const [index,item] of channels.cases.entries()) test('signed channel vector
   assert.throws(()=>run(item.schemaVersion,{...prior,revision:payload.revision+1}),/rollback/)
   assert.throws(()=>run(item.schemaVersion,{...prior,digest:'0'.repeat(64)}),/conflict/)
 })
+
+import { generateKeyPairSync, sign } from 'node:crypto'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { sync } from './sync-content.mjs'
+import { sha } from './upstream/mac.mjs'
+import { packagePath } from './upstream/registry.mts'
+
+// Only the test process supplies this ephemeral key. No environment setting
+// overrides production trust, the publication watermark or registry origins.
+test('migration freezes v1, pins v2 and commits no inputs on verification failure',async t=>{
+  const cwd=process.cwd()
+  const root=mkdtempSync(join(tmpdir(),'marketplace-'))
+  process.chdir(root)
+  t.after(()=>{process.chdir(cwd);rmSync(root,{recursive:true,force:true})})
+  mkdirSync('public')
+  mkdirSync('src/data',{recursive:true})
+  const write=(file,value)=>writeFileSync(file,JSON.stringify(value))
+  const read=file=>JSON.parse(readFileSync(file,'utf8'))
+  write('src/data/releases.json',{latest:null,releases:[],notes:[]})
+  write('src/data/specifications.json',{commit:'a'.repeat(40)})
+  write('src/data/registry.json',{catalog:null,installEnabled:false})
+  const {privateKey,publicKey}=generateKeyPairSync('ed25519')
+  const keys={local:publicKey.export({type:'spki',format:'der'}).subarray(-32).toString('base64')}
+  const zip=Buffer.from('package bytes')
+  function snapshot(schemaVersion,revision,{expired=false,withdraw=false,version='1.0.0'}={}){
+    const sample=channels.cases[schemaVersion===1?0:2]
+    const entry=JSON.parse(Buffer.from(JSON.parse(sample.document).payload,'base64')).entries[0]
+    const timestamp=offset=>new Date(Date.now()+offset).toISOString().slice(0,19)+'Z'
+    Object.assign(entry,{version,filename:entry.id+'-'+version+'.zip',digest:sha(zip),size:zip.length})
+    const bytes=Buffer.from(JSON.stringify({schemaVersion,revision,issuedAt:timestamp(-120000),
+      expiresAt:timestamp(expired?-60000:3600000),entries:withdraw?[]:[entry]}))
+    const document=Buffer.from(JSON.stringify({keyId:'local',payload:bytes.toString('base64'),
+      signature:sign(null,bytes,privateKey).toString('base64')}))
+    const responses=new Map([
+      ['v'+schemaVersion+'/index.json',document],['v'+schemaVersion+'/snapshots/'+revision+'.json',document],
+      [packagePath(entry),zip]
+    ])
+    return async url=>{
+      const part=url.slice('https://registry.aides.dev/'.length)
+      assert.equal(url,'https://registry.aides.dev/'+part)
+      assert(responses.has(part),'Unexpected request '+url)
+      return responses.get(part)
+    }
+  }
+  const out='public/publication.json'
+  const previous='.previous.json'
+  const fixture={GITHUB_SHA:'1'.repeat(40),SYNC_REGISTRY:'true'}
+  await assert.rejects(sync({...fixture,SITE_LIVE:'true'},snapshot(1,75),keys),/Missing or damaged/)
+  const old=await sync(fixture,snapshot(1,75),keys)
+  assert.equal(old.registry.revision,75)
+  assert(!old.registryV2)
+  write(previous,old)
+  const next={...fixture,SITE_LIVE:'true',SYNC_REGISTRY_V2:'true'}
+  await assert.rejects(sync(next,async()=>{throw Error('v2 unavailable')},keys),/v2 unavailable/)
+  await assert.rejects(sync(next,snapshot(2,1,{withdraw:true}),keys),/empty v2 bootstrap/)
+  assert.deepEqual(read(out),old)
+  // The historical publication can also mark an expired v1 catalog.
+  const {digest:oldDigest,...watermarks}=old
+  const expired={...watermarks,registryExpired:true}
+  write(previous,{...expired,digest:sha(JSON.stringify(expired))})
+  const current=await sync(next,snapshot(2,1),keys)
+  assert(!Object.hasOwn(current,'registryExpired'))
+  assert.equal(current.registryV2.schemaVersion,2)
+  assert.equal(current.registryV2.revision,1)
+  assert.deepEqual(current.registry,old.registry)
+  write(previous,current)
+  const fresh=snapshot(2,2)
+  const accepted=await sync(fixture,fresh,keys)
+  write(previous,accepted)
+  assert.equal(accepted.registryV2.revision,2)
+  assert.deepEqual(await sync({...fixture,GITHUB_OUTPUT:'outputs'},fresh,keys),accepted)
+  assert.equal(readFileSync('outputs','utf8'),'changed=false\n')
+  const before=read('src/data/registry.json')
+  assert.equal(before.installEnabled,false)
+  assert.equal(before.catalog.schemaVersion,2)
+  assert.equal(before.catalog.entries.length,1)
+  for (const [download,reason] of [
+    [snapshot(2,1),/rollback/],
+    [snapshot(2,2,{version:'1.2.0'}),/conflict/],
+    [snapshot(2,3,{expired:true}),/expired/],
+    [async()=>{throw Error('offline')},/offline/],
+    [async url=>url.endsWith('.zip')?Buffer.alloc(zip.length):fresh(url),/Package mismatch/],
+    [async url=>url.includes('snapshots')?Buffer.from('other'):fresh(url),/snapshot/],
+    [async url=>snapshot(1,99)(url.replace('/v2/','/v1/')),/schema/]
+  ]){
+    await assert.rejects(sync(fixture,download,keys),reason)
+    assert.deepEqual(read(out),accepted)
+    assert.deepEqual(read('src/data/registry.json'),before)
+  }
+  await assert.rejects(sync(fixture,fresh),/unknown key/)
+  write(previous,{...accepted,registryV2:undefined})
+  await assert.rejects(sync(fixture,fresh,keys),/damaged/)
+  const {digest,...broken}={...accepted,registryV2:old.registry}
+  write(previous,{...broken,digest:sha(JSON.stringify(broken))})
+  await assert.rejects(sync(fixture,fresh,keys),/watermark/)
+  write(previous,accepted)
+  const withdrawn=await sync(fixture,snapshot(2,3,{withdraw:true}),keys)
+  assert.equal(withdrawn.registryV2.revision,3)
+  assert.deepEqual(read('src/data/registry.json').catalog.entries,[])
+})

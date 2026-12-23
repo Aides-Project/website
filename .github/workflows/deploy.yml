@@ -37,6 +37,7 @@ jobs:
         env:
           SITE_LIVE: ${{ vars.SITE_LIVE }}
           SYNC_REGISTRY: ${{ vars.SYNC_REGISTRY }}
+          SYNC_REGISTRY_V2: ${{ vars.SYNC_REGISTRY_V2 }}
           SYNC_RELEASES: ${{ vars.SYNC_RELEASES }}
           SYNC_NOTES: ${{ vars.SYNC_NOTES }}
         run: |

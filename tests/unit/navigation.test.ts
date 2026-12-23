@@ -20,12 +20,33 @@ describe('public URLs', () => {
   it('displays binary sizes in MiB', () => expect(size(1572864)).toBe('1.5 MiB'));
 });
 describe('installation candidates', () => {
-  const catalog = { revision: 1, issuedAt: '', expiresAt: '', entries: [{ id: 'library' } as Component] };
+  const catalog = {
+    schemaVersion: 1,
+    revision: 1,
+    issuedAt: '',
+    expiresAt: '',
+    entries: [{ id: 'library', minAidesVersion: '0.6.0' } as Component],
+  };
   it('uses exactly one known ID when a compatible client is available', () => {
-    expect(installLink('library', { catalog, installEnabled: true })).toBe('aides://install/library');
-    expect(installLink('library', { catalog, installEnabled: false })).toBeUndefined();
-    expect(installLink('unlisted', { catalog, installEnabled: true })).toBeUndefined();
-    expect(installLink('library', { catalog: null, installEnabled: true })).toBeUndefined();
+    expect(installLink('library', { catalog, installEnabled: true }, '0.7.3')).toBe(
+      'aides://install/library',
+    );
+    expect(installLink('library', { catalog, installEnabled: false }, '0.7.3')).toBeUndefined();
+    expect(installLink('unlisted', { catalog, installEnabled: true }, '0.7.3')).toBeUndefined();
+    expect(installLink('library', { catalog: null, installEnabled: true }, '0.7.3')).toBeUndefined();
+  });
+  it('requires the released catalog channel and the per-component minimum', () => {
+    const v2 = { catalog: { ...catalog, schemaVersion: 2 }, installEnabled: true };
+    expect(installLink('library', v2, null)).toBeUndefined();
+    expect(installLink('library', v2, '0.7.3')).toBeUndefined();
+    expect(installLink('library', { catalog, installEnabled: true }, '0.8.0')).toBeUndefined();
+    expect(installLink('library', v2, '0.8.0')).toBe('aides://install/library');
+    const newer = {
+      ...v2,
+      catalog: { ...v2.catalog, entries: [{ id: 'library', minAidesVersion: '0.10.0' } as Component] },
+    };
+    expect(installLink('library', newer, '0.9.9')).toBeUndefined();
+    expect(installLink('library', newer, '0.10.0')).toBe('aides://install/library');
   });
   it.each([
     '',
@@ -38,7 +59,14 @@ describe('installation candidates', () => {
     '9',
   ])('rejects malformed IDs such as %s', (id) => {
     expect(
-      installLink(id, { catalog: { ...catalog, entries: [{ id } as Component] }, installEnabled: true }),
+      installLink(
+        id,
+        {
+          catalog: { ...catalog, entries: [{ id, minAidesVersion: '0.6.0' } as Component] },
+          installEnabled: true,
+        },
+        '0.7.3',
+      ),
     ).toBeUndefined();
   });
 });

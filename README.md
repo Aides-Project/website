@@ -54,6 +54,14 @@ The [validation workflow](.github/workflows/validate.yml) builds a separate no-i
 
 The dedicated Cloudflare Worker is `aides-website`. Static output lives in `dist/`. Only the production environment needs the site deployment token and account ID. DNS, software publishing and registry signing use separate permissions. Operators enable the matching `SYNC_NOTES`, `SYNC_REGISTRY` and `SYNC_RELEASES` variables when those endpoints are verified. Set `DEPLOY_ENABLED` only for the intended Worker. After the first verified deployment, `SITE_LIVE` enables comparison against the previous publication record.
 
+### Marketplace catalog transition
+
+Keep `SITE_LIVE=true` on an existing site. The original `SYNC_REGISTRY` setting selects the signed v1 index. To transition, verify the reviewed [public inputs](scripts/upstream/README.md), then confirm the publisher is serving both channels. Check the v2 index, matching immutable snapshot and package hashes in isolation before enabling `SYNC_REGISTRY_V2=true` in the protected production environment. A notification only triggers reconciliation. It cannot select a channel, URL, key or revision.
+
+On the first successful switch, `publication.json` retains the last v1 `registry` watermark and records a separate `registryV2` watermark. An empty v2 index cannot replace an existing v1 catalog during this step. Subsequent runs always verify v2 against its own watermark, including when the switch is unset. Only a newer signed revision can withdraw entries. Expiry, a missing object, a conflicting revision or a failed verification blocks publication. Keep v1 available upstream for older clients. Restore v2 upstream and rerun instead of clearing watermarks. Marketplace details stay readable without a matching verified Mac release. Installation links require a matching catalog generation and the component’s minimum Aides version.
+
+### Static deployment
+
 For the live site the pinned CLI prepares the static build output. The publication job [stages a version](scripts/static-version.mjs) using [Cloudflare Direct Uploads](https://developers.cloudflare.com/workers/static-assets/direct-upload/) before assigning traffic. Deployment and version messages must match the previous publication digest. An unrecognized revision, a traffic split, an unexpected binding or a newer build stops publication. If staging succeeds but activation fails, inspect the staged version and the active publication before retrying. Keep production traffic on the last verified version until the discrepancy is resolved.
 
 1. For a missing update, inspect the latest workflow, compare the live `/publication.json` and the release artifact, and rerun the publication workflow from current main. A repeated notification for identical data should leave the Worker unchanged.

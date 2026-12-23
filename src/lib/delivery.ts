@@ -1,3 +1,4 @@
+import { atLeast, supportsCatalog } from './compatibility';
 import source from '../data/releases.json';
 import catalog from '../data/registry.json';
 import type { Locale } from './i18n';
@@ -49,7 +50,13 @@ export type Component = {
   entries: { kind: string; id: string }[];
   capabilities: Operation[];
 };
-type Catalog = { revision: number; issuedAt: string; expiresAt: string; entries: Component[] };
+type Catalog = {
+  schemaVersion: number;
+  revision: number;
+  issuedAt: string;
+  expiresAt: string;
+  entries: Component[];
+};
 type Publication = { catalog: Catalog | null; installEnabled: boolean };
 export const releases: Release[] = source.releases;
 export const notes: Note[] = [...(source.notes as Note[])].sort((a, b) =>
@@ -60,10 +67,19 @@ export const { catalog: registry, installEnabled } = catalog as Publication;
 export function size(bytes: number) {
   return (bytes / 1024 ** 2).toFixed(1) + ' MiB';
 }
-export function installLink(id: string, source: Publication) {
+export function installLink(
+  id: string,
+  source: Publication,
+  latest: string | null = current?.version ?? null,
+) {
+  const entry = source.catalog?.entries.find((item) => item.id === id);
   if (
     !source.installEnabled ||
-    !source.catalog?.entries.some((entry) => entry.id === id) ||
+    !latest ||
+    !entry ||
+    !source.catalog ||
+    !supportsCatalog(source.catalog.schemaVersion, latest) ||
+    !atLeast(latest, entry.minAidesVersion) ||
     !/^[a-z][a-z0-9_-]{0,63}$/.test(id)
   )
     return;

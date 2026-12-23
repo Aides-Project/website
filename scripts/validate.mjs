@@ -4,6 +4,8 @@ import { parseHTML } from 'linkedom';
 import sharp from 'sharp';
 import { gunzipSync } from 'node:zlib';
 
+import { atLeast, supportsCatalog } from '../src/lib/compatibility.ts';
+
 const github = 'https://github.com/Aides-Project/aides-app/releases/latest';
 const origin = 'https://aides.dev';
 const input = (file) => readFileSync(file, 'utf8');
@@ -44,6 +46,7 @@ function local(path) {
 const { catalog, installEnabled } = JSON.parse(input('src/data/registry.json'));
 const { latest, releases, notes } = JSON.parse(input('src/data/releases.json'));
 assert.equal(Boolean(latest), Boolean(releases.find((r) => r.version === latest)));
+assert.equal(installEnabled, !!catalog && supportsCatalog(catalog.schemaVersion, latest));
 if (catalog) assert(Date.parse(catalog.expiresAt) > Date.now(), 'The catalog needs renewal');
 const sitemap = get('sitemap-0.xml');
 const routeTitles = new Set();
@@ -82,7 +85,10 @@ for (const [path, doc] of pages) {
       assert(
         installEnabled &&
           catalog?.entries.some(
-            (x) => 'aides://install/' + x.id === value && path.endsWith('/marketplace/' + x.id),
+            (x) =>
+              'aides://install/' + x.id === value &&
+              path.endsWith('/marketplace/' + x.id) &&
+              atLeast(latest, x.minAidesVersion),
           ),
         value,
       );
@@ -128,7 +134,10 @@ for (const prefix of ['', '/zh']) {
   for (const entry of catalog?.entries || []) {
     const detail = pages.get(prefix + '/marketplace/' + entry.id);
     assert(detail?.body.textContent.includes(entry.digest), entry.id);
-    assert.equal(Boolean(detail.querySelector('a[href^="aides:"]')), installEnabled);
+    assert.equal(
+      Boolean(detail.querySelector('a[href^="aides:"]')),
+      installEnabled && atLeast(latest, entry.minAidesVersion),
+    );
   }
   for (const note of notes)
     assert(pages.get(prefix + '/changelog/' + note.version)?.body.textContent.includes(note.version));
