@@ -15,7 +15,7 @@ Check the connection in **Settings → Server** first. Confirm that the selected
 
 ## A component is missing
 
-**Only five components?** Aides 0.7.4 uses the earlier catalog. The 30 versions on the website require Aides 0.8.0 or later. Check the [available release](https://github.com/Aides-Project/aides-app/releases/latest) and the host version. Updating a paired Mac alone leaves the host unchanged.
+**Only five components?** Aides 0.7.4 uses the earlier catalog. The newer catalog needs Aides 0.8.0 or later. Individual packages may require a newer version. Check the [available release](https://github.com/Aides-Project/aides-app/releases/latest) and the host version. Updating a paired Mac alone leaves the host unchanged.
 
 **Can’t install?** An offline catalog is read-only. Reconnect the host, then choose **Reload** in **Components → Official catalog**. If an update is blocked, check the owner, version and digest before continuing. Keep the existing installation and data.
 
@@ -23,7 +23,7 @@ Check the connection in **Settings → Server** first. Confirm that the selected
 
 ## An account cannot connect
 
-Set up accounts on the host Mac. Some providers require a registered OAuth client and provider approval. Even with a compatible package installed, sign-in may be unavailable for Gmail, Outlook, Fastmail, OneDrive or Vercel. If the option is disabled, wait for a supported connection. Never paste tokens into chat.
+In Aides 0.8.0, set up accounts on the host Mac. For compatible test builds see [Accounts and sources (0.8.1 preview)](/docs/sources). Some providers require a registered OAuth client and provider approval. Even with a compatible package installed, sign-in may be unavailable for Gmail, Outlook, Fastmail, OneDrive or Vercel. If the option is disabled, wait for a supported connection. Never paste tokens into chat.
 
 ## A component uses English
 

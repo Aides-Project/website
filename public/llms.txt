@@ -18,6 +18,8 @@ Install from Components → Official catalog in Aides. Add the component to an A
 - [Start using Aides](https://aides.dev/docs/getting-started)
 - [Components and bindings](https://aides.dev/docs/components)
 - [Permissions and operation receipts](https://aides.dev/docs/permissions)
+- [Accounts and sources (0.8.1 preview only)](https://aides.dev/docs/sources)
+- [账户与来源（仅限 0.8.1 预览）](https://aides.dev/zh/docs/sources)
 - [简体中文](https://aides.dev/zh/docs)
 
 ## Component development
