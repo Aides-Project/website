@@ -206,3 +206,34 @@ test('only matching plain presentation fields from a canonical package reach the
   assert.throws(()=>chineseCopy(archived(translated),{...item,id:'other'}),/disagree/)
   assert.throws(()=>chineseCopy(Buffer.alloc(42),item),/canonical/)
 })
+
+test('readback checks both listing identities, source links, digests and gated installs',async()=>{
+  const {verifyMarketplace}=await import('./verify-marketplace.mjs')
+  const {parseHTML}=await import('linkedom')
+  const entry={id:'sample',repository:'Aides-Project/comp-sample',commit:'a'.repeat(64),name:'Sample',
+    digest:'1'.repeat(64),version:'1.2.0',minAidesVersion:'0.8.0',category:'test'}
+  const catalog={schemaVersion:2,revision:17,entries:[entry]}
+  const source={catalog,installEnabled:true,chinese:{[entry.digest]:{name:'示例'}}}
+  const fields={registryV2:{revision:17,schemaVersion:2,digest:sha(JSON.stringify(catalog))}}
+  const publication={...fields,digest:sha(JSON.stringify(fields))}
+  const load=(mutate=x=>x)=>async path=>{
+    const zh=path.startsWith('/zh/'), title=zh?'示例 · Sample':'Sample'
+    const html='<html lang="'+(zh?'zh-Hans':'en')+'"><body>'+(path.endsWith('/marketplace')?
+      '<div data-channel="2" data-revision="17"><span id="matched">1</span></div>'+
+      '<a class="entry" data-category="test" href="'+path+'/sample"><h2>'+title+'</h2><span class="version">Test · 1.2.0</span></a>':
+      '<article><h1>'+title+'</h1>Aides 0.8.0+ '+entry.digest+
+      '<a href="https://github.com/'+entry.repository+'/tree/'+entry.commit+'">1.2.0</a>'+
+      '<a data-download href="https://github.com/Aides-Project/aides-app/releases/latest">Download</a>'+
+      '<a href="aides://install/sample">Open</a></article>')+'</body></html>'
+    return parseHTML(zh?mutate(html):html).document
+  }
+  const run=(read,src=source,latest='0.8.0')=>verifyMarketplace(read,src,latest,publication)
+  assert.equal(await run(load()),1)
+  await assert.rejects(run(load(),{...source,catalog:null,installEnabled:false}),/disagree/)
+  await assert.rejects(run(load(),{...source,catalog:{...catalog,entries:[]}}),/signed revision/)
+  await assert.rejects(run(load(),{...source,installEnabled:false},'0.7.3'),/marketplace\/sample/)
+  for(const text of ['data-revision="17"','/zh/marketplace/sample','示例','· 1.2.0',entry.digest,
+    entry.commit,'Aides 0.8.0+','releases/latest','aides://install/sample']){
+    await assert.rejects(run(load(html=>html.replace(text,'changed'))),/zh\/marketplace/)
+  }
+})

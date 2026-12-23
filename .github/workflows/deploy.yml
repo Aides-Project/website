@@ -82,7 +82,9 @@ jobs:
         if: vars.SITE_LIVE == 'true' && vars.DEPLOY_ENABLED == 'true'
         run: |
           for attempt in {1..12}; do
-            if curl -fsS --max-time 20 "https://aides.dev/publication.json?check=$GITHUB_RUN_ID-$attempt" | cmp - public/publication.json && curl -fsS --max-time 20 https://aides.dev/zh/ >/dev/null; then exit 0; fi
+            if curl -fsS --max-time 20 "https://aides.dev/publication.json?check=$GITHUB_RUN_ID-$attempt" | cmp - public/publication.json && curl -fsS --max-time 20 https://aides.dev/zh/ >/dev/null; then
+              if node scripts/verify-marketplace.mjs; then exit 0; fi
+            fi
             sleep 5
           done
           exit 1
