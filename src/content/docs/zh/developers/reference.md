@@ -7,15 +7,16 @@ description: '定义操作、账户绑定、数据集和原生视图。'
 
 按[连接器 Schema](/schemas/v1/connector.json)定义输入、输出、可用范围和影响。调用者可为 agent、view、widget、automation 或 script。按需声明 read、create、update、delete、execute 和 outbound。绑定选择连接、允许的操作及具体资源。宿主逐次核验调用。详见[权限参考](/developers/components/permissions.md)。
 
-| 适配器     | 边界                                                                      |
-| ---------- | ------------------------------------------------------------------------- |
-| HTTP       | 固定 HTTPS 源，明确方法、路径参数、查询和正文。声明 outbound 及实际影响。 |
-| Files      | 读取绑定目录内指定名称的文件。                                            |
-| Storage    | 列表、单条读取、汇总或查询文档。提交需提供所见的修订号。                  |
-| JavaScript | 在全新环境中同步执行 main(input, sdk)，仅读取已声明的数据。               |
-| CLI        | 在宿主控制的文件夹执行固定的 /bin/pwd 或 /bin/ls 调用。                   |
-| MCP        | 固定 HTTPS 源或获准的本地程序，声明工具名、结构摘要及映射参数。           |
-| Browser    | 宿主管理静态导航和提交，不执行页面脚本或跟随重定向链。                    |
+| 适配器     | 边界                                                                                              |
+| ---------- | ------------------------------------------------------------------------------------------------- |
+| Host v1    | 从[宿主 Schema](/schemas/v1/host.json) 选择固定的操作和能力。每项操作都需要对应的处理程序和授权。 |
+| HTTP       | 固定 HTTPS 源，明确方法、路径参数、查询和正文。声明 outbound 及实际影响。                         |
+| Files      | 读取绑定目录内指定名称的文件。                                                                    |
+| Storage    | 列表、单条读取、汇总或查询文档。提交需提供所见的修订号。                                          |
+| JavaScript | 在全新环境中同步执行 main(input, sdk)，仅读取已声明的数据。                                       |
+| CLI        | 在宿主控制的文件夹执行固定的 /bin/pwd 或 /bin/ls 调用。                                           |
+| MCP        | 固定 HTTPS 源或获准的本地程序，声明工具名、结构摘要及映射参数。                                   |
+| Browser    | 宿主管理静态导航和提交，不执行页面脚本或跟随重定向链。                                            |
 
 ## 数据与 SDK
 
@@ -27,17 +28,30 @@ description: '定义操作、账户绑定、数据集和原生视图。'
 
 按 [ui.json](/schemas/v1/ui.json) 定义布局、数据源和操作。每个实例单独绑定。提供空状态和错误状态，通过 `$state.name` 或 `$row.id` 引用字段，验证拒绝访问和引用失效的情况。
 
-CLI 命令可带 `--json` 运行。退出码 0 表示成功，退出码 1 时检查 `code`、`field` 和 `message`。外部操作结果未知时暂停，核对准确目标后再继续。详见[完整规范](https://github.com/Aides-Project/components/tree/main/specifications/v1)。
+CLI 命令可带 `--json` 运行。退出码 0 表示成功，退出码 1 时检查 `code`、`field` 和 `message`。外部操作结果未知时暂停，核对准确目标后再继续。详见[完整规范](https://github.com/Aides-Project/components/tree/e1337eb75ffa3eab055106543100abb69d5bdae2/specifications/v1)。
 
 ## 0.8 组件契约（开发预览）
 
-清单仍为 v1。原生呈现 4 需要最低宿主版本 0.8.0。使用[语言文件 Schema](/schemas/v1/locale.json)，完整英文源文案放在 `locales/en.json`，简体中文放在 `locales/zh-Hans.json`。逐项缺译回退到英文。预览正常、空、错误和拒绝四种状态。
+原生呈现版本 4 需要 Aides 0.8.0 或更高版本。继续在[创建第一个技能](/zh/developers/getting-started)所用的终端中操作 `exercise/` 副本。将 `AIDES_DESKTOP` 设为兼容的 AidesDesktop 调试程序绝对路径。每次预览关闭后，再执行下一条命令。
+
+```sh
+node "$AIDES_COMPONENT_CLI" add exercise view overview
+node "$AIDES_COMPONENT_CLI" add exercise widget summary
+cp examples/locales/zh-Hans.json exercise/locales/
+node "$AIDES_COMPONENT_CLI" locales exercise
+node "$AIDES_COMPONENT_CLI" preview exercise views/overview.json normal - zh-Hans
+node "$AIDES_COMPONENT_CLI" preview exercise widgets/summary.json empty - en
+```
+
+CLI 会补充英文源文案，并将示例的最低 Aides 版本提高到 0.8.0。检查两个页面的[词典](/schemas/v1/locale.json)覆盖率，分别用两种语言预览 `normal`、`empty`、`error` 和 `denied` 状态。横线表示省略模拟数据文件。预览在离线环境中渲染页面，不会授予访问权。
 
 按[调用资格表](/developers/components/permissions.md)逐入口核对。页面自动数据源只能读取。脚本仅可读取同一连接器声明的子操作，变更须由宿主审批。外部读取和发送给云模型分别授权。资料集合保存显式导入的副本，原件访问需要另行授权。多个读取者分别绑定到具名资源槽，查询分页须核对修订号。定时网络读取与记录提醒要单独选择设备、时区和预算。
 
 ## 宿主操作（开发预览）
 
 保留 `schemaVersion` 1，将 `minAidesVersion` 设为 0.8.0 或更高。连接器 Schema 对使用 `host` 适配器的操作应用 [`host.json`](/schemas/v1/host.json)。客户端和服务端声明的 `hostCapabilities` 都须满足安装实例的每一项 `hostRequirements` 及对应版本。任一端缺少能力时，提示升级并保留已选设备。
+
+按[宿主 v1 操作表](/developers/components/permissions.md)逐项核对影响、调用者和资源或连接范围。脚本不能调用宿主操作。只有明确触发的 View 操作才能请求模型生成。后台刷新需要单独授权。使用宿主签发且绑定设备、条目和版本的引用，禁止用文件内容或路径替代。
 
 例如，为 Widget 单独声明一个操作，读取用户所选仓库的摘要。将以下对象放在该操作的 `execution` 字段中。
 
