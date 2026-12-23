@@ -33,3 +33,35 @@ for (const prefix of ['', '/zh']) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   });
 }
+
+import { upcoming } from '../../src/lib/upcoming';
+
+const draft = upcoming(notes);
+if (draft) {
+  for (const prefix of ['', '/zh']) {
+    test('candidate is separate from published releases ' + (prefix || 'en'), async ({ page }) => {
+      const path = prefix + '/changelog/' + draft.version;
+      for (const width of [320, 1440]) {
+        await page.setViewportSize({ width, height: 850 });
+        await page.emulateMedia({ colorScheme: width === 320 ? 'dark' : 'light' });
+        const response = await page.goto(path);
+        expect(response?.status()).toBe(200);
+        expect(response?.request().redirectedFrom()).toBeNull();
+        expect(response?.headers()['content-type']).toContain('text/html');
+        await expect(page.locator('html')).toHaveAttribute('lang', prefix ? 'zh-Hans' : 'en');
+        await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+          'href',
+          'https://aides.dev' + path,
+        );
+        await expect(page.locator('h1')).toContainText(prefix ? '更新预告' : 'preview');
+        await expect(page.locator('article [data-upcoming]')).toBeVisible();
+        await expect(page.locator('article [data-download], article time')).toHaveCount(0);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+        await page.locator('article .crumb').focus();
+        await page.keyboard.press('Enter');
+        await expect(page).toHaveURL(prefix + '/changelog');
+        await expect(page.locator('article a[href="' + path + '"]')).toHaveCount(0);
+      }
+    });
+  }
+}

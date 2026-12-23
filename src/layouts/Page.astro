@@ -9,8 +9,9 @@ interface Props {
   title: string;
   description: string;
   error?: boolean;
+  noindex?: boolean;
 }
-const { title, description, error = false } = Astro.props;
+const { title, description, error = false, noindex = error } = Astro.props;
 const path = Astro.url.pathname.replace(/\.html$/, '').replace(/^\/index$/, '/');
 const locale = localeOf(path);
 const t = translate(locale);
@@ -26,9 +27,8 @@ const canonical = site + local(path, locale);
     <title>{title} · Aides</title>
     <meta name="description" content={description} />
     <link rel="icon" href="/brand/mark.svg" type="image/svg+xml" />
-    {error ? (
-      <meta name="robots" content="noindex" />
-    ) : (
+    {noindex && <meta name="robots" content="noindex" />}
+    {!error && (
       <>
         <link rel="canonical" href={canonical} />
         <link rel="alternate" hreflang="en" href={site + local(path, 'en')} />
@@ -54,8 +54,8 @@ const canonical = site + local(path, locale);
     </header>
     <main
       id="main"
-      data-pagefind-body={!error ? '' : undefined}
-      data-pagefind-ignore={error ? 'all' : undefined}
+      data-pagefind-body={!noindex ? '' : undefined}
+      data-pagefind-ignore={noindex ? 'all' : undefined}
     >
       <slot />
     </main>

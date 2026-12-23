@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync, readdirSync, mkdirSync, renameSync } from 'node:fs';
 import { parseHTML } from 'linkedom';
+import { upcoming } from '../src/lib/upcoming.ts';
 
 // Auto HTML handling serves /zh/ from a directory and other URLs from .html objects.
 if (existsSync('dist/zh.html')) {
@@ -9,10 +10,15 @@ if (existsSync('dist/zh.html')) {
 }
 if (existsSync('dist/sitemap-0.xml')) {
   const path = 'dist/sitemap-0.xml';
+  const draft = upcoming(JSON.parse(readFileSync('src/data/releases.json', 'utf8')).notes);
   writeFileSync(
     path,
     readFileSync(path, 'utf8')
       .replaceAll(/https:\/\/aides\.dev\/zh(?=[<"])/g, 'https://aides.dev/zh/')
+      .replace(
+        /<url><loc>https:\/\/aides\.dev\/(?:zh\/)?changelog\/([0-9.]+)<\/loc>.*?<\/url>/g,
+        (row, version) => (version === draft?.version ? '' : row),
+      )
       .replace(/<url><loc>https:\/\/aides\.dev\/(?:zh\/)?404<\/loc>.*?<\/url>/g, ''),
   );
 }

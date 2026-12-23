@@ -4,65 +4,87 @@ import Notes from '../../../components/Notes.astro';
 import Release from '../../../components/Release.astro';
 import { bothPages, local, translate, formatDate, org, type Locale } from '../../../lib/i18n';
 import { notes, releases, current, github, type Note } from '../../../lib/delivery';
+import { upcoming } from '../../../lib/upcoming';
+type Copy = Note | Pick<Note, 'version' | 'en' | 'zh'>;
 export function getStaticPaths() {
+  const draft = upcoming(notes);
+  const pages: Copy[] = draft ? [...notes, draft] : notes;
   return bothPages().flatMap((p) =>
-    notes.map((note) => ({ params: { ...p.params, version: note.version }, props: { ...p.props, note } })),
+    pages.map((note) => ({ params: { ...p.params, version: note.version }, props: { ...p.props, note } })),
   );
 }
 interface Props {
-  note: Note;
+  note: Copy;
   locale: Locale;
 }
 const { locale, note } = Astro.props;
 const t = translate(locale);
+const published = 'publishedAt' in note ? note : undefined;
+const title = 'Aides ' + note.version + (published ? '' : t(' preview', ' 更新预告'));
 const release = releases.find((r) => r.version === note.version);
 ---
 
 <Page
-  title={'Aides ' + note.version}
-  description={t('Release notes for Aides ', 'Aides 更新说明 · ') + note.version}
+  title={title}
+  noindex={!published}
+  description={published ? t('Release notes for Aides ', 'Aides 更新说明 · ') + note.version : title}
 >
   <article class="reading bodypage">
     <a class="crumb" href={local('/changelog', locale)}>
       ← {t('Changelog', '更新日志')}
     </a>
-    <h1>Aides {note.version}</h1>
-    <p>
-      <time datetime={note.publishedAt}>{formatDate(note.publishedAt, locale)}</time> ·{' '}
-      <a href={org + '/aides-app/' + (note.tag ? 'tree/' + note.tag : 'commit/' + note.commit)}>
-        {t('Source', '源码')} ↗
-      </a>
-    </p>
+    <h1>{title}</h1>
+    {published ? (
+      <p>
+        <time datetime={published.publishedAt}>{formatDate(published.publishedAt, locale)}</time> ·{' '}
+        <a
+          href={
+            org + '/aides-app/' + (published.tag ? 'tree/' + published.tag : 'commit/' + published.commit)
+          }
+        >
+          {t('Source', '源码')} ↗
+        </a>
+      </p>
+    ) : (
+      <p class="sub" data-upcoming>
+        {t(
+          'These notes describe a release candidate. The final features and system requirements may change.',
+          '这是候选版本的更新预告。正式版本的功能和系统要求可能有所调整。',
+        )}
+      </p>
+    )}
     <Notes note={note} />
-    <section>
-      <h2>{t('Installation', '安装')}</h2>
-      <a class="textlink" href={local('/docs/permissions', locale)}>
-        {t('Back up your workspace →', '备份工作区 →')}
-      </a>
-      {release ? (
-        <>
-          {release !== current && (
-            <p>
-              {t(
-                'Historical version. Check data compatibility before installing.',
-                '历史版本，安装前请核对数据兼容性。',
-              )}
-            </p>
-          )}
-          <Release release={release} />
-        </>
-      ) : (
-        <p>
-          {t(
-            'For the original notes and files for this version, see ',
-            '查看此版本的原始说明和文件，请前往 ',
-          )}
-          <a href={org + '/aides-app/releases/tag/' + note.tag}>GitHub Releases · {note.version} ↗</a>
-        </p>
-      )}
-      <a class="textlink" data-download href={github}>
-        {t('Download the latest Aides on GitHub ↗', '在 GitHub 下载最新版 Aides ↗')}
-      </a>
-    </section>
+    {published && (
+      <section>
+        <h2>{t('Installation', '安装')}</h2>
+        <a class="textlink" href={local('/docs/permissions', locale)}>
+          {t('Back up your workspace →', '备份工作区 →')}
+        </a>
+        {release ? (
+          <>
+            {release !== current && (
+              <p>
+                {t(
+                  'Historical version. Check data compatibility before installing.',
+                  '历史版本，安装前请核对数据兼容性。',
+                )}
+              </p>
+            )}
+            <Release release={release} />
+          </>
+        ) : (
+          <p>
+            {t(
+              'For the original notes and files for this version, see ',
+              '查看此版本的原始说明和文件，请前往 ',
+            )}
+            <a href={org + '/aides-app/releases/tag/' + published.tag}>GitHub Releases · {note.version} ↗</a>
+          </p>
+        )}
+        <a class="textlink" data-download href={github}>
+          {t('Download the latest Aides on GitHub ↗', '在 GitHub 下载最新版 Aides ↗')}
+        </a>
+      </section>
+    )}
   </article>
 </Page>

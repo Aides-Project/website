@@ -2,7 +2,7 @@
 import { localeOf, translate } from '../lib/i18n';
 import type { Note } from '../lib/delivery';
 interface Props {
-  note: Note;
+  note: Pick<Note, 'en' | 'zh'>;
 }
 const { note } = Astro.props;
 const locale = localeOf(Astro.url.pathname);
