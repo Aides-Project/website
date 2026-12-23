@@ -14,7 +14,7 @@ node cli/index.mts test examples/observations docs/cases.json
 node --test cli/test/sdk.test.mts
 ```
 
-[Writing](https://github.com/Aides-Project/components/tree/main/examples/writing) contains a single Skill. [Observations](https://github.com/Aides-Project/components/tree/main/examples/observations) combines a dataset, synthetic HTTP and a script. Contract tests use fixed data. Do not run untrusted scripts in Node.
+[Writing](https://github.com/Aides-Project/components/tree/5e3d8703b6fb866105a1fd88a3a529104d2b8a6e/examples/writing) contains a single Skill. [Observations](https://github.com/Aides-Project/components/tree/5e3d8703b6fb866105a1fd88a3a529104d2b8a6e/examples/observations) combines a dataset, synthetic HTTP and a script. Contract tests use fixed data. Do not run untrusted scripts in Node.
 
 Set `AIDES_DESKTOP` to the absolute path of a locally built AidesDesktop debug executable. Preview a native page in an isolated session.
 
@@ -38,7 +38,7 @@ Check for `"read":"history"`, `"retained":true` and `"uninstalled":true`. The he
 
 ## Check a host v1 operation
 
-Return to the template root. The separate [host example](https://github.com/Aides-Project/template-comp-repo/tree/main/examples/host) requires Aides 0.8.0 or later for installation. Run its contract checks offline.
+Use the [template revision](https://github.com/Aides-Project/template-comp-repo/tree/a6e008467daf4a0f7141e215424cc0e2574b936cc8c72ee933d45dfb81dd2cf5) and its pinned CLI as in [the setup guide](/developers/getting-started). The host example requires Aides 0.8.0 or later for installation. Run these checks offline at the template root.
 
 ```sh
 node "$AIDES_COMPONENT_CLI" inspect examples/host/component
@@ -47,7 +47,7 @@ node "$AIDES_COMPONENT_CLI" package examples/host/component dist/host
 node "$AIDES_COMPONENT_CLI" verify dist/host/*.zip dist/host/*.sha256
 ```
 
-Expect one `file.read` operation under `hostOperations` and eight cases. Only an agent or View can request this example. The reference and size are synthetic. To test a real file read, match the [target handler](/developers/reference) and grant access to a disposable directory. Revoke access and verify that a new request fails.
+Expect one `file.read` operation under `hostOperations` and 12 cases. A View or local Agent can request metadata, including a digest. The example uses a synthetic handle and transfers no file contents. For a live check, authorize a list operation separately and use its handle with the same caller, binding and device. [Review permissions](/developers/reference), revoke access and verify that a new request fails.
 
 ## Library and Finance
 

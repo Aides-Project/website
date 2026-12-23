@@ -14,7 +14,7 @@ node cli/index.mts test examples/observations docs/cases.json
 node --test cli/test/sdk.test.mts
 ```
 
-[Writing](https://github.com/Aides-Project/components/tree/main/examples/writing) 仅包含一个技能。[Observations](https://github.com/Aides-Project/components/tree/main/examples/observations) 组合了数据集、模拟 HTTP 和脚本。契约测试使用固定数据。不要用 Node 运行不受信脚本。
+[Writing](https://github.com/Aides-Project/components/tree/5e3d8703b6fb866105a1fd88a3a529104d2b8a6e/examples/writing) 仅包含一个技能。[Observations](https://github.com/Aides-Project/components/tree/5e3d8703b6fb866105a1fd88a3a529104d2b8a6e/examples/observations) 组合了数据集、模拟 HTTP 和脚本。契约测试使用固定数据。不要用 Node 运行不受信脚本。
 
 将 `AIDES_DESKTOP` 设为本地构建的 AidesDesktop 调试程序绝对路径，在隔离会话预览原生页面。
 
@@ -38,7 +38,7 @@ node cli/isolated.mts dist/observations-1.0.1.zip dist/history.json
 
 ## 校验宿主 v1 操作
 
-回到模板仓库根目录。独立的[宿主示例](https://github.com/Aides-Project/template-comp-repo/tree/main/examples/host)需要 Aides 0.8.0 或更高版本才能安装。以下契约检查可以离线执行。
+按[设置指南](/zh/developers/getting-started)使用[这个模板版本](https://github.com/Aides-Project/template-comp-repo/tree/a6e008467daf4a0f7141e215424cc0e2574b936cc8c72ee933d45dfb81dd2cf5)及其锁定的 CLI。宿主示例需要 Aides 0.8.0 或更高版本才能安装。以下命令在模板根目录离线执行。
 
 ```sh
 node "$AIDES_COMPONENT_CLI" inspect examples/host/component
@@ -47,7 +47,7 @@ node "$AIDES_COMPONENT_CLI" package examples/host/component dist/host
 node "$AIDES_COMPONENT_CLI" verify dist/host/*.zip dist/host/*.sha256
 ```
 
-检查 `hostOperations` 中是否只有一项 `file.read`，并确认通过八个用例。此示例只允许 Agent 或 View 发起请求，引用和文件大小均为模拟值。测试实际读取时，请按[目标宿主](/zh/developers/reference)支持的输入和输出调整操作，授权一个临时目录。撤权后，确认再次读取失败。
+检查 `hostOperations` 中是否只有一项 `file.read`，并确认通过 12 个用例。视图或本地 Agent 可请求包含摘要的元数据。示例使用合成句柄，不传输文件正文。实测时另行授权列举操作，使用该操作为相同调用方、绑定和设备返回的句柄。[核对权限](/zh/developers/reference)并撤权，确认再次读取失败。
 
 ## Library 与 Finance
 

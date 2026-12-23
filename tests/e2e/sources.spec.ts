@@ -54,6 +54,9 @@ test('development preview links and commands agree with the published references
     expect(index).toContain('(' + (await route.getAttribute('href')) + ')');
     const blocks = await main.locator('pre').allTextContents();
     expect(blocks[0]).toContain('node --test test/apple.test.mjs');
+    expect(blocks[0]).toContain('lookup-example-1.0.1.zip');
+    await expect(main).toContainText('truncated');
+    await expect(main).toContainText(prefix ? '20 个契约用例' : '20 cases');
     expect(JSON.parse(blocks[1])).toEqual({
       adapter: 'host',
       capability: 'apple',
@@ -66,6 +69,14 @@ test('development preview links and commands agree with the published references
     await expect(main.locator('a[href^="aides:"]')).toHaveCount(0);
     await expect(main).toContainText('googledriveagent');
     await expect(main).toContainText('WeatherKit');
+    const templateLink = await main.locator('a[href$="/examples/apple"]').getAttribute('href');
+    const template = templateLink?.split('/tree/')[1]?.split('/')[0];
+    expect(template).toMatch(/^[0-9a-f]{64}$/);
+    await page.goto(prefix + '/developers/getting-started');
+    await expect(main.locator('pre').first()).toContainText('git checkout --detach ' + template);
+    await page.goto(prefix + '/developers/examples');
+    await expect(main.locator('a[href$="/tree/' + template + '"]')).toBeVisible();
+    await expect(main).toContainText(prefix ? '12 个用例' : '12 cases');
   }
 });
 

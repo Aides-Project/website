@@ -7,11 +7,12 @@ Install Git and Node.js 24.12 or later. You can build and verify the Writing Ski
 
 ## Start from the template
 
-Choose **Use this template** on [template-comp-repo](https://github.com/Aides-Project/template-comp-repo) and clone your repository. To practice locally without creating a repository, use a fresh directory and run the following instead.
+Choose **Use this template** on [template-comp-repo](https://github.com/Aides-Project/template-comp-repo) and clone your repository. To practice locally, check out the reviewed example revision in a fresh directory.
 
 ```sh
 git clone https://github.com/Aides-Project/template-comp-repo.git writing-demo
 cd writing-demo
+git checkout --detach a6e008467daf4a0f7141e215424cc0e2574b936cc8c72ee933d45dfb81dd2cf5
 ```
 
 Run these commands from the repository root. The checkout follows the revision pinned in the template’s validation workflow.

@@ -7,7 +7,7 @@ description: 'Test an offline Apple lookup and review host permissions, attribut
 
 ## Test a View offline
 
-Use Node.js 24.12 or later. Start with a fresh checkout of [this template revision](https://github.com/Aides-Project/template-comp-repo/tree/934a33a95696c1153e384b7884a85d410103c8074bf5ab36ed55f37f26df7957). Run the [tools setup](/developers/getting-started) at its root to set `AIDES_COMPONENT_CLI` to the template’s pinned CLI. The [lookup example](https://github.com/Aides-Project/template-comp-repo/tree/934a33a95696c1153e384b7884a85d410103c8074bf5ab36ed55f37f26df7957/examples/apple) needs no account or system permission.
+Use Node.js 24.12 or later. Start with a fresh checkout of [this template revision](https://github.com/Aides-Project/template-comp-repo/tree/a6e008467daf4a0f7141e215424cc0e2574b936cc8c72ee933d45dfb81dd2cf5). Run the [tools setup](/developers/getting-started) at its root to set `AIDES_COMPONENT_CLI` to the template’s pinned CLI. The [lookup example](https://github.com/Aides-Project/template-comp-repo/tree/a6e008467daf4a0f7141e215424cc0e2574b936cc8c72ee933d45dfb81dd2cf5/examples/apple) needs no account or system permission.
 
 ```sh
 demo=examples/apple/component
@@ -16,18 +16,18 @@ node "$AIDES_COMPONENT_CLI" validate "$demo"
 node "$AIDES_COMPONENT_CLI" locales "$demo"
 node "$AIDES_COMPONENT_CLI" test "$demo" examples/apple/contracts.json
 node "$AIDES_COMPONENT_CLI" package "$demo" dist/apple
-zip=dist/apple/lookup-example-1.0.0.zip
+zip=dist/apple/lookup-example-1.0.1.zip
 node "$AIDES_COMPONENT_CLI" verify "$zip" "$zip.sha256"
 node --test test/apple.test.mjs
 ```
 
-Expect `hostRequirements` of `{"apple":1}`, one View-only read, 13 cases and complete English and Simplified Chinese strings. The fixture takes `term` and returns only `definition`. It tests declarations offline. For a device lookup, check the adapter’s actual field contract. The preview adapter takes `text` with an optional UTF-16 `offset` and returns `source`, `term`, `found`, `definition` and `truncated`. Replace the fixture shapes before a live test. Remove `examples/apple/` and `test/apple.test.mjs` together when unused.
+Expect `hostRequirements` of `{"apple":1}`, one View-only read, 20 cases and complete English and Simplified Chinese strings. The View sends `text` only when a user clicks **Look up**. To select a term inside the text, the adapter also accepts a zero-based UTF-16 `offset`. Check all five result fields, `source`, `term`, `found`, `definition` and `truncated`. Treat a missing match as an empty definition. Keep system definitions local and out of storage. Remove `examples/apple/` and `test/apple.test.mjs` together when unused.
 
 ## Declare a device operation
 
 Keep manifest `schemaVersion` and execution `version` at 1. Set `minAidesVersion` to at least `0.8.1`. Require matching client and server capabilities. Preserve the last compatible signed version on older installations. Never edit signed archives or switch catalog channels to force an update.
 
-1. Declare a resource `{"id":"apple","type":"resource"}`. Use one Apple profile per connector. Choose the profile and operation together from the [route table](https://github.com/Aides-Project/components/blob/bb2d56b006abea5aeef6d83cda1ef158d635e01b/specifications/v1/apple-routes.json). For `lookup`, declare `resources: ["apple"]`, `effects: ["read"]` and `availability: ["view"]`. Omit `connection` and `verification`. Use this `execution` object.
+1. Declare a resource `{"id":"apple","type":"resource"}`. Use one Apple profile per connector. Choose the profile and operation together from the [route table](https://github.com/Aides-Project/components/blob/5e3d8703b6fb866105a1fd88a3a529104d2b8a6e/specifications/v1/apple-routes.json). For `lookup`, declare `resources: ["apple"]`, `effects: ["read"]` and `availability: ["view"]`. Omit `connection` and `verification`. Use this `execution` object.
 
    ```json
    {
@@ -42,7 +42,7 @@ Keep manifest `schemaVersion` and execution `version` at 1. Set `minAidesVersion
 2. Match every declared effect exactly. Restrict callers to an allowed subset. Apple operations exclude scripts and automations. A selected shortcut requires an explicit View action with `execute` and `outbound`. Keep commands, event descriptors, device IDs and paths out of package inputs. The host owns the [device and resource selection](/docs/sources).
 3. In an isolated workspace with synthetic data, test a denied action, a narrow grant and a revoked grant. Opening a page or switching languages must leave the term unsent. Stop if the target is locked, offline or has lost permission. Recheck the actual device, binding, version and destination before a write and verify its result. Reconcile uncertain delivery before trying again.
 
-Use the [SDK examples](https://github.com/Aides-Project/components/blob/bb2d56b006abea5aeef6d83cda1ef158d635e01b/docs/development.md#exercise-native-controls-offline) to check native controls offline. A map needs `apple:1`. A plot needs `plotView:1`. Supply bounded data and a table alternative. Offline previews cannot grant location access.
+Use the [SDK examples](https://github.com/Aides-Project/components/blob/5e3d8703b6fb866105a1fd88a3a529104d2b8a6e/docs/development.md#exercise-native-controls-offline) to check native controls offline. A map needs `apple:1`. A plot needs `plotView:1`. Supply bounded data and a table alternative. Offline previews cannot grant location access.
 
 ## Check Apple services and attribution
 
@@ -56,7 +56,7 @@ Test system access in the signed desktop app on the selected Mac. Check localize
 
 An identity can help select an account. Each installation, service and purpose still needs a separate connection and grant. Bind a single connection and selected root per use in an Area. Recheck the verified subject on sign-in and renewal. A matching email is insufficient. Pausing, revocation or a changed root must block stale reads, approvals and background tasks.
 
-Use the [dedicated Drive declarations](https://github.com/Aides-Project/components/blob/bb2d56b006abea5aeef6d83cda1ef158d635e01b/specifications/v1/README.md#google-drive-services) for Google Drive. Generic [OAuth profiles](/developers/oauth) and sync folders cannot replace these routes. Negotiate `service:1` and `driveView:1`, plus `file:1` for local transfer. The paged OneDrive View also requires `driveView:1`. Older OneDrive declarations keep their original requirements.
+Use the [dedicated Drive declarations](https://github.com/Aides-Project/components/blob/5e3d8703b6fb866105a1fd88a3a529104d2b8a6e/specifications/v1/README.md#google-drive-services) for Google Drive. Generic [OAuth profiles](/developers/oauth) and sync folders cannot replace these routes. Negotiate `service:1` and `driveView:1`, plus `file:1` for local transfer. The paged OneDrive View also requires `driveView:1`. Older OneDrive declarations keep their original requirements.
 
 - **Manual View.** Use `googledrive` for explicitly authorized items. Check the selected root, revision and export format. A file selection alone cannot authorize uploads. Verify the destination after creating a copy.
 - **Agent.** Use `googledriveagent` for `find`, `details` and separately approved `extract` through the [Drive MCP server](https://developers.google.com/workspace/drive/api/guides/configure-mcp-server). Check [file eligibility](https://developers.google.com/workspace/drive/api/guides/drive-mcp-server-file-eligibility) and server confirmation. Restrict excerpts to a private local-model task. No training, shared cache, retrieval index, ordinary conversation history or cloud fallback.

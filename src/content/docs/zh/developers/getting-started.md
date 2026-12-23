@@ -7,11 +7,12 @@ description: '创建一个编辑文本的技能，运行测试并检查最终 ZI
 
 ## 从模板开始
 
-打开 [template-comp-repo](https://github.com/Aides-Project/template-comp-repo)，选择 **Use this template**，然后克隆生成的仓库。只在本机练习时，无需创建仓库，在空目录执行以下命令即可。
+打开 [template-comp-repo](https://github.com/Aides-Project/template-comp-repo)，选择 **Use this template**，然后克隆生成的仓库。只在本机练习时，请在空目录检出以下已核对的示例版本。
 
 ```sh
 git clone https://github.com/Aides-Project/template-comp-repo.git writing-demo
 cd writing-demo
+git checkout --detach a6e008467daf4a0f7141e215424cc0e2574b936cc8c72ee933d45dfb81dd2cf5
 ```
 
 在仓库根目录运行以下命令。工具版本跟随模板校验工作流锁定的提交。
