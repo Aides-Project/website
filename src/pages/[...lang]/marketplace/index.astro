@@ -15,10 +15,15 @@ const { locale } = Astro.props;
 const t = translate(locale);
 const items = registry?.entries || [];
 const categories = [...new Set(items.map((x) => x.category))];
-const description = t(
-  'Find official components for your workspace. Choose resources and permissions in Aides.',
-  '为工作区寻找官方组件。在 Aides 中选择资源与权限。',
-);
+const description = ['pdf', 'flashcards', 'presentations'].every((id) => items.some((item) => item.id === id))
+  ? t(
+      'Cite a PDF page, make flashcards from a passage or prepare slides for a meeting. Choose the components you need and install them in Aides.',
+      '引用 PDF 原文，把选段做成复习卡，或为下次会议准备演示文稿。选好需要的组件后，在 Aides 中安装。',
+    )
+  : t(
+      'Browse official components by task. Check the required Aides version and permissions before installing in the app.',
+      '按任务查找官方组件。先核对所需的 Aides 版本和权限，再在应用内安装。',
+    );
 ---
 
 <Page title={t('Marketplace', '组件市场')} description={description}>
@@ -27,6 +32,22 @@ const description = t(
     <p class="sub">{description}</p>
     {items.length ? (
       <>
+        {registry?.schemaVersion === 2 && (
+          <aside class="status">
+            <p>
+              <strong>
+                {t(
+                  'The v2 catalog requires Aides 0.8.0+ on both the desktop and the workspace host.',
+                  '使用 v2 目录需要桌面端和工作区主机均运行 Aides 0.8.0 或更高版本。',
+                )}
+              </strong>{' '}
+              {t(
+                'Aides 0.7.4 uses the earlier catalog with Calendar, Finance, GitHub, Library and Terminal.',
+                'Aides 0.7.4 使用旧版目录，提供日历、财务、GitHub、资料库和终端。',
+              )}
+            </p>
+          </aside>
+        )}
         <div class="filter js-only">
           <label>
             <Search size={18} />
@@ -73,9 +94,11 @@ const description = t(
             const kinds = [...new Set(item.entries.map((x) => x.kind))];
             const searchable = [item.id, item.name, item.description, item.category, ...kinds];
             for (const language of ['en', 'zh'] as const) {
+              const translated = presentation(item, language);
               searchable.push(
-                presentation(item, language).name,
-                presentation(item, language).description,
+                translated.name,
+                translated.description,
+                translated.accountNote,
                 matchExample(item, language)?.summary || '',
                 category(item.category, language),
                 ...kinds.map((kind) => entryLabel(kind, language)),
@@ -94,10 +117,11 @@ const description = t(
                 <div>
                   <h2>{copy.name}</h2>
                   <p>{demo?.summary || copy.description}</p>
+                  {copy.accountNote && <p class="account-note">{copy.accountNote}</p>}
                   <span class="fine">{kinds.map((x) => entryLabel(x, locale)).join(' · ')}</span>
                 </div>
                 <span class="fine version">
-                  {category(item.category, locale)} · {item.version}
+                  Aides {item.minAidesVersion}+ · {category(item.category, locale)} · {item.version}
                 </span>
                 <ArrowRight size={20} />
               </a>
@@ -125,8 +149,8 @@ const description = t(
       <h2>{t('Connect a component to an Area', '将组件连接到领域')}</h2>
       <p>
         {t(
-          'Install from the official catalog in Aides. Choose an Area and grant only the access needed for the task.',
-          '在 Aides 官方目录中安装组件，选择使用它的领域，只授予任务需要的访问权。',
+          'In a compatible version of Aides, open Components → Official catalog. Confirm the installation, then add the component in Area Settings → Manage components. Grant access separately under Components → Installed.',
+          '在兼容版本的 Aides 中打开「组件 → 官方目录」。确认安装后，到「领域设置 → 管理组件」添加组件。再到「组件 → 已安装」单独授权。',
         )}
       </p>
       <a class="textlink" href={local('/docs/components', locale)}>
@@ -256,6 +280,11 @@ const description = t(
   .bodypage .entry p {
     font-size: 1rem;
     margin: 0.25rem 0;
+  }
+  .bodypage .entry .account-note {
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: var(--ink);
   }
   .glyph {
     border: 1px solid var(--line);

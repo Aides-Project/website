@@ -5,6 +5,12 @@
 - [Download Aides for macOS on GitHub](https://github.com/Aides-Project/aides-app/releases/latest)
 - [Installation help](https://aides.dev/download)
 
+## Component availability
+
+Chat works without components. Aides 0.7.4 uses the v1 catalog with Calendar, Finance, GitHub, Library and Terminal. The [Marketplace](https://aides.dev/marketplace) lists v2 packages. To install them, the desktop and workspace host both need Aides 0.8.0 or later. Check each package’s minimum version and the GitHub release before recommending a download.
+
+Install from Components → Official catalog in Aides. Add the component to an Area and grant access separately. A listing does not guarantee a working account connection. Gmail, Outlook, OneDrive and Vercel require approved OAuth clients. Fastmail requires provider registration and authorization.
+
 ## User guides
 
 - [Start using Aides](https://aides.dev/docs/getting-started)
