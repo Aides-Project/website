@@ -1,8 +1,8 @@
 ---
 import Page from '../../layouts/Page.astro';
 import Release from '../../components/Release.astro';
-import { bothPages, local, translate, type Locale } from '../../lib/i18n';
-import { current, github, releases, versionPath, size } from '../../lib/delivery';
+import { bothPages, local, translate, formatDate, type Locale } from '../../lib/i18n';
+import { current, github, notes, releases, versionPath, size } from '../../lib/delivery';
 import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
 interface Props {
   locale: Locale;
@@ -11,7 +11,9 @@ export const getStaticPaths = bothPages;
 const { locale } = Astro.props;
 const t = translate(locale);
 const title = t('Download Aides', '下载 Aides');
-const history = releases.filter((release) => release !== current);
+const history = notes
+  .filter((note) => note.version !== current?.version)
+  .map((note) => ({ note, release: releases.find((item) => item.version === note.version) }));
 ---
 
 <Page
@@ -92,24 +94,34 @@ const history = releases.filter((release) => release !== current);
           '升级前先备份工作区。从 Aides 菜单选择「检查更新」。较早的版本可能提示手动下载。',
         )}
       </p>
+      <p>
+        {t(
+          'Components have their own versions. Check the minimum Aides version on the Marketplace page for each component. If you use another Mac as your workspace host, update that Mac too.',
+          '组件有独立的版本号。请在组件市场的详情页查看所需的最低 Aides 版本。如果工作区托管在另一台 Mac 上，也请更新那台 Mac。',
+        )}
+      </p>
       <a class="textlink" href={local('/docs/troubleshooting', locale)}>
         {t('Installation and update help →', '安装与更新问题 →')}
       </a>
     </section>
     <section>
-      <h2>{t('Version history', '历史版本')}</h2>
+      <h2>{t('Version history', '版本历史')}</h2>
       <p>
         {t(
           'Check compatibility before installing an older version. Restore backups on separate copies.',
           '安装旧版前请确认兼容性。恢复备份时请使用独立副本。',
         )}
       </p>
-      {history.map((release) => (
-        <a class="list-row" href={local(versionPath(release.version), locale)}>
-          Aides {release.version}
-          <span>
-            macOS {release.minimumSystemVersion}+ · {size(release.sizeBytes)}
-          </span>
+      {history.map(({ note, release }) => (
+        <a class="list-row" data-version={note.version} href={local(versionPath(note.version), locale)}>
+          Aides {note.version}
+          {release ? (
+            <span>
+              macOS {release.minimumSystemVersion}+ · {size(release.sizeBytes)}
+            </span>
+          ) : (
+            <time datetime={note.publishedAt}>{formatDate(note.publishedAt, locale)}</time>
+          )}
         </a>
       ))}
       <a class="textlink" href={local('/changelog', locale)}>

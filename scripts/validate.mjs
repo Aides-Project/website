@@ -134,8 +134,38 @@ for (const [path, doc] of pages) {
   }
 }
 for (const prefix of ['', '/zh']) {
-  for (const note of notes)
-    assert(pages.get(prefix + '/changelog/' + note.version)?.body.textContent.includes(note.version));
+  const timeline = pages.get(prefix + '/changelog');
+  const chronological = [...notes].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+  const sections = [...timeline.querySelectorAll('article section[data-version]')];
+  assert.deepEqual(
+    sections.map((row) => row.getAttribute('data-version')),
+    chronological.map((note) => note.version),
+  );
+  assert.equal(
+    Boolean(timeline.querySelector('article [data-preview]')),
+    !notes.some((note) => atLeast(note.version, '0.8.0')),
+  );
+  for (const [index, note] of chronological.entries()) {
+    const path = prefix + '/changelog/' + note.version;
+    const section = sections[index];
+    assert.equal(section.querySelector('h2 a')?.getAttribute('href'), path);
+    const detail = pages.get(path);
+    assert(detail?.querySelector('article h1')?.textContent.includes(note.version), path);
+    for (const scope of [section, detail.querySelector('article')]) {
+      assert.equal(scope.querySelector('time')?.getAttribute('datetime'), note.publishedAt, path);
+      const changes = note[prefix ? 'zh' : 'en'];
+      const items = ['added', 'improved', 'fixed', 'upgrade'].flatMap((key) => changes[key]);
+      assert.deepEqual(
+        [...scope.querySelectorAll('.changes li')].map((el) => el.textContent.trim()),
+        items,
+        path,
+      );
+    }
+    if (!releases.some((r) => r.version === note.version)) {
+      const tag = 'https://github.com/Aides-Project/aides-app/releases/tag/' + note.tag;
+      assert(detail.querySelector('article a[href="' + tag + '"]'), path);
+    }
+  }
   const home = pages.get(prefix + '/');
   assert.equal(home.querySelectorAll('main a[data-download]').length, 2);
   const lang = prefix ? '-zh' : '';
@@ -148,6 +178,11 @@ for (const prefix of ['', '/zh']) {
     for (const width of [640, 1160]) assert(local(path.replace('.webp', '-' + width + '.webp')), path);
   }
   const help = pages.get(prefix + '/download');
+  const history = [...help.querySelectorAll('article .list-row[data-version]')];
+  assert.deepEqual(
+    history.map((a) => a.getAttribute('href')),
+    chronological.filter((n) => n.version !== latest).map((n) => prefix + '/changelog/' + n.version),
+  );
   assert.equal(help.querySelector('article a[data-download]').getAttribute('href'), github);
   assert.equal(help.querySelector('article button[data-copy]').getAttribute('data-copy'), github);
 }

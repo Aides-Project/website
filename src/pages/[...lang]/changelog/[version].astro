@@ -28,7 +28,7 @@ const release = releases.find((r) => r.version === note.version);
     </a>
     <h1>Aides {note.version}</h1>
     <p>
-      {formatDate(note.publishedAt, locale)} ·{' '}
+      <time datetime={note.publishedAt}>{formatDate(note.publishedAt, locale)}</time> ·{' '}
       <a href={org + '/aides-app/' + (note.tag ? 'tree/' + note.tag : 'commit/' + note.commit)}>
         {t('Source', '源码')} ↗
       </a>
@@ -52,7 +52,13 @@ const release = releases.find((r) => r.version === note.version);
           <Release release={release} />
         </>
       ) : (
-        <p>{t('No verified download here for this version.', '本站暂未提供该版本的已验证安装包。')}</p>
+        <p>
+          {t(
+            'For the original notes and files for this version, see ',
+            '查看此版本的原始说明和文件，请前往 ',
+          )}
+          <a href={org + '/aides-app/releases/tag/' + note.tag}>GitHub Releases · {note.version} ↗</a>
+        </p>
       )}
       <a class="textlink" data-download href={github}>
         {t('Download the latest Aides on GitHub ↗', '在 GitHub 下载最新版 Aides ↗')}
