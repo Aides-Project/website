@@ -4,7 +4,14 @@ import Shot from '../../../components/Shot.astro';
 import { local, bothPages, translate, type Locale } from '../../../lib/i18n';
 import { atLeast } from '../../../lib/compatibility';
 import { entryLabel, presentation } from '../../../lib/marketplace';
-import { github, registry, installEnabled, installLink, type Component } from '../../../lib/delivery';
+import {
+  github,
+  registry,
+  requiresPreview,
+  installEnabled,
+  installLink,
+  type Component,
+} from '../../../lib/delivery';
 import { matchExample, category } from '../../../lib/examples';
 import Box from '@lucide/astro/icons/box';
 import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
@@ -32,7 +39,9 @@ const effect: Record<string, string> = {
   execute: t('run a program', '执行程序'),
   outbound: t('send data externally', '向外部发送数据'),
 };
-const link = installLink(item.id, { catalog: registry, installEnabled });
+const preview = requiresPreview(item.minAidesVersion);
+const label = t('Preview', '预览');
+const link = preview ? undefined : installLink(item.id, { catalog: registry, installEnabled });
 const repo = 'https://github.com/' + item.repository;
 const copy = presentation(item, locale);
 const description = demo?.summary || copy.description || copy.name;
@@ -41,7 +50,7 @@ const hostOperations = item.capabilities.some((op) => op.adapter === 'host');
 ---
 
 <Page
-  title={copy.name + ' · ' + t('Marketplace', '组件市场')}
+  title={[copy.name, preview && label, t('Marketplace', '组件市场')].filter(Boolean).join(' · ')}
   description={[description, copy.accountNote].filter(Boolean).join(t(' ', ''))}
 >
   <article class="reading bodypage">
@@ -49,7 +58,8 @@ const hostOperations = item.capabilities.some((op) => op.adapter === 'host');
       ← {t('Marketplace', '组件市场')}
     </a>
     <div class="eyebrow">
-      {t('Official', '官方')} · {category(item.category, locale)} · {item.version}
+      {preview ? <strong data-preview>{label}</strong> : t('Official', '官方')} ·{' '}
+      {category(item.category, locale)} · {item.version}
     </div>
     <h1>
       <Icon size={38} /> {copy.name}
@@ -77,7 +87,12 @@ const hostOperations = item.capabilities.some((op) => op.adapter === 'host');
               ))}
       </p>
       <p>
-        {!link && t('Check the version before downloading.', '下载前请核对版本号。')}{' '}
+        {preview
+          ? t(
+              'The latest published Mac release cannot install this version. Check your app’s catalog for an earlier compatible version.',
+              '最新正式版 Aides 无法安装此版本。请在应用内的目录查看是否有兼容的旧版。',
+            )
+          : !link && t('Check the version before downloading.', '下载前请核对版本号。')}{' '}
         <a data-download href={github}>
           {t('View latest Mac release on GitHub ↗', '在 GitHub 查看 Mac 最新版本 ↗')}
         </a>
@@ -95,17 +110,19 @@ const hostOperations = item.capabilities.some((op) => op.adapter === 'host');
       <a href="#permissions">{t('Permissions', '权限')}</a>
       <a href="#source">{t('Version details', '版本详情')}</a>
     </div>
-    <p>
-      {t(
-        'In a compatible version of Aides, open Components → Official catalog and search for',
-        '在兼容版本的 Aides 中打开「组件 → 官方目录」，搜索',
-      )}{' '}
-      <strong>{item.name}</strong>
-      {t(
-        '. Check the workspace, version and permissions before confirming.',
-        '。确认安装前，请核对工作区、版本与权限。',
-      )}
-    </p>
+    {!preview && (
+      <p>
+        {t(
+          'In a compatible version of Aides, open Components → Official catalog and search for',
+          '在兼容版本的 Aides 中打开「组件 → 官方目录」，搜索',
+        )}{' '}
+        <strong>{item.name}</strong>
+        {t(
+          '. Check the workspace, version and permissions before confirming.',
+          '。确认安装前，请核对工作区、版本与权限。',
+        )}
+      </p>
+    )}
     {demo && (
       <section>
         <h2>{t('Use in an Area', '在领域中使用')}</h2>

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { localeOf, local } from '../../src/lib/i18n';
-import { installLink, size, type Component } from '../../src/lib/delivery';
+import { installLink, requiresPreview, size, type Component } from '../../src/lib/delivery';
 describe('public URLs', () => {
   it.each(['/', '/docs', '/developers/getting-started', '/marketplace/library', '/changelog/1.2.3'])(
     'keeps the resource for %s',
@@ -34,6 +34,23 @@ describe('installation candidates', () => {
     expect(installLink('library', { catalog, installEnabled: false }, '0.7.3')).toBeUndefined();
     expect(installLink('unlisted', { catalog, installEnabled: true }, '0.7.3')).toBeUndefined();
     expect(installLink('library', { catalog: null, installEnabled: true }, '0.7.3')).toBeUndefined();
+  });
+  it('keeps previews distinct from both release history and installable downloads', () => {
+    const v2 = {
+      catalog: {
+        ...catalog,
+        schemaVersion: 2,
+        entries: [{ id: 'library', minAidesVersion: '0.8.1' } as Component],
+      },
+      installEnabled: true,
+    };
+    expect(requiresPreview('0.8.1', [])).toBe(true);
+    expect(requiresPreview('0.8.1', [{ version: '0.8.0' }])).toBe(true);
+    expect(requiresPreview('0.8.1', [{ version: '0.8.1' }])).toBe(false);
+    expect(requiresPreview('0.8.1', [{ version: '0.10.0' }, { version: '0.8.0' }])).toBe(false);
+    expect(installLink('library', v2, null)).toBeUndefined();
+    expect(installLink('library', v2, '0.8.0')).toBeUndefined();
+    expect(installLink('library', v2, '0.8.1')).toBe('aides://install/library');
   });
   it('requires the released catalog channel and the per-component minimum', () => {
     const v2 = { catalog: { ...catalog, schemaVersion: 2 }, installEnabled: true };

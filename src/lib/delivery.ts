@@ -64,6 +64,11 @@ export const notes: Note[] = [...(source.notes as Note[])].sort((a, b) =>
 );
 export const current = releases.find((r) => r.version === source.latest);
 export const { catalog: registry, installEnabled } = catalog as Publication;
+// The verified feed can be disabled for GitHub releases. Historical notes
+// establish that a compatible Mac version exists, never enable installation.
+export function requiresPreview(minimum: string, history: { version: string }[] = notes) {
+  return !history.some(({ version }) => atLeast(version, minimum));
+}
 export function size(bytes: number) {
   return (bytes / 1024 ** 2).toFixed(1) + ' MiB';
 }

@@ -2,7 +2,7 @@
 import Page from '../../../layouts/Page.astro';
 import { bothPages, local, translate, formatDate, type Locale } from '../../../lib/i18n';
 import { entryLabel, presentation } from '../../../lib/marketplace';
-import { registry } from '../../../lib/delivery';
+import { registry, requiresPreview } from '../../../lib/delivery';
 import { matchExample, category } from '../../../lib/examples';
 import Box from '@lucide/astro/icons/box';
 import Search from '@lucide/astro/icons/search';
@@ -14,16 +14,22 @@ export const getStaticPaths = bothPages;
 const { locale } = Astro.props;
 const t = translate(locale);
 const items = registry?.entries || [];
+const hasPreview = items.some((item) => requiresPreview(item.minAidesVersion));
 const categories = [...new Set(items.map((x) => x.category))];
-const description = ['pdf', 'flashcards', 'presentations'].every((id) => items.some((item) => item.id === id))
+const description = hasPreview
   ? t(
-      'Cite a PDF page, make flashcards from a passage or prepare slides for a meeting. Choose the components you need and install them in Aides.',
-      '引用 PDF 原文，把选段做成复习卡，或为下次会议准备演示文稿。选好需要的组件后，在 Aides 中安装。',
+      'Check the version on each component. Previews require a newer version of Aides than the latest published release.',
+      '请核对各组件的版本要求。标有「预览」的版本需要比当前正式版更新的 Aides。',
     )
-  : t(
-      'Browse official components by task. Check the required Aides version and permissions before installing in the app.',
-      '按任务查找官方组件。先核对所需的 Aides 版本和权限，再在应用内安装。',
-    );
+  : ['pdf', 'flashcards', 'presentations'].every((id) => items.some((item) => item.id === id))
+    ? t(
+        'Cite a PDF page, make flashcards from a passage or prepare slides for a meeting. Choose the components you need and install them in Aides.',
+        '引用 PDF 原文，把选段做成复习卡，或为下次会议准备演示文稿。选好需要的组件后，在 Aides 中安装。',
+      )
+    : t(
+        'Browse official components by task. Check the required Aides version and permissions before installing in the app.',
+        '按任务查找官方组件。先核对所需的 Aides 版本和权限，再在应用内安装。',
+      );
 ---
 
 <Page title={t('Marketplace', '组件市场')} description={description}>
@@ -115,6 +121,9 @@ const description = ['pdf', 'flashcards', 'presentations'].every((id) => items.s
                   <Icon size={25} />
                 </span>
                 <div>
+                  {requiresPreview(item.minAidesVersion) && (
+                    <strong data-preview>{t('Preview', '预览')}</strong>
+                  )}
                   <h2>{copy.name}</h2>
                   <p>{demo?.summary || copy.description}</p>
                   {copy.accountNote && <p class="account-note">{copy.accountNote}</p>}

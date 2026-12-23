@@ -4,7 +4,7 @@ import Download from '../../components/Download.astro';
 import Gallery from '../../components/Gallery.astro';
 import Shot from '../../components/Shot.astro';
 import { translate, org, local, bothPages, type Locale } from '../../lib/i18n';
-import { registry } from '../../lib/delivery';
+import { registry, requiresPreview } from '../../lib/delivery';
 import { examples, matchExample } from '../../lib/examples';
 import ArrowRight from '@lucide/astro/icons/arrow-right';
 import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
@@ -29,6 +29,7 @@ const components = examples(locale).map((example) => {
   };
 });
 const catalogSize = registry?.schemaVersion === 2 ? registry.entries.length : 0;
+const hasPreview = registry?.entries.some((item) => requiresPreview(item.minAidesVersion));
 const links = [
   [org + '/aides-app', 'GitHub'],
   [href('/developers'), t('Developer documentation', '开发者文档')],
@@ -86,7 +87,7 @@ const links = [
         )}
       </p>
       <a class="textlink" href={href('/marketplace')}>
-        {catalogSize
+        {catalogSize && !hasPreview
           ? t(`Browse ${catalogSize} components`, `浏览 ${catalogSize} 个组件`)
           : t('Explore Marketplace', '浏览组件市场')}{' '}
         <ArrowRight size={17} />
@@ -95,8 +96,8 @@ const links = [
     {catalogSize > 0 && (
       <p class="fine catalog-note">
         {t(
-          'Marketplace lists newer versions. Installing from this catalog requires Aides 0.8.0+ on both the desktop and the workspace host.',
-          '组件市场展示的是新版目录。要在应用内安装这些版本，桌面端和工作区主机都需使用 Aides 0.8.0 或更高版本。',
+          'This catalog requires Aides 0.8.0+ on both the desktop and the workspace host. Check each component for higher version requirements.',
+          '使用此目录需要桌面端和工作区主机均运行 Aides 0.8.0 或更高版本。部分组件可能要求更新的版本。',
         )}
       </p>
     )}
