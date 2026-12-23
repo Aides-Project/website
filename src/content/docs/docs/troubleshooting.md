@@ -11,11 +11,23 @@ Try **Aides → Check for Updates** in a release build. Some older versions open
 
 ## No reply
 
-Check **Server & Devices** first. Confirm that the selected local model finished downloading or that the cloud connection is enabled. Test a new chat with a single line of plain text. For an attachment error, switch to a compatible local model and retry with a small synthetic file.
+Check the connection in **Settings → Server** first. Confirm that the selected local model finished downloading or that the cloud connection is enabled. Test a new chat with a single line of plain text. For an attachment error, switch to a compatible local model and retry with a small synthetic file.
 
 ## A component is missing
 
-Check the workspace, Area and project. Confirm the package is installed, the entry is enabled and its connector binding is current. For a blocked update, compare the repository owner, version and digest. Keep your existing data. A temporary catalog outage does not require reinstalling.
+**Only five components?** Aides 0.7.4 uses the earlier catalog. The 30 versions on the website require Aides 0.8.0 or later. Check the [available release](https://github.com/Aides-Project/aides-app/releases/latest) and the host version. Updating a paired Mac alone leaves the host unchanged.
+
+**Can’t install?** An offline catalog is read-only. Reconnect the host, then choose **Reload** in **Components → Official catalog**. If an update is blocked, check the owner, version and digest before continuing. Keep the existing installation and data.
+
+**Installed but missing in chat?** Check the workspace, Area and project. In Area Settings, check **Enable components in this Area**, membership and the [connector permissions](/docs/components). Some actions require an explicit reference or a local model.
+
+## An account cannot connect
+
+Set up accounts on the host Mac. Some providers require a registered OAuth client and provider approval. Even with a compatible package installed, sign-in may be unavailable for Gmail, Outlook, Fastmail, OneDrive or Vercel. If the option is disabled, wait for a supported connection. Never paste tokens into chat.
+
+## A component uses English
+
+In **Settings → General → Component language**, choose **Follow Aides** or a language supplied by an installed component. English is the default and fills missing translations. Earlier packages may only include English.
 
 ## Ask for help
 
