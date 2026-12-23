@@ -34,3 +34,27 @@ CLI 命令可带 `--json` 运行。退出码 0 表示成功，退出码 1 时检
 清单仍为 v1。原生呈现 4 需要最低宿主版本 0.8.0。使用[语言文件 Schema](/schemas/v1/locale.json)，完整英文源文案放在 `locales/en.json`，简体中文放在 `locales/zh-Hans.json`。逐项缺译回退到英文。预览正常、空、错误和拒绝四种状态。
 
 按[调用资格表](/developers/components/permissions.md)逐入口核对。页面自动数据源只能读取。脚本仅可读取同一连接器声明的子操作，变更须由宿主审批。外部读取和发送给云模型分别授权。资料集合保存显式导入的副本，原件访问需要另行授权。多个读取者分别绑定到具名资源槽，查询分页须核对修订号。定时网络读取与记录提醒要单独选择设备、时区和预算。
+
+## 宿主操作（开发预览）
+
+保留 `schemaVersion` 1，将 `minAidesVersion` 设为 0.8.0 或更高。连接器 Schema 对使用 `host` 适配器的操作应用 `host.json`。客户端和服务端声明的 `hostCapabilities` 都须满足安装实例的每一项 `hostRequirements` 及对应版本。任一端缺少能力时，提示升级并保留已选设备。
+
+例如，为 Widget 单独声明一个操作，读取用户所选仓库的摘要。将以下对象放在该操作的 `execution` 字段中。
+
+```json
+{
+  "adapter": "host",
+  "version": 1,
+  "capability": "command",
+  "profile": { "id": "git" },
+  "action": "summary"
+}
+```
+
+1. 声明目录资源，在操作的 `resources` 中引用它，将 `availability` 设为 `["widget"]`，`effects` 设为 `["read"]`。输入和输出均声明为对象。摘要返回仓库别名、分支和变更数。
+2. 在 Widget 入口声明依赖该连接器，并在 `dataSources` 中选择该操作。`profile` 用于选择宿主的固定配置。描述中禁止携带命令、路径或凭据。在隔离工作区将 Widget 绑定到临时仓库。
+3. 在[模板仓库](/zh/developers/getting-started)根目录运行 `node .aides-tools/cli/index.mts inspect component`。核对 `hostOperations`、校验组件包并测试 Widget。撤销目录访问权，确认下次读取失败。
+
+对于 Git，Widget 只能请求摘要。暂存和提交需要分别发起操作并审批。文件转换也需要另行发起保存操作。撤权后立即停止。交付结果未知时，先按已选目标核对回执，再决定是否重试。
+
+当 View 的数据含 `items` 数组时，可用单独的文本控件呈现顶层状态字段。即使没有记录，状态仍可见。状态字段和行字段请使用不同的名称。记录引用只能包含行字段。

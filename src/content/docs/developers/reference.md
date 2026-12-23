@@ -34,3 +34,27 @@ Run CLI commands with `--json`. Exit status 0 means success. For status 1 inspec
 Keep manifest v1. Native presentation 4 requires a minimum host of 0.8.0. Use the [locale schema](/schemas/v1/locale.json) with complete English messages in `locales/en.json` and Simplified Chinese in `locales/zh-Hans.json`. Missing keys fall back to English. Preview normal, empty, error and denied states.
 
 Review the [caller matrix](/developers/components/permissions.md). Automatic page sources can only read. Scripts may request declared child reads within their connector and propose changes for host review. Authorize external reads and cloud disclosure separately. Explicitly imported document copies have their own lifetime. Original files require separate access. Bind each reader to named resource slots and check revisions on every page of a query. Authorize scheduled reads and record notifications with their own device, zone and budget.
+
+## Host operations (development preview)
+
+Keep `schemaVersion` at 1 and set `minAidesVersion` to 0.8.0 or later. The connector schema applies `host.json` to operations that use the `host` adapter. Both the client and server must advertise matching `hostCapabilities` for every entry in the installation’s `hostRequirements`. If either side lacks a capability, request an upgrade and keep the selected device.
+
+For example, give a Widget its own operation to read a summary of a repository the user has selected. Put this object in the operation’s `execution` field.
+
+```json
+{
+  "adapter": "host",
+  "version": 1,
+  "capability": "command",
+  "profile": { "id": "git" },
+  "action": "summary"
+}
+```
+
+1. Declare a directory resource, name it in the operation’s `resources`, and set `availability` to `["widget"]` and `effects` to `["read"]`. Declare object input and output. The summary returns the repository alias, branch and change count.
+2. Require that connector in the Widget entry and select the operation in `dataSources`. The profile selects a fixed host configuration. Keep commands, paths and credentials out of the descriptor. Bind the Widget to a disposable repository in an isolated workspace.
+3. Run `node .aides-tools/cli/index.mts inspect component` from the [template checkout](/developers/getting-started). Check `hostOperations`, validate the package and test the Widget. Revoke directory access and confirm the next read fails.
+
+A Widget can only request the Git summary. Stage and commit require separate reviewed operations. A file transform also needs a separate save operation. Stop on revocation. If delivery is uncertain, check the receipt against the selected destination before retrying.
+
+For a View with an `items` array, show a top-level status field in a separate text control so it remains visible with zero rows. Use distinct names for status and row fields. Only row fields belong in record references.

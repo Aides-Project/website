@@ -13,6 +13,15 @@ To regenerate schema and Markdown mirrors run
 `node scripts/sync-specifications.mjs /path/to/components <reviewed-full-commit>`.
 The script reads specific Git blobs. It never evaluates upstream content.
 The source URLs inside the JSON schemas preserve their original identities.
+Use a public, reviewed components commit. Check the recorded SHA in
+`src/data/specifications.json`, the Markdown links and the exact bytes of
+`public/schemas/v1/` against the same revision. The original five-file
+snapshot and the six-file snapshot with `host.json` are supported. Keep
+the links in both developer guides and `public/llms.txt` aligned with the
+snapshot. Run `pnpm test`, `AIDES_PREVIEW=1 pnpm build` and `pnpm validate`
+before submitting. If a reference fails, fix the source and import again.
+Recover an older snapshot by re-running the same command with its reviewed
+commit and restoring the matching guide links.
 Release test vectors come from the app's distribution directory.
 
 mac.mjs mirrors the app publisher's reviewed artifacts.mjs in scripts/macos/deliver.

@@ -124,6 +124,7 @@ test('public pages work at multiple widths', async ({ page }) => {
       '/marketplace',
       '/zh/marketplace',
       '/developers/reference',
+      '/zh/developers/reference',
       '/zh/docs/components',
       '/security',
     ]) {
@@ -147,6 +148,10 @@ test('no JavaScript still exposes source and guides', async ({ browser }) => {
   await page.goto('http://127.0.0.1:4321/developers/getting-started');
   await expect(page.locator('main pre').first()).toBeVisible();
   for (const prefix of ['', '/zh']) {
+    await page.goto('http://127.0.0.1:4321' + prefix + '/developers/reference');
+    await expect(page.locator('main')).toContainText('hostCapabilities');
+    await expect(page.locator('main')).toContainText('hostRequirements');
+    await expect(page.locator('main pre').last()).toContainText('summary');
     await page.goto('http://127.0.0.1:4321' + prefix + '/marketplace');
     await expect(page.locator('#query')).toBeHidden();
     const rows = page.locator('a.entry');

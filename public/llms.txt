@@ -28,3 +28,4 @@
 - [Connector](https://aides.dev/schemas/v1/connector.json)
 - [Value shape](https://aides.dev/schemas/v1/shape.json)
 - [Native pages](https://aides.dev/schemas/v1/ui.json)
+- [Localization](https://aides.dev/schemas/v1/locale.json)
