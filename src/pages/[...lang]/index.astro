@@ -28,6 +28,7 @@ const components = examples(locale).map((example) => {
     link: official ? href('/marketplace/' + example.id) : org + '/comp-' + example.id,
   };
 });
+const catalogSize = registry?.schemaVersion === 2 ? registry.entries.length : 0;
 const links = [
   [org + '/aides-app', 'GitHub'],
   [href('/developers'), t('Developer documentation', '开发者文档')],
@@ -76,18 +77,29 @@ const links = [
   </section>
   <section class="chapter wrap" id="components">
     <div class="eyebrow">{t('Components', '组件')}</div>
-    <h2>{t('Go from a question to the source.', '从一个问题，回到原文。')}</h2>
+    <h2>{t('Choose tools for your work.', '按需添加组件。')}</h2>
     <div class="line">
       <p class="sub">
         {t(
-          'Search a passage in Library, check the week ahead in Calendar or review a file in Finance. Choose a component to see it in action with sample data.',
-          '用资料库查找段落，用日历查看未来七天，或在财务中核对账单。选择一个组件，看看它如何处理示例数据。',
+          'Find a passage in Library or pick a date for your book club in Calendar. These examples show the five components in the Aides 0.7.4 catalog, captured in Aides 0.7.3 with sample data.',
+          '用资料库查找段落，用日历安排下次读书会。以下五个组件均可在 Aides 0.7.4 的目录中找到，截图使用 Aides 0.7.3 和示例数据。',
         )}
       </p>
       <a class="textlink" href={href('/marketplace')}>
-        {t('Explore Marketplace', '浏览组件市场')} <ArrowRight size={17} />
+        {catalogSize
+          ? t(`Browse ${catalogSize} components`, `浏览 ${catalogSize} 个组件`)
+          : t('Explore Marketplace', '浏览组件市场')}{' '}
+        <ArrowRight size={17} />
       </a>
     </div>
+    {catalogSize > 0 && (
+      <p class="fine catalog-note">
+        {t(
+          'Marketplace lists newer versions. Installing from this catalog requires Aides 0.8.0+ on both the desktop and the workspace host.',
+          '组件市场展示的是新版目录。要在应用内安装这些版本，桌面端和工作区主机都需使用 Aides 0.8.0 或更高版本。',
+        )}
+      </p>
+    )}
     <Gallery id="components" label={t('Example components', '组件示例')} items={components} />
   </section>
   <section class="chapter wrap" id="areas">
@@ -96,8 +108,8 @@ const links = [
     <div class="line">
       <p class="sub">
         {t(
-          'Install components in your workspace, add them to an Area and choose what they can access. Open a view beside your chats, use a skill for a repeated task or connect a collection through a connector. Widgets bring upcoming events to your dashboard.',
-          '先在工作区安装组件，再加入领域，按需授予访问权。在聊天旁打开组件页面，用技能处理重复任务，或通过连接器访问指定的资料集。小组件还能把即将到来的日程放上概览页。',
+          'Add Library and Calendar to your book club Area. Choose the collection and calendar they can use. Keep reading notes beside the chat and see the next meeting on your dashboard.',
+          '把资料库和日历加入读书会领域，分别选择可访问的文档集合和日程数据集。聊天时随手查阅读书笔记，在概览页查看下次活动。',
         )}
       </p>
       <a class="textlink" href={href('/docs/components')}>
@@ -152,8 +164,8 @@ const links = [
       <h2>{t('Built in the open.', '从源码到组件，一起参与。')}</h2>
       <p class="sub">
         {t(
-          'Read the source, fork a component or choose Use this template on GitHub to build and publish your own.',
-          '阅读源码、Fork 组件，或在 GitHub 选择 Use this template 开始创建并独立发布。',
+          'Read the source or start with the GitHub template. Test your component locally before submitting it for review.',
+          '阅读源码，或使用 GitHub 模板创建自己的组件。在本地测试通过后，再提交审核。',
         )}
       </p>
     </div>
@@ -171,3 +183,11 @@ const links = [
     <Download />
   </section>
 </Page>
+
+<style>
+  #components .catalog-note {
+    margin-top: 0.85rem;
+    max-width: 42rem;
+    text-wrap: pretty;
+  }
+</style>
