@@ -98,7 +98,16 @@ test('marketplace with and without active releases', async ({ page }) => {
   await expect(rows.first()).toBeVisible();
   await page.locator('.mast .language').click();
   await expect(page.locator('#query')).toHaveValue(title);
-  await rows.first().click();
+  const category = (await rows.first().getAttribute('data-category'))!;
+  await page.selectOption('#category', category);
+  await expect(page.locator('#matched')).toHaveText(String(await page.locator('a.entry:visible').count()));
+  await page.locator('#clear').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#query')).toBeFocused();
+  await expect(page.locator('#category')).toHaveValue('');
+  await expect(page.locator('#matched')).toHaveText(String(await rows.count()));
+  await rows.first().focus();
+  await page.keyboard.press('Enter');
   await expect(page.locator('h1')).toContainText(title);
   await expect(page.locator('article code').last()).toHaveText(/^[a-f0-9]{64}$/);
 });
@@ -107,10 +116,12 @@ test('public pages work at multiple widths', async ({ page }) => {
   page.on('pageerror', (error) => errors.push(error.message));
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 850 });
+    await page.emulateMedia({ colorScheme: width === 320 || width === 768 ? 'dark' : 'light' });
     for (const route of [
       '/',
       '/zh/',
       '/download',
+      '/marketplace',
       '/zh/marketplace',
       '/developers/reference',
       '/zh/docs/components',
@@ -135,6 +146,16 @@ test('no JavaScript still exposes source and guides', async ({ browser }) => {
   await expect(page.locator('#components-library')).toBeVisible();
   await page.goto('http://127.0.0.1:4321/developers/getting-started');
   await expect(page.locator('main pre').first()).toBeVisible();
+  for (const prefix of ['', '/zh']) {
+    await page.goto('http://127.0.0.1:4321' + prefix + '/marketplace');
+    await expect(page.locator('#query')).toBeHidden();
+    const rows = page.locator('a.entry');
+    if (await rows.count()) {
+      await expect(rows.last()).toBeVisible();
+      await rows.last().click();
+      await expect(page.locator('article code').last()).toHaveText(/^[a-f0-9]{64}$/);
+    }
+  }
   await page.close();
 });
 

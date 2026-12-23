@@ -2,6 +2,7 @@
 import Page from '../../../layouts/Page.astro';
 import Shot from '../../../components/Shot.astro';
 import { local, bothPages, translate, type Locale } from '../../../lib/i18n';
+import { entryLabel, presentation } from '../../../lib/marketplace';
 import { github, registry, installEnabled, installLink, type Component } from '../../../lib/delivery';
 import { matchExample, category } from '../../../lib/examples';
 import Box from '@lucide/astro/icons/box';
@@ -32,10 +33,12 @@ const effect: Record<string, string> = {
 };
 const link = installLink(item.id, { catalog: registry, installEnabled });
 const repo = 'https://github.com/' + item.repository;
-const description = demo?.summary || item.description;
+const copy = presentation(item, locale);
+const description = demo?.summary || copy.description || copy.name;
+const hostOperations = item.capabilities.some((op) => op.adapter === 'host');
 ---
 
-<Page title={item.name + ' · ' + t('Marketplace', '组件市场')} description={description}>
+<Page title={copy.name + ' · ' + t('Marketplace', '组件市场')} description={description}>
   <article class="reading bodypage">
     <a href={local('/marketplace', locale)} class="crumb">
       ← {t('Marketplace', '组件市场')}
@@ -44,7 +47,7 @@ const description = demo?.summary || item.description;
       {t('Official', '官方')} · {category(item.category, locale)} · {item.version}
     </div>
     <h1>
-      <Icon size={38} /> {item.name}
+      <Icon size={38} /> {copy.name}
     </h1>
     <p class="sub">{description}</p>
     <p>
@@ -62,8 +65,8 @@ const description = demo?.summary || item.description;
     </div>
     <p>
       {t(
-        'In Aides, open Settings → Components and search the official catalog for',
-        '在 Aides 的「设置 → 组件」中打开官方目录，搜索',
+        'In the Aides sidebar, open Components and search the official catalog for',
+        '在 Aides 侧栏打开「组件」，在官方目录中搜索',
       )}{' '}
       <strong>{item.name}</strong>
       {t(
@@ -94,7 +97,7 @@ const description = demo?.summary || item.description;
       <dl>
         {item.entries.map((x) => (
           <>
-            <dt>{x.kind[0].toUpperCase() + x.kind.slice(1)}</dt>
+            <dt>{entryLabel(x.kind, locale)}</dt>
             <dd>
               <code>{x.id}</code>
             </dd>
@@ -106,10 +109,18 @@ const description = demo?.summary || item.description;
       <h2>{t('Permissions and dependencies', '权限与依赖')}</h2>
       <p>
         {t(
-          'After confirming installation, open Area Settings → Add Components. Choose the account or resource and review each requested action. The host checks access again at run time.',
-          '确认安装后，打开「区域设置 → 添加组件」，选择账户或资源并检查每项请求。宿主会在执行时再次核验权限。',
+          'After installing, add the component in Area Settings → Manage components. Then choose an account or resource and review each requested action. The host checks access again at run time.',
+          '安装后，在「领域设置 → 管理组件」中添加组件。然后选择账户或资源，检查每项请求。宿主会在执行时再次核验权限。',
         )}
       </p>
+      {hostOperations && (
+        <p>
+          {t(
+            'Operations marked “host” use features of the workspace host. Check its Aides version and the selected resources before granting access.',
+            '标有「host」的操作使用工作区主机提供的功能。授权前请核对主机上的 Aides 版本和选定资源。',
+          )}
+        </p>
+      )}
       {item.capabilities.length ? (
         <dl>
           {item.capabilities.map((op) => (
@@ -150,7 +161,7 @@ const description = demo?.summary || item.description;
       <dl>
         <dt>{t('Repository', '仓库')}</dt>
         <dd>
-          <a href={repo}>{item.repository}</a>
+          <a href={repo}>{item.repository}</a> · {t('ID', '编号')} {item.repositoryID}
         </dd>
         <dt>{t('Version', '版本')}</dt>
         <dd>
@@ -179,6 +190,10 @@ const description = demo?.summary || item.description;
     text-align: center;
     margin-top: 1.3rem !important;
   }
+  .actions + p {
+    margin-top: 1rem;
+  }
+  article,
   dt {
     overflow-wrap: anywhere;
   }

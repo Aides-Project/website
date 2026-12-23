@@ -5,20 +5,20 @@ description: 'Install an official component and control its access per Area.'
 
 import Shot from '../../../components/Shot.astro';
 
-You need a host with Component v1 support. Start in **Settings → Components**. Check the host and workspace before confirming any installation.
+Open **Components** in the Aides sidebar. Check the host and workspace before confirming any installation.
 
 ## Choose a source
 
-Browse the [Marketplace](/marketplace), then search for the component in the official catalog in Settings → Components. Where available, **Open in Aides** opens a candidate for review. Check the publisher, version and access before confirming. Configure entries separately in each Area.
+Browse the [Marketplace](/marketplace), then search for the component in the official catalog on your workspace host. Compare the required Aides version with the version on that host. Older hosts can show a different selection. Where available, **Open in Aides** opens a candidate for review. Check the publisher, version and access before confirming. Configure entries separately in each Area.
 
 <Shot name="permissions" alt="Add Components in Area Settings" />
 
 ## Bind one resource
 
-In **Area Settings → Add Components**, choose the installation. Enable only the entries you need. For a connector, pick a specific account, collection or folder and allow just the operations required. Select the same binding for dependent views. A manual Skill is available under **Skills and references** in chat.
+In **Area Settings → Manage components**, add the installation. This does not grant access. Configure only the entries you need. For a connector, pick a specific account, collection or folder and allow just the operations required. Select the same binding for dependent views. A manual Skill is available under **Skills and references** in chat.
 
 ## Update, repair or remove
 
-Network installs offer Manual, Notify and Automatic updates. Automatic installation is limited to pure version changes without active grants. Review affected bindings after any change. If the app warns that a package is damaged, use **Repair** and check the source and version. If the source has changed or verification fails, stop and check the publisher.
+Official components offer Manual, Notify and Automatic updates. The workspace host can install compatible updates in the background. Changes to permissions or behavior require review. Use **Check for Updates…** to check all official installations, including those set to Manual. Review affected bindings after any change. If the app warns that a package is damaged, use **Repair** and check the source and version. If the source has changed or verification fails, stop and check the publisher.
 
 Uninstalling removes bindings. Retained collections remain in **Workspace data** for export or explicit reassociation. A new installation gets a new identity. [Check access and export data](/docs/permissions) before removing anything.
