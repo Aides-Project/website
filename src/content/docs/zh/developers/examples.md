@@ -14,7 +14,7 @@ node cli/index.mts test examples/observations docs/cases.json
 node --test cli/test/sdk.test.mts
 ```
 
-[Writing](https://github.com/Aides-Project/components/tree/1e0dbc31301348e69835eaa5a08df7d876e994f8/examples/writing) 仅包含一个技能。[Observations](https://github.com/Aides-Project/components/tree/1e0dbc31301348e69835eaa5a08df7d876e994f8/examples/observations) 组合了数据集、模拟 HTTP 和脚本。契约测试使用固定数据。不要用 Node 运行不受信脚本。
+[Writing](https://github.com/Aides-Project/components/tree/f1d1bbafa0307138d68067121f5e02eb0ff8376d/examples/writing) 仅包含一个技能。[Observations](https://github.com/Aides-Project/components/tree/f1d1bbafa0307138d68067121f5e02eb0ff8376d/examples/observations) 组合了数据集、模拟 HTTP 和脚本。契约测试使用固定数据。不要用 Node 运行不受信脚本。
 
 将 `AIDES_DESKTOP` 设为本地构建的 AidesDesktop 调试程序绝对路径，在隔离会话预览原生页面。
 

@@ -27,7 +27,7 @@ Expect `hostRequirements` of `{"apple":1}`, one View-only read, 20 cases and com
 
 Keep manifest `schemaVersion` and execution `version` at 1. Set `minAidesVersion` to at least `0.8.1`. Require matching client and server capabilities. Preserve the last compatible signed version on older installations. Never edit signed archives or switch catalog channels to force an update.
 
-1. Declare a resource `{"id":"apple","type":"resource"}`. Use one Apple profile per connector. Choose the profile and operation together from the [route table](https://github.com/Aides-Project/components/blob/1e0dbc31301348e69835eaa5a08df7d876e994f8/specifications/v1/apple-routes.json). For `lookup`, declare `resources: ["apple"]`, `effects: ["read"]` and `availability: ["view"]`. Omit `connection` and `verification`. Use this `execution` object.
+1. Declare a resource `{"id":"apple","type":"resource"}`. Use one Apple profile per connector. Choose the profile and operation together from the [route table](https://github.com/Aides-Project/components/blob/f1d1bbafa0307138d68067121f5e02eb0ff8376d/specifications/v1/apple-routes.json). For `lookup`, declare `resources: ["apple"]`, `effects: ["read"]` and `availability: ["view"]`. Omit `connection` and `verification`. Use this `execution` object.
 
    ```json
    {
@@ -42,7 +42,7 @@ Keep manifest `schemaVersion` and execution `version` at 1. Set `minAidesVersion
 2. Match every declared effect exactly. Restrict callers to an allowed subset. Apple operations exclude scripts and automations. A selected shortcut requires an explicit View action with `execute` and `outbound`. Keep commands, event descriptors, device IDs and paths out of package inputs. The host owns the [device and resource selection](/docs/sources).
 3. In an isolated workspace with synthetic data, test a denied action, a narrow grant and a revoked grant. Opening a page or switching languages must leave the term unsent. Stop if the target is locked, offline or has lost permission. Recheck the actual device, binding, version and destination before a write and verify its result. Reconcile uncertain delivery before trying again.
 
-Use the [SDK examples](https://github.com/Aides-Project/components/blob/1e0dbc31301348e69835eaa5a08df7d876e994f8/docs/development.md#exercise-native-controls-offline) to check native controls offline. A map needs `apple:1`. A plot needs `plotView:1`. Supply bounded data and a table alternative. Offline previews cannot grant location access.
+Use the [SDK examples](https://github.com/Aides-Project/components/blob/f1d1bbafa0307138d68067121f5e02eb0ff8376d/docs/development.md#exercise-native-controls-offline) to check native controls offline. A map needs `apple:1`. A plot needs `plotView:1`. Supply bounded data and a table alternative. Offline previews cannot grant location access.
 
 ## Check Apple services and attribution
 
@@ -56,9 +56,15 @@ Test system access in the signed desktop app on the selected Mac. Check localize
 
 An identity can help select an account. Each installation, service and purpose still needs a separate connection and grant. Bind a single connection and selected root per use in an Area. Recheck the verified subject on sign-in and renewal. A matching email is insufficient. Pausing, revocation or a changed root must block stale reads, approvals and background tasks.
 
-Use the [dedicated Drive declarations](https://github.com/Aides-Project/components/blob/1e0dbc31301348e69835eaa5a08df7d876e994f8/specifications/v1/README.md#google-drive-services) for Google Drive. Generic [OAuth profiles](/developers/oauth) and sync folders cannot replace these routes. Negotiate `service:1` and `driveView:1`, plus `file:1` for local transfer. The paged OneDrive View also requires `driveView:1`. Older OneDrive declarations keep their original requirements.
+Use the [dedicated Drive declarations](https://github.com/Aides-Project/components/blob/f1d1bbafa0307138d68067121f5e02eb0ff8376d/specifications/v1/README.md#google-drive-services) for Google Drive. Generic [OAuth profiles](/developers/oauth) and sync folders cannot replace these routes. Negotiate `service:1` and `driveView:1`, plus `file:1` for local transfer. The paged OneDrive View also requires `driveView:1`. Older OneDrive declarations keep their original requirements.
 
 - **Manual View.** Use `googledrive` for explicitly authorized items. Check the selected root, revision and export format. A file selection alone cannot authorize uploads. Verify the destination after creating a copy.
 - **Agent.** Use `googledriveagent` for `find`, `details` and separately approved `extract` through the [Drive MCP server](https://developers.google.com/workspace/drive/api/guides/configure-mcp-server). Check [file eligibility](https://developers.google.com/workspace/drive/api/guides/drive-mcp-server-file-eligibility) and server confirmation. Restrict excerpts to a private local-model task. No training, shared cache, retrieval index, ordinary conversation history or cloud fallback.
 
 Require separate approved Google projects, clients and grants with `openid` and `drive.file`. The Agent needs an AI client, Drive API and Drive MCP API. Review administrator policy, distribution, region, quotas and [retention terms](https://workspace.google.com/terms/ai-tools/). Keep technical information only for the task and at most 30 days from first receipt. Clear covered data and derivatives on disconnection or revocation. Leave unapproved routes unavailable.
+
+## Localize WebDAV results
+
+Link the native View or Widget to a `webdav` service connector. Include the matching caller (`view` or `widget`) in the operation’s `availability`. For example, add `ui.kind.folder` and `ui.status.offline` to `component/locales/en.json` before translating them. Use only [supported labels](/developers/components/permissions.md) without arguments. A missing label leaves the original value visible. Keep filenames, identifiers and submitted values unchanged.
+
+The template above pins an earlier CLI. To check WebDAV labels separately, use the [reviewed tools revision](https://github.com/Aides-Project/components/blob/f1d1bbafa0307138d68067121f5e02eb0ff8376d/cli/test/drive-locales.test.mts). Run `node --test cli/test/drive-locales.test.mts` from that checkout. The WebDAV test checks caller restrictions and rejects placeholders.

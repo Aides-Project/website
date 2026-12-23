@@ -51,5 +51,5 @@ These contracts do not imply catalog availability, live credentials or device ac
 
 - [Apple operations](https://aides.dev/schemas/v1/apple.json)
 - [Apple operation matrix](https://aides.dev/schemas/v1/apple-matrix.json)
-- [Apple route table](https://github.com/Aides-Project/components/blob/1e0dbc31301348e69835eaa5a08df7d876e994f8/specifications/v1/apple-routes.json)
+- [Apple route table](https://github.com/Aides-Project/components/blob/f1d1bbafa0307138d68067121f5e02eb0ff8376d/specifications/v1/apple-routes.json)
 - [Google Drive services](https://aides.dev/schemas/v1/drive.json)

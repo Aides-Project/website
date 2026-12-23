@@ -51,7 +51,9 @@ test('development preview links and commands agree with the published references
     await expect(main).toContainText(prefix ? '0.8.1 开发预览' : '0.8.1 development preview');
     const route = main.locator('a[href$="/specifications/v1/apple-routes.json"]');
     await expect(route).toBeVisible();
-    expect(index).toContain('(' + (await route.getAttribute('href')) + ')');
+    const routeURL = await route.getAttribute('href');
+    if (!routeURL) throw new Error('Missing Apple route link');
+    expect(index).toContain('(' + routeURL + ')');
     const blocks = await main.locator('pre').allTextContents();
     expect(blocks[0]).toContain('node --test test/apple.test.mjs');
     expect(blocks[0]).toContain('lookup-example-1.0.1.zip');
@@ -69,6 +71,13 @@ test('development preview links and commands agree with the published references
     await expect(main.locator('a[href^="aides:"]')).toHaveCount(0);
     await expect(main).toContainText('googledriveagent');
     await expect(main).toContainText('WeatherKit');
+    await expect(main).toContainText('ui.kind.folder');
+    await expect(main).toContainText('ui.status.offline');
+    const labels = main.locator('a[href$="/cli/test/drive-locales.test.mts"]');
+    await expect(labels).toHaveAttribute(
+      'href',
+      routeURL.replace('specifications/v1/apple-routes.json', 'cli/test/drive-locales.test.mts'),
+    );
     const templateLink = await main.locator('a[href$="/examples/apple"]').getAttribute('href');
     const template = templateLink?.split('/tree/')[1]?.split('/')[0];
     expect(template).toMatch(/^[0-9a-f]{64}$/);

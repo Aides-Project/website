@@ -233,6 +233,11 @@ it('resolves both public Markdown mirrors against the reviewed service and contr
     expect(doc).toContain(repository + 'tree/' + commit + '/conformance/drive)');
     expect(doc).toContain('plotView:1');
     expect(doc).toContain('driveView:1');
+    expect(doc).toContain('View or Widget linked to a WebDAV service');
+    expect(doc).toContain('ui.kind.{file,folder,error}');
+    expect(doc).toContain(
+      'ui.status.{ok,empty,partial,restricted,rateLimited,unavailable,verified,pending,unknown,offline,unsupported}',
+    );
     expect(doc).not.toMatch(/\]\((?!https:\/\/|#)/);
   }
 });

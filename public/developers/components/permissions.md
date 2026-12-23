@@ -14,17 +14,17 @@ Provide input, output, effects and availability. Choose only necessary callers f
 | mcp | Specify a fixed HTTPS url or one approved local program leaf name under a bound directory with execute permission, a tool and its schemaDigest. Only explicitly mapped arguments may be sent. Changes in discovery cannot increase privileges. |
 | browser | Supply a fixed-origin HTTPS url and navigate or submit action. Navigate requires read and outbound. Submit requires create or update plus outbound, and uses explicitly selected body fields. Sessions belong to the host. Never rely on client JavaScript or redirects. |
 
-The host grants each script invocation a new restricted environment. Use sdk.operations.read or sdk.storage.query for a declared read. The host checks every page and call against the remaining budget. Return sdk.proposals.create(collection, records, revision) for an uncommitted proposal. Only a host-authorized operation can commit it. Use config, resources and context only for their designated purpose. Keep logs free of user data. [The sample script](https://github.com/Aides-Project/components/blob/1e0dbc31301348e69835eaa5a08df7d876e994f8/examples/observations/connector/scripts/compare.js) uses two typed reads.
+The host grants each script invocation a new restricted environment. Use sdk.operations.read or sdk.storage.query for a declared read. The host checks every page and call against the remaining budget. Return sdk.proposals.create(collection, records, revision) for an uncommitted proposal. Only a host-authorized operation can commit it. Use config, resources and context only for their designated purpose. Keep logs free of user data. [The sample script](https://github.com/Aides-Project/components/blob/f1d1bbafa0307138d68067121f5e02eb0ff8376d/examples/observations/connector/scripts/compare.js) uses two typed reads.
 
 ## Native presentation and scheduling
 
-[Page and widget schemas](https://github.com/Aides-Project/components/blob/1e0dbc31301348e69835eaa5a08df7d876e994f8/schemas/v1/ui.json) use the same native controls. Include a title and nonempty layout. A control's source selects a dataSources item. A control's action selects an actions item. Both reference the operation ID and optional input map. A value such as $state.name references current form state. $row.id selects a row field. Use $data.rows.revision for a known source revision and $result.records for a prior action's reviewed result. Declare emptyState and errorState. Do not embed scripts, HTML or remote images. Each page instance needs explicit binding. Selecting a record does not automatically attach it to a Chat.
+[Page and widget schemas](https://github.com/Aides-Project/components/blob/f1d1bbafa0307138d68067121f5e02eb0ff8376d/schemas/v1/ui.json) use the same native controls. Include a title and nonempty layout. A control's source selects a dataSources item. A control's action selects an actions item. Both reference the operation ID and optional input map. A value such as $state.name references current form state. $row.id selects a row field. Use $data.rows.revision for a known source revision and $result.records for a prior action's reviewed result. Declare emptyState and errorState. Do not embed scripts, HTML or remote images. Each page instance needs explicit binding. Selecting a record does not automatically attach it to a Chat.
 
 Events and automation declarations name possible triggers and operations. They cannot schedule work or pay for model usage by themselves. Users must confirm a host rule specifying the binding, time zone, event or schedule, allowed arguments, budget and destination. Background work cannot reuse a Chat approval. Revocation applies to future attempts. Persisted receipts and stable trigger IDs allow the host to detect redelivery.
 
 ### Native presentation 2
 
-Keep schemaVersion 1. Opt each page in with `"presentationVersion": 2` and require a stable minAidesVersion of at least 0.6.0. See the [example](https://github.com/Aides-Project/components/blob/1e0dbc31301348e69835eaa5a08df7d876e994f8/conformance/presentation.json). Omit the entire extension for legacy pages. The host rejects unsupported clients before page loading, invocation or approval. Preview never invokes a service.
+Keep schemaVersion 1. Opt each page in with `"presentationVersion": 2` and require a stable minAidesVersion of at least 0.6.0. See the [example](https://github.com/Aides-Project/components/blob/f1d1bbafa0307138d68067121f5e02eb0ff8376d/conformance/presentation.json). Omit the entire extension for legacy pages. The host rejects unsupported clients before page loading, invocation or approval. Preview never invokes a service.
 
 - `translations` maps up to 256 authored labels in English to Simplified Chinese. It only changes component UI strings. Row contents, IDs, parameters and trusted approval messages never use this map.
 - On a control, `columns` maps a declared field to its label, optional format and detail visibility. Numeric decimal, currency and percent formats accept scale 0–8 and signed. Currency requires a known uppercase three-letter code. Percent displays a ratio. A unit is a localized suffix. Use unitOne alongside unit to name one item. Date is a calendar day. DateTime uses an ISO timestamp and requires UTC or local timeZone. Path and lines display plain selectable output. Raw values remain unchanged.
@@ -40,7 +40,7 @@ their existing wire format. Use a new release when migrating signed content.
 
 English (`en`) is always the source, default and last fallback. Every package
 with a v3 page includes `locales/en.json` inside component/. A Skill with no
-UI needs no file. Each [dictionary](https://github.com/Aides-Project/components/blob/1e0dbc31301348e69835eaa5a08df7d876e994f8/schemas/v1/locale.json) has one
+UI needs no file. Each [dictionary](https://github.com/Aides-Project/components/blob/f1d1bbafa0307138d68067121f5e02eb0ff8376d/schemas/v1/locale.json) has one
 canonical BCP 47 file name. For example, `locales/zh-Hans.json` adds Simplified
 Chinese. A regional English file supplements en.json. Names and aliases are
 checked with Intl.getCanonicalLocales. A manifest cannot choose a default
@@ -99,8 +99,8 @@ A missing translation falls back to English. The host never rewrites bindings
 or replays actions on a language change. Missing English messages, duplicate
 keys and tags, unsafe paths and parameter mismatches block installation.
 
-See [offline authoring](https://github.com/Aides-Project/components/blob/1e0dbc31301348e69835eaa5a08df7d876e994f8/docs/development.md) and the shared
-[validation cases](https://github.com/Aides-Project/components/blob/1e0dbc31301348e69835eaa5a08df7d876e994f8/conformance/localization.json).
+See [offline authoring](https://github.com/Aides-Project/components/blob/f1d1bbafa0307138d68067121f5e02eb0ff8376d/docs/development.md) and the shared
+[validation cases](https://github.com/Aides-Project/components/blob/f1d1bbafa0307138d68067121f5e02eb0ff8376d/conformance/localization.json).
 
 ### Native presentation 4
 
@@ -134,7 +134,7 @@ and header field names distinct to avoid an ambiguous fallback.
 Collections, record references, picker choices and result columns still
 use row fields. A header is never added to the selected row. Use
 `$data.changes.head` to map an explicit source value to an action input.
-See the [mixed output cases](https://github.com/Aides-Project/components/blob/1e0dbc31301348e69835eaa5a08df7d876e994f8/conformance/page-fields.json).
+See the [mixed output cases](https://github.com/Aides-Project/components/blob/f1d1bbafa0307138d68067121f5e02eb0ff8376d/conformance/page-fields.json).
 
 Use id and title on each editor. Set required to true for mandatory values.
 A list or table can contain an editor in children. Its initialField names a
@@ -177,7 +177,7 @@ This is a development contract. Production installations require a signed offici
 
 ### Caller eligibility
 
-The SDK and validators share [caller vectors](https://github.com/Aides-Project/components/blob/1e0dbc31301348e69835eaa5a08df7d876e994f8/conformance/eligibility.json) and [page cases](https://github.com/Aides-Project/components/blob/1e0dbc31301348e69835eaa5a08df7d876e994f8/conformance/page-contract.json). These are upper bounds. An explicit caller, active installation, enabled Area, matching workspace and project, selected connector, operation, target, resource, account and unexpired grant are still required. Bind each page to a compatible connector. Both required and optional references resolve inside one installation. Automatic reads must use a declared read operation without execute or mutation effects.
+The SDK and validators share [caller vectors](https://github.com/Aides-Project/components/blob/f1d1bbafa0307138d68067121f5e02eb0ff8376d/conformance/eligibility.json) and [page cases](https://github.com/Aides-Project/components/blob/f1d1bbafa0307138d68067121f5e02eb0ff8376d/conformance/page-contract.json). These are upper bounds. An explicit caller, active installation, enabled Area, matching workspace and project, selected connector, operation, target, resource, account and unexpired grant are still required. Bind each page to a compatible connector. Both required and optional references resolve inside one installation. Automatic reads must use a declared read operation without execute or mutation effects.
 
 | Adapter | Agent | View | Widget | Automation | Script |
 | --- | --- | --- | --- | --- | --- |
@@ -197,7 +197,7 @@ Use execution.slot for a named dataset or document resource. A single slot may b
 
 List and summary support filter, where, ids, fields, sort, descending, offset, limit and revision. A where clause has field, op and value. Operators are eq, ne, lt, lte, gt, gte and contains. Use up to 500 ids or results. Read items, total, partial and revision. Restart pagination on a conflict. Use groupBy with summary to obtain groups and count, sum, average, min and max. Submit records with the observed revision and record versions. For delete send revision, id and version. Keep exact decimals as strings.
 
-The script context supplies now, today, timeZone, locale and offsetMinutes. Use local calendar dates for day arithmetic. The [date helper](https://github.com/Aides-Project/components/blob/1e0dbc31301348e69835eaa5a08df7d876e994f8/sdk/typescript/civil-date.mjs) is a build-time source module. Bundle only the functions you need. A dataset civilTimes entry names collection, date, time and timeZone fields. A missing time and zone denotes an all-day record. For a timed event, supply a local HH:mm and an IANA zone.
+The script context supplies now, today, timeZone, locale and offsetMinutes. Use local calendar dates for day arithmetic. The [date helper](https://github.com/Aides-Project/components/blob/f1d1bbafa0307138d68067121f5e02eb0ff8376d/sdk/typescript/civil-date.mjs) is a build-time source module. Bundle only the functions you need. A dataset civilTimes entry names collection, date, time and timeZone fields. A missing time and zone denotes an all-day record. For a timed event, supply a local HH:mm and an IANA zone.
 
 A script may read only listed operations also available to script. Every child repeats live permission checks. To request review, set execution.proposes to one Agent mutation ID on a local read script. Return a proposal object with operation and input. The host verifies its shape, resolves the actual target and asks for approval. No script can submit a write or call another installation.
 
@@ -212,17 +212,17 @@ A connector may declare notices with id, slot, collection, dateField, titleField
 ### Maps, plots, formulas and sliders
 
 Use presentation 4 and require stable Aides 0.8.1 or later. Keep the
-[English dictionary](https://github.com/Aides-Project/components/blob/1e0dbc31301348e69835eaa5a08df7d876e994f8/conformance/controls/en.json) and localize
+[English dictionary](https://github.com/Aides-Project/components/blob/f1d1bbafa0307138d68067121f5e02eb0ff8376d/conformance/controls/en.json) and localize
 `title` and optional `accessibility` in the usual way. Use the closed
-[control types](https://github.com/Aides-Project/components/blob/1e0dbc31301348e69835eaa5a08df7d876e994f8/sdk/typescript/controls.d.ts) and
-[offline validators](https://github.com/Aides-Project/components/blob/1e0dbc31301348e69835eaa5a08df7d876e994f8/sdk/testing/controls.mts). A package with a
+[control types](https://github.com/Aides-Project/components/blob/f1d1bbafa0307138d68067121f5e02eb0ff8376d/sdk/typescript/controls.d.ts) and
+[offline validators](https://github.com/Aides-Project/components/blob/f1d1bbafa0307138d68067121f5e02eb0ff8376d/sdk/testing/controls.mts). A package with a
 plot, formula or slider anywhere on a View or Widget requires `plotView:1`
 on both peers. This display capability can never appear in execution.
 Existing `chart` controls keep their original requirements.
 
 #### Dedicated map View
 
-Use one [map](https://github.com/Aides-Project/components/blob/1e0dbc31301348e69835eaa5a08df7d876e994f8/conformance/controls/map.json) as the entire layout.
+Use one [map](https://github.com/Aides-Project/components/blob/f1d1bbafa0307138d68067121f5e02eb0ff8376d/conformance/controls/map.json) as the entire layout.
 The node contains only `type`, `title` and optional `accessibility`.
 Bind one connector with [Apple](#apple-services) operations on the
 `apple.maps` profile. Require `apple:1` and a compatible renderer. Each
@@ -257,8 +257,8 @@ map projection. Previews use synthetic fixtures and a placeholder.
 
 #### Graphs and formulas
 
-See the [page](https://github.com/Aides-Project/components/blob/1e0dbc31301348e69835eaa5a08df7d876e994f8/conformance/controls/plot.json) and its
-[synthetic result](https://github.com/Aides-Project/components/blob/1e0dbc31301348e69835eaa5a08df7d876e994f8/conformance/controls/preview.json). The following
+See the [page](https://github.com/Aides-Project/components/blob/f1d1bbafa0307138d68067121f5e02eb0ff8376d/conformance/controls/plot.json) and its
+[synthetic result](https://github.com/Aides-Project/components/blob/f1d1bbafa0307138d68067121f5e02eb0ff8376d/conformance/controls/preview.json). The following
 controls require a title and allow `accessibility` and `visibleWhen`.
 
 * A `slider` supplies a numeric `state[id]`. Provide `id` and
@@ -304,12 +304,12 @@ is exhaustive for backslash commands.
 For `\left` and `\right`, use an immediate delimiter from `()[]|`.
 Only the host's limited text parser runs. Macros, file inclusion, links,
 expressions for evaluation and external TeX engines are unavailable.
-[Try both controls offline](https://github.com/Aides-Project/components/blob/1e0dbc31301348e69835eaa5a08df7d876e994f8/docs/development.md#exercise-native-controls-offline).
+[Try both controls offline](https://github.com/Aides-Project/components/blob/f1d1bbafa0307138d68067121f5e02eb0ff8376d/docs/development.md#exercise-native-controls-offline).
 
 ## Host v1 operations
 
 Use manifest schemaVersion 1, minAidesVersion 0.8.0 or later, and the existing
-page and dataset versions. The [host descriptor](https://github.com/Aides-Project/components/blob/1e0dbc31301348e69835eaa5a08df7d876e994f8/schemas/v1/host.json)
+page and dataset versions. The [host descriptor](https://github.com/Aides-Project/components/blob/f1d1bbafa0307138d68067121f5e02eb0ff8376d/schemas/v1/host.json)
 selects a capability, a fixed action and its protocol version. A profile, when
 present, contains only an id of 1–64 lowercase ASCII letters, digits, dots or
 hyphens starting with a letter. This identifier selects reviewed static
@@ -351,7 +351,7 @@ descriptor alone does not guarantee a handler.
 | command, profile `git` | status, history, branches, diff | read | resource | agent, view |
 | command, profile `git` | stage, commit | update, execute | resource | agent, view |
 | model | generate | execute, outbound | binding | view |
-| apple (0.8.1+) | [per operation](https://github.com/Aides-Project/components/blob/1e0dbc31301348e69835eaa5a08df7d876e994f8/specifications/v1/apple-routes.json) | exact row | [selected source](#apple-services) | explicit subset of row |
+| apple (0.8.1+) | [per operation](https://github.com/Aides-Project/components/blob/f1d1bbafa0307138d68067121f5e02eb0ff8376d/specifications/v1/apple-routes.json) | exact row | [selected source](#apple-services) | explicit subset of row |
 
 Require at least one resource reference in each resource-scoped operation.
 Only account, service and sync may name a connection. Endpoints always require
@@ -401,16 +401,16 @@ actions cannot run on page load, in a script or in the background.
 ### Standard OAuth references
 
 The reserved `oauth.` prefix selects a separately signed
-[OAuth v1 profile](https://github.com/Aides-Project/components/blob/1e0dbc31301348e69835eaa5a08df7d876e994f8/specifications/oauth/v1/README.md). This narrows the service/read
+[OAuth v1 profile](https://github.com/Aides-Project/components/blob/f1d1bbafa0307138d68067121f5e02eb0ff8376d/specifications/oauth/v1/README.md). This narrows the service/read
 row to a single dedicated View operation with an explicit connection,
 a service resource, empty input and a fixed scalar projection. Run the
-[registration cross-check](https://github.com/Aides-Project/components/blob/1e0dbc31301348e69835eaa5a08df7d876e994f8/docs/development.md#check-a-standard-oauth-reference)
+[registration cross-check](https://github.com/Aides-Project/components/blob/f1d1bbafa0307138d68067121f5e02eb0ff8376d/docs/development.md#check-a-standard-oauth-reference)
 on the final ZIP. A profile reference alone grants no access.
 
 ### Google Drive services
 
 Require stable Aides 0.8.1 or later and v1 on both ends of the connection.
-Each of the [two dedicated declarations](https://github.com/Aides-Project/components/tree/1e0dbc31301348e69835eaa5a08df7d876e994f8/conformance/drive) requires
+Each of the [two dedicated declarations](https://github.com/Aides-Project/components/tree/f1d1bbafa0307138d68067121f5e02eb0ff8376d/conformance/drive) requires
 `service:1` and the negotiation marker `driveView:1`. The marker cannot be
 an execution capability. Local transfer selectors additionally require
 `file:1`. A compatible renderer alone gives no access.
@@ -420,7 +420,7 @@ is `onedrive`, its ID is `browse`, it allows View access and it declares
 integer `input.offset` and `output.next` fields. Older OneDrive packages
 without this pagination contract keep their previous requirements.
 
-The [Drive schema](https://github.com/Aides-Project/components/blob/1e0dbc31301348e69835eaa5a08df7d876e994f8/schemas/v1/drive.json) narrows the general host
+The [Drive schema](https://github.com/Aides-Project/components/blob/f1d1bbafa0307138d68067121f5e02eb0ff8376d/schemas/v1/drive.json) narrows the general host
 table. Use one connector per purpose with one connection. Match its entry
 ID, connection ID and service profile exactly. Keep at least one service
 operation. You may omit operations or edit their name, description and
@@ -484,6 +484,11 @@ labels are `ui.status.{ok,empty,partial,restricted,rateLimited,unavailable,verif
 `ui.type.{file,folder}`, `ui.kind.{external,managed,staged,directory}` and
 `ui.downloadable.{true,false}`. OneDrive also supports `ui.type.version`.
 Use one literal suffix per key and provide English before translations.
+For a native View or Widget linked to a WebDAV service with the corresponding
+caller, the optional labels are `ui.kind.{file,folder,error}` and
+`ui.status.{ok,empty,partial,restricted,rateLimited,unavailable,verified,pending,unknown,offline,unsupported}`.
+These argument-free labels apply to service results and the status of a local
+save from the same View. A missing label preserves the original value.
 Translate display values only. Never translate identifiers or submitted data.
 
 ### Apple services
@@ -503,7 +508,7 @@ device. Select the source in host UI on an explicit user request.
 {"id":"apple","type":"resource"}
 ~~~
 
-For each operation, select a row from the [Apple v1 table](https://github.com/Aides-Project/components/blob/1e0dbc31301348e69835eaa5a08df7d876e994f8/specifications/v1/apple-routes.json)
+For each operation, select a row from the [Apple v1 table](https://github.com/Aides-Project/components/blob/f1d1bbafa0307138d68067121f5e02eb0ff8376d/specifications/v1/apple-routes.json)
 by **profile and operation**. Set the operation's `id` to the row's
 `operation`. Set `execution.profile.id` to its `profile` and
 `execution.action` to its `action`. Declare all and only the row's
@@ -537,8 +542,8 @@ automatic data source. Use an explicit reviewed action.
 | files | Bind the selected device resource. Distinguish metadata, downloading, reading, creating a copy and opening a viewer. |
 
 A localized View linked to a host Apple v1 connector may supply optional
-[native panel labels](https://github.com/Aides-Project/components/blob/1e0dbc31301348e69835eaa5a08df7d876e994f8/specifications/v1/apple-panel-labels.json).
-The [build-time SDK](https://github.com/Aides-Project/components/blob/1e0dbc31301348e69835eaa5a08df7d876e994f8/sdk/testing/apple-labels.mts) provides
+[native panel labels](https://github.com/Aides-Project/components/blob/f1d1bbafa0307138d68067121f5e02eb0ff8376d/specifications/v1/apple-panel-labels.json).
+The [build-time SDK](https://github.com/Aides-Project/components/blob/f1d1bbafa0307138d68067121f5e02eb0ff8376d/sdk/testing/apple-labels.mts) provides
 `applePanelLabels(profile, caller)`. Use the exact keys for Contacts,
 Notes, Photos, Music, Translation or Weather. A Weather Widget uses only
 the listed Widget subset. The operation must allow that caller. Use a
@@ -633,8 +638,8 @@ of scripts, models, automation, exports and component storage. Use a separate
 connector and an explicit user choice for another provider. The host selects
 this contract by profile, so other providers can still name a read `forecast`.
 
-See the [SDK example](https://github.com/Aides-Project/components/blob/1e0dbc31301348e69835eaa5a08df7d876e994f8/docs/development.md#declare-an-apple-service)
-and [positive and negative cases](https://github.com/Aides-Project/components/blob/1e0dbc31301348e69835eaa5a08df7d876e994f8/conformance/apple/vectors.json).
+See the [SDK example](https://github.com/Aides-Project/components/blob/f1d1bbafa0307138d68067121f5e02eb0ff8376d/docs/development.md#declare-an-apple-service)
+and [positive and negative cases](https://github.com/Aides-Project/components/blob/f1d1bbafa0307138d68067121f5e02eb0ff8376d/conformance/apple/vectors.json).
 
 
-[Component Schema v1](https://github.com/Aides-Project/components/blob/1e0dbc31301348e69835eaa5a08df7d876e994f8/specifications/v1/README.md) · [MIT license](https://github.com/Aides-Project/components/blob/1e0dbc31301348e69835eaa5a08df7d876e994f8/LICENSE)
+[Component Schema v1](https://github.com/Aides-Project/components/blob/f1d1bbafa0307138d68067121f5e02eb0ff8376d/specifications/v1/README.md) · [MIT license](https://github.com/Aides-Project/components/blob/f1d1bbafa0307138d68067121f5e02eb0ff8376d/LICENSE)

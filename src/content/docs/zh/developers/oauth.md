@@ -46,11 +46,11 @@ node "$cli" oauth "$fixtures/payload.json" "$zip" "$fixtures/source.json"
 
 服务配置和来源记录均放在 ZIP 之外。主机将官方签名目录中的安装实例与单独签名的 OAuth 快照比对，检查快照有效期和修订历史，并核对组件、仓库及所有者身份、连接器与操作。v1 主机只接受 `minimumCapability` 为 `1` 且已启用的配置。Fork、本地导入或使用相同域名的服务都不能继承授权。网站无法登记服务。
 
-改写示例前，请阅读 [OAuth v1 契约](https://github.com/Aides-Project/components/blob/1e0dbc31301348e69835eaa5a08df7d876e994f8/specifications/oauth/v1/README.md)。使用已登记的桌面公开客户端，支持 S256 PKCE、回环回调、签发方与账户身份核验、单一最小读取作用域、刷新令牌轮换和撤销。需要共享密钥或特殊身份校验的服务须单独接入。未登记的服务应保持不可用。
+改写示例前，请阅读 [OAuth v1 契约](https://github.com/Aides-Project/components/blob/f1d1bbafa0307138d68067121f5e02eb0ff8376d/specifications/oauth/v1/README.md)。使用已登记的桌面公开客户端，支持 S256 PKCE、回环回调、签发方与账户身份核验、单一最小读取作用域、刷新令牌轮换和撤销。需要共享密钥或特殊身份校验的服务须单独接入。未登记的服务应保持不可用。
 
 ## 测试工作区授权
 
-用已验包的 ZIP 建立[隔离签名镜像](https://github.com/Aides-Project/components/blob/1e0dbc31301348e69835eaa5a08df7d876e994f8/registry/README.md#exercise-the-oauth-mirror-offline)，搭配临时工作区和模拟服务测试。示例未在真实服务登记。
+用已验包的 ZIP 建立[隔离签名镜像](https://github.com/Aides-Project/components/blob/f1d1bbafa0307138d68067121f5e02eb0ff8376d/registry/README.md#exercise-the-oauth-mirror-offline)，搭配临时工作区和模拟服务测试。示例未在真实服务登记。
 
 1. 从测试目录安装。在已配对的 Mac 上发起登录，用这台 Mac 的浏览器完成授权。只有发起设备可以交回本次回调。工作区主机兑换授权码并保管凭据。回调链接和令牌不得进入组件、日志或模型输入。
 2. 在一个领域内为该安装实例选择测试账户，将 `service` 绑定到 `demo`。先点按**读取标题**，授予读取权限后再试一次。只有第二次应显示标题。确认另一个未授权领域仍无法读取。
