@@ -30,3 +30,63 @@ test('keep the file instructions selected across languages', async ({ page }) =>
   await expect(page.locator('html')).toHaveAttribute('lang', 'zh-Hans');
   expect(await page.evaluate(() => decodeURIComponent(location.hash))).toBe('#存储文件副本');
 });
+
+test('development preview links and commands agree with the published references', async ({
+  page,
+  request,
+}) => {
+  const index = await (await request.get('/llms.txt')).text();
+  let commands: string[] | undefined;
+  for (const prefix of ['', '/zh']) {
+    await page.goto(prefix + '/developers/reference');
+    const main = page.locator('main');
+    for (const name of ['apple', 'apple-matrix', 'drive']) {
+      const path = '/schemas/v1/' + name + '.json';
+      await expect(main.locator('a[href="' + path + '"]')).toBeVisible();
+      expect(index).toContain('https://aides.dev' + path);
+      const schema = await (await request.get(path)).json();
+      expect(schema.$id).toMatch(new RegExp(path.replace('.', '\\.') + '$'));
+    }
+    await main.locator('a[href="' + prefix + '/developers/sources"]').click();
+    await expect(main).toContainText(prefix ? '0.8.1 开发预览' : '0.8.1 development preview');
+    const route = main.locator('a[href$="/specifications/v1/apple-routes.json"]');
+    await expect(route).toBeVisible();
+    expect(index).toContain('(' + (await route.getAttribute('href')) + ')');
+    const blocks = await main.locator('pre').allTextContents();
+    expect(blocks[0]).toContain('node --test test/apple.test.mjs');
+    expect(JSON.parse(blocks[1])).toEqual({
+      adapter: 'host',
+      capability: 'apple',
+      version: 1,
+      profile: { id: 'apple.dictionary' },
+      action: 'read',
+    });
+    if (commands) expect(blocks).toEqual(commands);
+    commands = blocks;
+    await expect(main.locator('a[href^="aides:"]')).toHaveCount(0);
+    await expect(main).toContainText('googledriveagent');
+    await expect(main).toContainText('WeatherKit');
+  }
+});
+
+test.describe('preview guides without scripts', () => {
+  test.use({ javaScriptEnabled: false });
+  for (const mode of ['dark', 'light'] as const) {
+    test('readable at mobile and desktop widths in ' + mode, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: mode });
+      for (const prefix of ['', '/zh']) {
+        for (const path of ['/developers/sources', '/docs/sources']) {
+          await page.goto(prefix + path);
+          await expect(page.locator('main h1')).toContainText(prefix ? '预览' : 'preview');
+          for (const width of [320, 390, 768, 1440]) {
+            await page.setViewportSize({ width, height: 844 });
+            const fits = await page.evaluate(
+              () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+            );
+            expect(fits, prefix + path + ' at ' + width).toBe(true);
+          }
+        }
+      }
+    });
+  }
+});

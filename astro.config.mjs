@@ -36,6 +36,7 @@ export default defineConfig({
             'developers/components',
             'developers/reference',
             'developers/oauth',
+            'developers/sources',
             'developers/examples',
             'developers/publishing',
           ],

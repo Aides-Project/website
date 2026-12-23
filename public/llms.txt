@@ -30,6 +30,8 @@ Install from Components → Official catalog in Aides. Add the component to an A
 - [Host reference](https://aides.dev/developers/reference)
 - [OAuth service profiles (development preview)](https://aides.dev/developers/oauth)
 - [OAuth 服务配置（开发预览）](https://aides.dev/zh/developers/oauth)
+- [Apple and Drive (0.8.1 development preview)](https://aides.dev/developers/sources)
+- [Apple 与网盘（0.8.1 开发预览）](https://aides.dev/zh/developers/sources)
 - [Examples](https://aides.dev/developers/examples)
 - [Publishing](https://aides.dev/developers/publishing)
 - [Source and tools](https://github.com/Aides-Project/components)
@@ -42,3 +44,12 @@ Install from Components → Official catalog in Aides. Add the component to an A
 - [Native pages](https://aides.dev/schemas/v1/ui.json)
 - [Localization](https://aides.dev/schemas/v1/locale.json)
 - [Host operations](https://aides.dev/schemas/v1/host.json)
+
+## 0.8.1 development preview
+
+These contracts do not imply catalog availability, live credentials or device access. Keep the last compatible signed package on older systems.
+
+- [Apple operations](https://aides.dev/schemas/v1/apple.json)
+- [Apple operation matrix](https://aides.dev/schemas/v1/apple-matrix.json)
+- [Apple route table](https://github.com/Aides-Project/components/blob/bb2d56b006abea5aeef6d83cda1ef158d635e01b/specifications/v1/apple-routes.json)
+- [Google Drive services](https://aides.dev/schemas/v1/drive.json)

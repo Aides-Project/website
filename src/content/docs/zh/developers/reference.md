@@ -20,17 +20,19 @@ description: '定义操作、账户绑定、数据集和原生视图。'
 
 如需在视图中读取账户的单个字段，请试用 [OAuth v1 示例](/zh/developers/oauth)（开发预览）。
 
+查看[Apple 与网盘（0.8.1 开发预览）](/zh/developers/sources)，并结合 [Apple 操作](/schemas/v1/apple.json)、[操作限制](/schemas/v1/apple-matrix.json)和 [Google Drive 声明](/schemas/v1/drive.json)核对连接器。需要宿主和客户端分别协商新增能力。
+
 ## 数据与 SDK
 
-使用[受限值类型](/schemas/v1/shape.json)。为数据集指定正整数结构版本，每条集合记录使用稳定 ID。保留版本，修订冲突时重新读取，金额使用十进制字符串。用[模拟 SDK](https://github.com/Aides-Project/components/tree/main/sdk/testing)测试。
+使用[受限值类型](/schemas/v1/shape.json)。为数据集指定正整数结构版本，每条集合记录使用稳定 ID。保留版本，修订冲突时重新读取，金额使用十进制字符串。用[模拟 SDK](https://github.com/Aides-Project/components/tree/bb2d56b006abea5aeef6d83cda1ef158d635e01b/sdk/testing)测试。
 
-脚本可通过 `sdk.operations.read` 或 `sdk.storage.query` 读取。用 `sdk.proposals.create` 返回提案，由宿主另行授权提交。[SDK 类型定义](https://github.com/Aides-Project/components/blob/main/sdk/typescript/index.d.ts)列出支持的输入。
+脚本可通过 `sdk.operations.read` 或 `sdk.storage.query` 读取。用 `sdk.proposals.create` 返回提案，由宿主另行授权提交。[SDK 类型定义](https://github.com/Aides-Project/components/blob/bb2d56b006abea5aeef6d83cda1ef158d635e01b/sdk/typescript/index.d.ts)列出支持的输入。
 
 ## 原生 UI 与错误
 
 按 [ui.json](/schemas/v1/ui.json) 定义布局、数据源和操作。每个实例单独绑定。提供空状态和错误状态，通过 `$state.name` 或 `$row.id` 引用字段，验证拒绝访问和引用失效的情况。
 
-CLI 命令可带 `--json` 运行。退出码 0 表示成功，退出码 1 时检查 `code`、`field` 和 `message`。外部操作结果未知时暂停，核对准确目标后再继续。详见[完整规范](https://github.com/Aides-Project/components/tree/e1337eb75ffa3eab055106543100abb69d5bdae2/specifications/v1)。
+CLI 命令可带 `--json` 运行。退出码 0 表示成功，退出码 1 时检查 `code`、`field` 和 `message`。外部操作结果未知时暂停，核对准确目标后再继续。详见[完整规范](https://github.com/Aides-Project/components/tree/bb2d56b006abea5aeef6d83cda1ef158d635e01b/specifications/v1)。
 
 ## 0.8 组件契约（开发预览）
 
