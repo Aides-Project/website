@@ -5,7 +5,7 @@ description: 'Run a local Skill, exercise mock handlers and inspect working comp
 
 ## Writing and Observations
 
-Clone [components](https://github.com/Aides-Project/components) and run these commands in its root with Node.js 24.12 or later.
+Use Node.js 24.12 or later. From the [template checkout](/developers/getting-started), change into `.aides-tools/` to use the pinned [components](https://github.com/Aides-Project/components) examples.
 
 ```sh
 node cli/index.mts validate examples/writing
@@ -23,6 +23,31 @@ node cli/index.mts preview examples/observations views/history.json normal docs/
 ```
 
 Close the preview and repeat with empty, error and denied in place of normal. If preview fails, verify the executable and paths.
+
+## Read a local dataset
+
+Set `AIDES_DEBUG_SERVER` as in [Your first Skill](/developers/getting-started). In the same tools directory, package Observations and request only the local history operation.
+
+```sh
+node cli/index.mts package examples/observations
+printf '%s\n' '{"connector":"station","kind":"view","page":"history","operation":"history","input":{"limit":20}}' > dist/history.json
+node cli/isolated.mts dist/observations-1.0.1.zip dist/history.json
+```
+
+Check for `"read":"history"`, `"retained":true` and `"uninstalled":true`. The helper checks that the dataset survives removal before deleting the temporary workspace. To rehearse an upgrade, pass the previous verified ZIP as the third argument to `isolated.mts`. Keep both checksum files beside their ZIPs.
+
+## Check a host v1 operation
+
+Return to the template root. The separate [host example](https://github.com/Aides-Project/template-comp-repo/tree/main/examples/host) requires Aides 0.8.0 or later for installation. Run its contract checks offline.
+
+```sh
+node "$AIDES_COMPONENT_CLI" inspect examples/host/component
+node "$AIDES_COMPONENT_CLI" test examples/host/component examples/host/contracts.json
+node "$AIDES_COMPONENT_CLI" package examples/host/component dist/host
+node "$AIDES_COMPONENT_CLI" verify dist/host/*.zip dist/host/*.sha256
+```
+
+Expect one `file.read` operation under `hostOperations` and eight cases. Only an agent or View can request this example. The reference and size are synthetic. To test a real file read, match the [target handler](/developers/reference) and grant access to a disposable directory. Revoke access and verify that a new request fails.
 
 ## Library and Finance
 
