@@ -22,6 +22,7 @@ export default defineConfig({
             'docs/areas',
             'docs/components',
             'docs/permissions',
+            'docs/sources',
             'docs/devices',
             'docs/troubleshooting',
           ],
