@@ -1,7 +1,7 @@
 # Public inputs
 
 The v1 schemas, Markdown reference, catalog verifier, ZIP reader, JSON reader and both sets of catalog test vectors mirror the reviewed
-components Git commit `e1337eb75ffa3eab055106543100abb69d5bdae2`.
+components Git commit `bb2d56b006abea5aeef6d83cda1ef158d635e01b`.
 Before publishing, verify this revision is available in Aides-Project/components
 and compare `registry/verify.mts`, `conformance/registry/vectors.json`,
 `conformance/registry/channels.json`, `cli/lib/archive.mts` and `cli/lib/fields.mts`
@@ -15,8 +15,15 @@ The script reads specific Git blobs. It never evaluates upstream content.
 The source URLs inside the JSON schemas preserve their original identities.
 Use a public, reviewed components commit. Check the recorded SHA in
 `src/data/specifications.json`, the Markdown links and the exact bytes of
-`public/schemas/v1/` against the same revision. The original five-file
-snapshot and the six-file snapshot with `host.json` are supported. Keep
+`public/schemas/v1/` against the same revision. Use
+`node scripts/sync-specifications.mjs /path/to/components <reviewed-full-commit> --check`
+to compare the generated files, executable mirrors, vectors and registry keys
+without writing. Review changes to code or keys separately. The importer
+does not install them. It accepts the original five schemas, the host extension
+and the referenced Apple (`apple.json`, `apple-matrix.json`) and Drive
+(`drive.json`) extensions. Native map, slider, plot and formula controls
+remain in `ui.json`. These declarations specify a contract. Check actual host
+capabilities and the signed catalog for availability. Keep
 the links in both developer guides and `public/llms.txt` aligned with the
 snapshot. Run `pnpm test`, `AIDES_PREVIEW=1 pnpm build` and `pnpm validate`
 before submitting. If a reference fails, fix the source and import again.

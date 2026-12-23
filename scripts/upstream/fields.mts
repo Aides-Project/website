@@ -3,6 +3,17 @@ export const kinds = ['connectors','skills','views','widgets'] as const
 export const prefix = {connectors:'connector',skills:'skills',views:'views',widgets:'widgets'}
 export const idPattern = /^[a-z][a-z0-9_-]{0,63}$/
 export const semver = /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-(?:(?:0|[1-9]\d*|\d*[A-Za-z-][\w-]*)(?:\.(?:0|[1-9]\d*|\d*[A-Za-z-][\w-]*))*))?(?:\+[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*)?$/
+// The validator checks SemVer syntax first. Build metadata does not lower a
+// stable release, but 0.8.1 prereleases precede the first Apple host contract.
+export function supportsAppleVersion(minimum:string) {
+  const parts=minimum.split(/[+-]/,1)[0].split('.')
+  // The macOS package reader parses each core component as a signed Int.
+  // Bound by decimal length before converting potentially hostile input.
+  const max='9223372036854775807'
+  if(parts.some(p=>p.length>max.length || p.length===max.length && p>max)) return false
+  const [major,minor,patch]=parts.map(Number)
+  return major>0 || minor>8 || minor===8 && (patch>1 || patch===1 && !minimum.startsWith('0.8.1-'))
+}
 export function text(files:Files,path:string,field:string) {
   const file = files.get(path)
   if (!file) fail('missing',field,'Include the referenced file in this package.')
