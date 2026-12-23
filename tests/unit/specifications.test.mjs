@@ -172,3 +172,44 @@ it('imports only reviewed Git blobs and preserves the last snapshot if verificat
     rmSync(cwd, { recursive: true, force: true });
   }
 });
+
+describe('reviewed service and presentation contract', () => {
+  const schema = (name) =>
+    JSON.parse(readFileSync(new URL('../../public/schemas/v1/' + name + '.json', import.meta.url), 'utf8'));
+
+  it('preserves older native pages and scopes the new controls to v4', () => {
+    const ui = schema('ui');
+    expect(ui.properties.presentationVersion.enum).toEqual([2, 3, 4]);
+    expect(ui.if.properties.presentationVersion.const).toBe(4);
+    expect(ui.then.oneOf).toContainEqual({ $ref: '#/$defs/mapPage' });
+    expect(ui.$defs.mapPage.properties.layout.items.properties.type.const).toBe('map');
+    expect(ui.$defs.v4controls.items.oneOf).toContainEqual({ $ref: '#/$defs/projection' });
+    expect(ui.$defs.projection.properties.type.enum).toEqual(['plot', 'formula']);
+    expect(ui.$defs.v4controls.items.oneOf).toContainEqual({ $ref: '#/$defs/slider' });
+    expect(ui.$defs.slider.properties.type.const).toBe('slider');
+    expect(ui.else.then.properties.layout.$ref).toBe('#/$defs/v3controls');
+    expect(ui.else.else.then.properties.layout.$ref).toBe('#/$defs/v2controls');
+    expect(ui.else.else.else.properties.layout.$ref).toBe('#/$defs/controls');
+  });
+
+  it('retains the Apple route table and separate Drive View and Agent constraints', () => {
+    const matrix = schema('apple-matrix');
+    const map = matrix.oneOf.find(
+      (row) => row.properties.execution.properties.profile.const.id === 'apple.maps',
+    );
+    expect(map.oneOf.flatMap((rule) => rule.properties.id.enum)).toContain('route');
+    const drive = schema('drive').$defs;
+    expect(drive['googledrive-browse'].properties.availability.const).toEqual(['view']);
+    expect(drive['googledriveagent-find'].properties.availability.const).toEqual(['agent']);
+  });
+
+  it('keeps prereleases and out-of-range versions below the Apple compatibility gate', async () => {
+    const { supportsAppleVersion } = await import('../../scripts/upstream/fields.mts');
+    for (const version of ['0.8.0', '0.8.1-beta.2', '9223372036854775808.0.0']) {
+      expect(supportsAppleVersion(version)).toBe(false);
+    }
+    for (const version of ['0.8.1', '0.8.1+build.2', '1.0.0']) {
+      expect(supportsAppleVersion(version)).toBe(true);
+    }
+  });
+});
