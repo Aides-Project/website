@@ -20,17 +20,19 @@ Use the [connector schema](/schemas/v1/connector.json) for input, output, availa
 
 For a View that reads a single field from an account, try the [OAuth v1 example](/developers/oauth) (development preview).
 
+See [Apple and Drive (0.8.1 development preview)](/developers/sources) and check connectors against [Apple operations](/schemas/v1/apple.json), the [operation matrix](/schemas/v1/apple-matrix.json) and [Google Drive declarations](/schemas/v1/drive.json). Both host and client must support the added capabilities.
+
 ## Data and SDK
 
-Use [bounded value shapes](/schemas/v1/shape.json). Give datasets a positive structure version. Each collection record needs a stable ID. Preserve versions, re-read on a revision conflict and use decimal strings for money. Test with the [mock SDK](https://github.com/Aides-Project/components/tree/main/sdk/testing).
+Use [bounded value shapes](/schemas/v1/shape.json). Give datasets a positive structure version. Each collection record needs a stable ID. Preserve versions, re-read on a revision conflict and use decimal strings for money. Test with the [mock SDK](https://github.com/Aides-Project/components/tree/bb2d56b006abea5aeef6d83cda1ef158d635e01b/sdk/testing).
 
-Scripts can read through `sdk.operations.read` or `sdk.storage.query`. Return a proposal via `sdk.proposals.create` for a separate host-authorized commit. [SDK types](https://github.com/Aides-Project/components/blob/main/sdk/typescript/index.d.ts) describe supported inputs.
+Scripts can read through `sdk.operations.read` or `sdk.storage.query`. Return a proposal via `sdk.proposals.create` for a separate host-authorized commit. [SDK types](https://github.com/Aides-Project/components/blob/bb2d56b006abea5aeef6d83cda1ef158d635e01b/sdk/typescript/index.d.ts) describe supported inputs.
 
 ## Native UI and errors
 
 Use [ui.json](/schemas/v1/ui.json) for layouts, data sources and actions. Explicitly bind each instance. Include empty and error states. Reference fields with `$state.name` or `$row.id`. Verify denied access and stale references.
 
-Run CLI commands with `--json`. Exit status 0 means success. For status 1 inspect `code`, `field` and `message`. Pause on an uncertain external delivery and reconcile against the exact target before proceeding. [Review the full contract](https://github.com/Aides-Project/components/tree/e1337eb75ffa3eab055106543100abb69d5bdae2/specifications/v1).
+Run CLI commands with `--json`. Exit status 0 means success. For status 1 inspect `code`, `field` and `message`. Pause on an uncertain external delivery and reconcile against the exact target before proceeding. [Review the full contract](https://github.com/Aides-Project/components/tree/bb2d56b006abea5aeef6d83cda1ef158d635e01b/specifications/v1).
 
 ## 0.8 component contract (development preview)
 
