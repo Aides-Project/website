@@ -5,7 +5,7 @@ description: '运行本地技能、测试模拟处理器并检查可用的组件
 
 ## Writing 与 Observations
 
-克隆 [components](https://github.com/Aides-Project/components)，在仓库根目录使用 Node.js 24.12 或更高版本运行以下命令。
+使用 Node.js 24.12 或更高版本。从[模板仓库](/zh/developers/getting-started)根目录进入 `.aides-tools/`，运行已锁定版本的 [components](https://github.com/Aides-Project/components) 示例。
 
 ```sh
 node cli/index.mts validate examples/writing
@@ -24,9 +24,34 @@ node cli/index.mts preview examples/observations views/history.json normal docs/
 
 关闭预览，依次用 empty、error 和 denied 替换 normal 后重试。若无法预览，请核对程序和路径。
 
+## 读取本地数据集
+
+按[创建第一个技能](/zh/developers/getting-started)设置 `AIDES_DEBUG_SERVER`。在同一工具目录里打包 Observations，只请求本地历史记录读取操作。
+
+```sh
+node cli/index.mts package examples/observations
+printf '%s\n' '{"connector":"station","kind":"view","page":"history","operation":"history","input":{"limit":20}}' > dist/history.json
+node cli/isolated.mts dist/observations-1.0.1.zip dist/history.json
+```
+
+确认结果含 `"read":"history"`、`"retained":true` 和 `"uninstalled":true`。工具会在清理临时工作区前确认卸载后仍保留数据集。要演练升级，可把上一个通过校验的 ZIP 作为 `isolated.mts` 的第三个参数。两个包旁边都要保留相应的校验文件。
+
+## 校验宿主 v1 操作
+
+回到模板仓库根目录。独立的[宿主示例](https://github.com/Aides-Project/template-comp-repo/tree/main/examples/host)需要 Aides 0.8.0 或更高版本才能安装。以下契约检查可以离线执行。
+
+```sh
+node "$AIDES_COMPONENT_CLI" inspect examples/host/component
+node "$AIDES_COMPONENT_CLI" test examples/host/component examples/host/contracts.json
+node "$AIDES_COMPONENT_CLI" package examples/host/component dist/host
+node "$AIDES_COMPONENT_CLI" verify dist/host/*.zip dist/host/*.sha256
+```
+
+检查 `hostOperations` 中是否只有一项 `file.read`，并确认通过八个用例。此示例只允许 Agent 或 View 发起请求，引用和文件大小均为模拟值。测试实际读取时，请按[目标宿主](/zh/developers/reference)支持的输入和输出调整操作，授权一个临时目录。撤权后，确认再次读取失败。
+
 ## Library 与 Finance
 
-按各仓 README 检出工具并打包。将验证后的 ZIP 导入隔离工作区。
+按各仓 README 检出工具并打包。只在隔离的调试宿主中测试校验通过的 ZIP。
 
 - [Library](https://github.com/Aides-Project/comp-library) 把文档集合连接到搜索视图。导入合成文本文件，搜索独特的短语并核对来源位置。
 - [Finance](https://github.com/Aides-Project/comp-finance) 在审批前提供 CSV 预览。使用 README 中的样例，在导入一次后再次预览，检查重复条数再决定是否继续保存。

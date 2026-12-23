@@ -3,7 +3,7 @@ title: '创建第一个技能'
 description: '创建一个编辑文本的技能，运行测试并检查最终 ZIP。'
 ---
 
-准备 Git、Node.js 24.12 或更高版本，以及一个支持组件 v1 的隔离 Aides 工作区。本练习使用 Writing 模板和合成文本。
+准备 Git 和 Node.js 24.12 或更高版本。检出模板和工具后，即可离线构建并校验 Writing 技能。最后一步需要单独构建 Aides 调试版。
 
 ## 从模板开始
 
@@ -19,31 +19,47 @@ cd writing-demo
 ```sh
 git clone https://github.com/Aides-Project/components.git .aides-tools
 git -C .aides-tools checkout --detach "$(awk -F@ '/uses: Aides-Project/{print $2}' .github/workflows/check.yml)"
+export AIDES_COMPONENT_CLI="$PWD/.aides-tools/cli/index.mts"
 ```
+
+阅读 `AGENTS.md` 和 `component/component.json`。先运行测试再编辑，其中一项测试会核对模板原包的精确摘要。保留上一步导出的环境变量，确保模板也会测试原生页面和宿主操作。
+
+```sh
+node "$AIDES_COMPONENT_CLI" inspect
+node "$AIDES_COMPONENT_CLI" locales
+node "$AIDES_COMPONENT_CLI" validate
+node "$AIDES_COMPONENT_CLI" test
+node --test 'test/**/*.test.{js,mjs,cjs,ts,mts,cts}'
+node "$AIDES_COMPONENT_CLI" package
+node "$AIDES_COMPONENT_CLI" verify dist/writing-1.0.0.zip dist/writing-1.0.0.zip.sha256
+```
+
+预期结果是一个技能、没有申请任何能力，且 ZIP 通过校验。若有测试跳过，请检查导出的 CLI 路径。若入口文件缺失，请核对相对 `component/` 的路径和大小写。
 
 ## 定制技能
 
-先读 `AGENTS.md` 和 `component/component.json`。为了运行原测试，暂时保留示例 ID。在 `component/skills/example/SKILL.md` 中增加一行，要求模型标记未解释的缩写。保留原有的文件头、缺少输入时的提示和保护姓名与数字的规则。也可以请编程 Agent 只做这个改动并执行下面的检查。
+在刚检出的仓库里复制一次组件包，给副本加一条标记未解释缩写的指令，把新包输出到单独的目录。
 
 ```sh
-node .aides-tools/cli/index.mts inspect
-node .aides-tools/cli/index.mts validate
-node .aides-tools/cli/index.mts test
-node --test test/*.test.mjs
-node .aides-tools/cli/index.mts package
-node .aides-tools/cli/index.mts verify dist/writing-1.0.0.zip dist/writing-1.0.0.zip.sha256
+cp -R component exercise
+printf '\nFlag unexplained abbreviations.\n' >> exercise/skills/example/SKILL.md
+node "$AIDES_COMPONENT_CLI" test exercise
+node "$AIDES_COMPONENT_CLI" package exercise dist/exercise
+node "$AIDES_COMPONENT_CLI" verify dist/exercise/writing-1.0.0.zip dist/exercise/writing-1.0.0.zip.sha256
 ```
-
-预期应看到一个技能和通过校验的压缩包。引用错误时，检查相对 `component/` 的路径及大小写。修改测试前先定位失败原因。
 
 ## 预览并核对
 
-在隔离调试宿主内导入校验通过的 ZIP，在一个领域启用 **Edit prose**，从「技能与参考资料」选择它，再选择模型，输入 `test/fixtures/edit.json` 中的示例文本并加入一个缩写。对照原文检查姓名、数字和缩写提示。模型回答可能变化。准备[公开发布](/zh/developers/publishing)时，再替换 ID、示例、测试和文档。
+两个 ZIP 的 SHA-256 摘要应当不同。给 `test/fixtures/edit.json` 中的示例段落加一个缩写，对照修改后的技能，确认指令仍要求保留姓名与数字。这些检查不会调用模型。
+
+`exercise/` 仅供练习。创建自己的项目时，请编辑 `component/`，选择新 ID，并在[发布](/zh/developers/publishing)前替换模板自带的测试、示例和文档。
 
 ## 隔离验收（开发预览）
 
-使用支持 0.8 组件契约的调试构建。将 `AIDES_DEBUG_SERVER` 设为调试版 AidesServer 的绝对路径，并将 AidesComponentRunner 放在它旁边。运行以下命令可校验摘要、启动临时工作区、安装、绑定、卸载并清理。正式版只接受官方签名目录。
+将 `AIDES_DEBUG_SERVER` 设为支持 0.8 组件契约的 [AidesServer 调试程序](https://github.com/Aides-Project/aides-app#build-and-test)绝对路径。将 AidesComponentRunner 放在程序旁边，配套的 `.zip.sha256` 放在 ZIP 旁边。
 
 ```sh
-node .aides-tools/cli/isolated.mts dist/writing-1.0.0.zip
+node .aides-tools/cli/isolated.mts dist/exercise/writing-1.0.0.zip
 ```
+
+确认结果含 `"verified":true` 和 `"uninstalled":true`。工具会创建临时工作区，配对临时客户端，安装并绑定技能，然后卸载并清理。整个过程不会打开已安装的应用。导入失败时，请检查是否使用了调试版，以及校验文件是否匹配。正式版 Aides 仅接受官方签名目录。

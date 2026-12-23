@@ -3,7 +3,7 @@ title: 'Your first Skill'
 description: 'Create a plain-language editing Skill, run its tests and inspect the final ZIP.'
 ---
 
-Install Git and Node.js 24.12 or later. For the final preview use an isolated Aides workspace that supports Component v1. The exercise uses the Writing template and a synthetic paragraph.
+Install Git and Node.js 24.12 or later. You can build and verify the Writing Skill offline after checking out the template and tools. The last step needs a separate debug build of Aides.
 
 ## Start from the template
 
@@ -19,31 +19,47 @@ Run these commands from the repository root. The checkout follows the revision p
 ```sh
 git clone https://github.com/Aides-Project/components.git .aides-tools
 git -C .aides-tools checkout --detach "$(awk -F@ '/uses: Aides-Project/{print $2}' .github/workflows/check.yml)"
+export AIDES_COMPONENT_CLI="$PWD/.aides-tools/cli/index.mts"
 ```
+
+Read `AGENTS.md` and `component/component.json`. Run the tests before editing. One test compares the exact bytes of the starter archive. Keep the exported variable set so the template also tests native pages and host operations.
+
+```sh
+node "$AIDES_COMPONENT_CLI" inspect
+node "$AIDES_COMPONENT_CLI" locales
+node "$AIDES_COMPONENT_CLI" validate
+node "$AIDES_COMPONENT_CLI" test
+node --test 'test/**/*.test.{js,mjs,cjs,ts,mts,cts}'
+node "$AIDES_COMPONENT_CLI" package
+node "$AIDES_COMPONENT_CLI" verify dist/writing-1.0.0.zip dist/writing-1.0.0.zip.sha256
+```
+
+Expect one Skill, no requested capabilities and a verified ZIP. If a test is skipped, check the exported CLI path. For a missing entry, check the path and case relative to `component/`.
 
 ## Make the Skill your own
 
-Read `AGENTS.md` and `component/component.json`. Keep the example ID while running its tests. In `component/skills/example/SKILL.md`, add a line asking the model to flag unexplained abbreviations. Preserve the existing front matter, request for missing input and rule protecting names and numbers. You can ask a coding agent to make just this edit and run the checks below.
+In a fresh checkout, copy the package once. Add an instruction to the copy and write its archive to a separate directory.
 
 ```sh
-node .aides-tools/cli/index.mts inspect
-node .aides-tools/cli/index.mts validate
-node .aides-tools/cli/index.mts test
-node --test test/*.test.mjs
-node .aides-tools/cli/index.mts package
-node .aides-tools/cli/index.mts verify dist/writing-1.0.0.zip dist/writing-1.0.0.zip.sha256
+cp -R component exercise
+printf '\nFlag unexplained abbreviations.\n' >> exercise/skills/example/SKILL.md
+node "$AIDES_COMPONENT_CLI" test exercise
+node "$AIDES_COMPONENT_CLI" package exercise dist/exercise
+node "$AIDES_COMPONENT_CLI" verify dist/exercise/writing-1.0.0.zip dist/exercise/writing-1.0.0.zip.sha256
 ```
-
-Expect a single Skill and a verified archive. If a reference fails, check its path relative to `component/` and its case. Inspect failures before changing a test.
 
 ## Preview and check
 
-In a disposable debug host, import the verified ZIP, enable **Edit prose** in one Area, choose it under **Skills and references**, select a model and supply the input in `test/fixtures/edit.json`. Include one abbreviation. Compare the names, numbers and abbreviation note with your input. Model output can vary. For a public project, replace the ID, sample, tests and documentation before [publishing](/developers/publishing).
+Compare the two SHA-256 digests. They should differ. Review the edited Skill with the paragraph in `test/fixtures/edit.json` and add an abbreviation. Check that the instructions still protect names and numbers. These checks run without a model.
+
+Use `exercise/` only for practice. For a new project, edit `component/`, choose a new ID and replace the starter tests, sample and documentation before [publishing](/developers/publishing).
 
 ## Isolated checks (development preview)
 
-Use a debug build supporting the 0.8 component contract. Set `AIDES_DEBUG_SERVER` to the absolute AidesServer executable path with AidesComponentRunner beside it. The following command verifies the digest, starts a temporary workspace, installs and binds the Skill, then uninstalls and cleans up. Production Aides accepts only its signed official catalog.
+Set `AIDES_DEBUG_SERVER` to the absolute path of a [debug AidesServer executable](https://github.com/Aides-Project/aides-app#build-and-test) supporting the 0.8 contract. Keep AidesComponentRunner beside it and leave the matching `.zip.sha256` beside the ZIP.
 
 ```sh
-node .aides-tools/cli/isolated.mts dist/writing-1.0.0.zip
+node .aides-tools/cli/isolated.mts dist/exercise/writing-1.0.0.zip
 ```
+
+Look for `"verified":true` and `"uninstalled":true`. The helper creates a temporary workspace, pairs a disposable client, installs and binds the Skill, then removes it and cleans up. It never opens your installed app. If import fails, check the debug build and checksum. Production Aides accepts only the signed official catalog.

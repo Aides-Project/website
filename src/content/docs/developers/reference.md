@@ -7,15 +7,16 @@ description: 'Define operations, account bindings, datasets and native views.'
 
 Use the [connector schema](/schemas/v1/connector.json) for input, output, availability and effects. Select callers from agent, view, widget, automation and script. Declare read, create, update, delete, execute and outbound as needed. A binding selects a connection, allowed operations and specific resources. The host checks each call. See the [permissions reference](/developers/components/permissions.md).
 
-| Adapter    | Boundary                                                                                                     |
-| ---------- | ------------------------------------------------------------------------------------------------------------ |
-| HTTP       | Fixed HTTPS origin, explicit method, path arguments, query and body. Declare outbound and the actual effect. |
-| Files      | Read a fixed leaf under a bound directory.                                                                   |
-| Storage    | List, get, summarize or query documents. Commits require the observed revision.                              |
-| JavaScript | Synchronous main(input, sdk) in a fresh environment with declared reads.                                     |
-| CLI        | Fixed /bin/pwd or /bin/ls invocation in a host-controlled folder.                                            |
-| MCP        | A fixed HTTPS origin or approved local program, named tool, schema digest and mapped arguments.              |
-| Browser    | Host-controlled static navigation or submission. No page scripts or redirect chains.                         |
+| Adapter    | Boundary                                                                                                                                  |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Host v1    | Choose a fixed action and capability from the [host schema](/schemas/v1/host.json). Each operation requires a matching handler and grant. |
+| HTTP       | Fixed HTTPS origin, explicit method, path arguments, query and body. Declare outbound and the actual effect.                              |
+| Files      | Read a fixed leaf under a bound directory.                                                                                                |
+| Storage    | List, get, summarize or query documents. Commits require the observed revision.                                                           |
+| JavaScript | Synchronous main(input, sdk) in a fresh environment with declared reads.                                                                  |
+| CLI        | Fixed /bin/pwd or /bin/ls invocation in a host-controlled folder.                                                                         |
+| MCP        | A fixed HTTPS origin or approved local program, named tool, schema digest and mapped arguments.                                           |
+| Browser    | Host-controlled static navigation or submission. No page scripts or redirect chains.                                                      |
 
 ## Data and SDK
 
@@ -27,17 +28,30 @@ Scripts can read through `sdk.operations.read` or `sdk.storage.query`. Return a 
 
 Use [ui.json](/schemas/v1/ui.json) for layouts, data sources and actions. Explicitly bind each instance. Include empty and error states. Reference fields with `$state.name` or `$row.id`. Verify denied access and stale references.
 
-Run CLI commands with `--json`. Exit status 0 means success. For status 1 inspect `code`, `field` and `message`. Pause on an uncertain external delivery and reconcile against the exact target before proceeding. [Review the full contract](https://github.com/Aides-Project/components/tree/main/specifications/v1).
+Run CLI commands with `--json`. Exit status 0 means success. For status 1 inspect `code`, `field` and `message`. Pause on an uncertain external delivery and reconcile against the exact target before proceeding. [Review the full contract](https://github.com/Aides-Project/components/tree/e1337eb75ffa3eab055106543100abb69d5bdae2/specifications/v1).
 
 ## 0.8 component contract (development preview)
 
-Keep manifest v1. Native presentation 4 requires a minimum host of 0.8.0. Use the [locale schema](/schemas/v1/locale.json) with complete English messages in `locales/en.json` and Simplified Chinese in `locales/zh-Hans.json`. Missing keys fall back to English. Preview normal, empty, error and denied states.
+Native presentation 4 requires Aides 0.8.0 or later. Start with the `exercise/` copy from [Your first Skill](/developers/getting-started) in the same shell. Set `AIDES_DESKTOP` to the absolute path of a compatible debug AidesDesktop executable. Close each preview before starting the next.
+
+```sh
+node "$AIDES_COMPONENT_CLI" add exercise view overview
+node "$AIDES_COMPONENT_CLI" add exercise widget summary
+cp examples/locales/zh-Hans.json exercise/locales/
+node "$AIDES_COMPONENT_CLI" locales exercise
+node "$AIDES_COMPONENT_CLI" preview exercise views/overview.json normal - zh-Hans
+node "$AIDES_COMPONENT_CLI" preview exercise widgets/summary.json empty - en
+```
+
+The CLI adds English messages and raises the example’s minimum Aides version to 0.8.0. Check the [dictionary](/schemas/v1/locale.json) coverage for both pages. Repeat in both languages with `normal`, `empty`, `error` and `denied`. The dash omits the fixture. Preview renders the page offline without granting access.
 
 Review the [caller matrix](/developers/components/permissions.md). Automatic page sources can only read. Scripts may request declared child reads within their connector and propose changes for host review. Authorize external reads and cloud disclosure separately. Explicitly imported document copies have their own lifetime. Original files require separate access. Bind each reader to named resource slots and check revisions on every page of a query. Authorize scheduled reads and record notifications with their own device, zone and budget.
 
 ## Host operations (development preview)
 
 Keep `schemaVersion` at 1 and set `minAidesVersion` to 0.8.0 or later. The connector schema applies [`host.json`](/schemas/v1/host.json) to operations that use the `host` adapter. Both the client and server must advertise matching `hostCapabilities` for every entry in the installation’s `hostRequirements`. If either side lacks a capability, request an upgrade and keep the selected device.
+
+Use the [host v1 table](/developers/components/permissions.md) to match each action’s exact effects, authorized callers and resource or connection scope. A host operation cannot be a script child. Only an explicit View action can request model generation. Background refresh requires a separate grant. Use host-issued references bound to the device, item and version. Never substitute file contents or a path for a reference.
 
 For example, give a Widget its own operation to read a summary of a repository the user has selected. Put this object in the operation’s `execution` field.
 

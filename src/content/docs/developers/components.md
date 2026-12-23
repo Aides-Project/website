@@ -16,6 +16,20 @@ Place [component.json](/schemas/v1/component.json) directly inside `component/`.
 
 Keep stable entry IDs per kind. References such as `connector:docs` resolve inside this installation. Declare optional dependencies explicitly. An entry reference cannot grant access.
 
+## Choose compatible versions
+
+Set `minAidesVersion` to the earliest stable version that supports **all** your entries. Keep the version fields separate.
+
+| Field                                        | Use                                                                                                    |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `schemaVersion` in the manifest              | Keep `1` even when distributing through catalog v2.                                                    |
+| `version` in the manifest                    | Version the package. Publish changed bytes under a new version.                                        |
+| `presentationVersion` on each View or Widget | Version 3 requires Aides 0.7.0. Use 4 for new pages targeting 0.8.0 or later.                          |
+| `execution.version` for the `host` adapter   | Use `1` and require at least Aides 0.8.0. Check [host capabilities](/developers/reference) separately. |
+| `version` on a dataset                       | Track structural changes and test migrations on a copy.                                                |
+
+For presentation 3 and 4, keep the complete English source in `component/locales/en.json`. Use stable keys such as `@l10n:view.overview.title`. Add one [dictionary](/schemas/v1/locale.json) per optional language, such as `zh-Hans.json`. Keep argument names identical. Missing translations fall back to English. A Skill without UI references needs no dictionary.
+
 ## Keep the archive small
 
 Use UTF-8, regular files and relative paths. Keep credentials, tests and development instructions outside the package. Explicitly reference scripts under `connector/scripts/`. Store optional Skill material in its own `references/` folder.
