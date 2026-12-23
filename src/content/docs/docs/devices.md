@@ -17,7 +17,7 @@ To switch back, open **Settings → Server → Saved on this Mac** and choose **
 
 ## Choose a device for files
 
-Pairing alone grants no folder access. On the target Mac, check **Settings → Devices → Allow file actions on this Mac** and select the folder you want to share in **Device files**. In chat, use **+ → Target device** to choose a Mac for the next message. Verify the device, folder and proposed changes before approving.
+Pairing alone grants no folder access. On the target Mac, check **Settings → Devices → Allow file actions on this Mac** and open **+ → Device files** in the intended chat. Choose a folder to share its file names in that Area and project. Reading or changing files requires a separate plan. Use **+ → Target device** to choose a Mac for the next message. Verify the device, folder and proposed changes before approving.
 
 ## If the connection breaks
 
