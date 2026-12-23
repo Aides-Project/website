@@ -237,3 +237,39 @@ test('readback checks both listing identities, source links, digests and gated i
     await assert.rejects(run(load(html=>html.replace(text,'changed'))),/zh\/marketplace/)
   }
 })
+
+test('candidate must match the app and never advances a release or its notes watermark',async t=>{
+  const cwd=process.cwd()
+  const sample=readFileSync('src/data/upcoming.json')
+  const {version}=JSON.parse(sample)
+  const history=JSON.parse(readFileSync('src/data/releases.json')).notes.filter(n=>n.version!==version)
+  const root=mkdtempSync(join(tmpdir(),'upcoming-'))
+  process.chdir(root)
+  t.after(()=>{process.chdir(cwd);rmSync(root,{recursive:true,force:true})})
+  mkdirSync('public')
+  mkdirSync('src/data',{recursive:true})
+  writeFileSync('src/data/upcoming.json',sample)
+  const save=(name,value)=>writeFileSync('src/data/'+name+'.json',JSON.stringify(value))
+  const read=()=>JSON.parse(readFileSync('src/data/releases.json'))
+  save('specifications',{commit:'a'.repeat(40)})
+  save('registry',{catalog:null,installEnabled:false})
+  save('releases',{latest:null,releases:[],notes:[]})
+  const base='https://raw.githubusercontent.com/Aides-Project/aides-app/main/distribution/'
+  const run=(bytes,notes=history)=>sync({SYNC_NOTES:'true'},async(url,cap)=>{
+    if(url===base+'notes.json')return Buffer.from(JSON.stringify(notes))
+    assert.equal(url,base+'upcoming/'+version+'.json')
+    assert.equal(cap,32*1024)
+    assert(bytes,'Do not fetch a retired candidate')
+    return bytes
+  })
+  await assert.rejects(run(Buffer.from('{}')),/differs/)
+  assert.deepEqual(read().notes,[])
+  const record=await run(sample)
+  assert.equal(record.notes,sha(JSON.stringify(history)))
+  assert.equal(record.software,undefined)
+  assert.deepEqual(read(),{latest:null,releases:[],notes:history})
+  // Published data here exists only in the temporary fixture.
+  const published=[...history,{...history[0],version,tag:version}]
+  await run(null,published)
+  assert.deepEqual(read().notes,published)
+})

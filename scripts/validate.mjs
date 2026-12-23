@@ -6,6 +6,7 @@ import { gunzipSync } from 'node:zlib';
 
 import { verifySchemas } from './specification-schemas.mjs';
 import { verifyMarketplace } from './verify-marketplace.mjs';
+import { upcoming } from '../src/lib/upcoming.ts';
 import { atLeast } from '../src/lib/compatibility.ts';
 
 const github = 'https://github.com/Aides-Project/aides-app/releases/latest';
@@ -55,16 +56,19 @@ await verifyMarketplace((path) => pages.get(path), source, latest, publication);
 if (catalog) assert(Date.parse(catalog.expiresAt) > Date.now(), 'The catalog needs renewal');
 const sitemap = get('sitemap-0.xml');
 const routeTitles = new Set();
-const skipPage = (path) => path.endsWith('/404');
+const draft = upcoming(notes);
+const isPreview = (path) =>
+  draft && ['/changelog/' + draft.version, '/zh/changelog/' + draft.version].includes(path);
+const skipPage = (path) => path.endsWith('/404') || isPreview(path);
 for (const [path, doc] of pages) {
-  if (!skipPage(path)) {
+  if (!path.endsWith('/404')) {
     const canonical = doc.querySelector('link[rel="canonical"]')?.getAttribute('href');
     assert.equal(canonical, origin + path);
     const title = doc.title + ' ' + doc.documentElement.lang;
     assert(!routeTitles.has(title), 'Repeated title ' + title);
     routeTitles.add(title);
-    assert(sitemap.includes('<loc>' + canonical + '</loc>'), 'Missing sitemap entry for ' + path);
-    assert(doc.querySelector('[data-pagefind-body]'), path);
+    assert.equal(sitemap.includes('<loc>' + canonical + '</loc>'), !isPreview(path), path);
+    assert.equal(Boolean(doc.querySelector('[data-pagefind-body]')), !isPreview(path), path);
     const other = path.startsWith('/zh/') ? path.slice(3) : '/zh' + path;
     assert(
       pages.has(other) && doc.querySelector('link[rel="alternate"][href="' + origin + other + '"]'),
@@ -165,6 +169,21 @@ for (const prefix of ['', '/zh']) {
       const tag = 'https://github.com/Aides-Project/aides-app/releases/tag/' + note.tag;
       assert(detail.querySelector('article a[href="' + tag + '"]'), path);
     }
+  }
+  if (draft) {
+    const path = prefix + '/changelog/' + draft.version;
+    const page = pages.get(path);
+    assert(page?.title.includes(draft.version), path);
+    assert(page.querySelector('meta[name="robots"][content="noindex"]'), path);
+    assert(page.querySelector('main[data-pagefind-ignore="all"] [data-upcoming]'), path);
+    assert(!page.querySelector('article time, article [data-download], article a[href*="/releases/"]'), path);
+    assert(!timeline.querySelector('a[href="' + path + '"]'), path);
+    const changes = draft[prefix ? 'zh' : 'en'];
+    assert.deepEqual(
+      [...page.querySelectorAll('.changes li')].map((el) => el.textContent.trim()),
+      ['added', 'improved', 'fixed', 'upgrade'].flatMap((key) => changes[key]),
+      path,
+    );
   }
   const home = pages.get(prefix + '/');
   assert.equal(home.querySelectorAll('main a[data-download]').length, 2);
