@@ -12,7 +12,7 @@ Choose **Use this template** on [template-comp-repo](https://github.com/Aides-Pr
 ```sh
 git clone https://github.com/Aides-Project/template-comp-repo.git writing-demo
 cd writing-demo
-git checkout --detach a6e008467daf4a0f7141e215424cc0e2574b936cc8c72ee933d45dfb81dd2cf5
+git checkout --detach 571b359ac7f080bb276dd09f1c442a86bb52ce3d2a5d1bc78c037689bbb60039
 ```
 
 Run these commands from the repository root. The checkout follows the revision pinned in the template’s validation workflow.

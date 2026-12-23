@@ -7,7 +7,7 @@ description: 'Check a View-only OAuth v1 read offline and test a scoped grant in
 
 ## Declare one read
 
-Use a dedicated connector. In the [optional template example](https://github.com/Aides-Project/template-comp-repo/tree/a6e008467daf4a0f7141e215424cc0e2574b936cc8c72ee933d45dfb81dd2cf5/examples/oauth), the manifest entry and connection both use the service ID `demo`. The connection declares the approved API origin. Set the `items` operation’s `execution` field as follows.
+Use a dedicated connector. In the [optional template example](https://github.com/Aides-Project/template-comp-repo/tree/571b359ac7f080bb276dd09f1c442a86bb52ce3d2a5d1bc78c037689bbb60039/examples/oauth), the manifest entry and connection both use the service ID `demo`. The connection declares the approved API origin. Set the `items` operation’s `execution` field as follows.
 
 ```json
 {
@@ -25,7 +25,7 @@ Use a dedicated connector. In the [optional template example](https://github.com
 
 ## Check the example offline
 
-Use Node.js 24.12 or later. In a fresh directory, check out the [template revision](https://github.com/Aides-Project/template-comp-repo/tree/a6e008467daf4a0f7141e215424cc0e2574b936cc8c72ee933d45dfb81dd2cf5) linked here. From its root, follow the [tools setup](/developers/getting-started) to populate `.aides-tools/` at the revision pinned by that template. Run these checks from the same root.
+Use Node.js 24.12 or later. In a fresh directory, check out the [template revision](https://github.com/Aides-Project/template-comp-repo/tree/571b359ac7f080bb276dd09f1c442a86bb52ce3d2a5d1bc78c037689bbb60039) linked here. From its root, follow the [tools setup](/developers/getting-started) to populate `.aides-tools/` at the revision pinned by that template. Run these checks from the same root.
 
 ```sh
 cli=.aides-tools/cli/index.mts
@@ -46,11 +46,11 @@ Expect ten contract cases and `"matches": ["demo"]` for both the directory and Z
 
 Keep the profile and source record outside the ZIP. The host checks the signed official installation against a separately signed OAuth snapshot, including its validity period and revision history. It checks the component, repository and owner identities, connector and operation. A v1 host accepts only active profiles with `minimumCapability` set to `1`. A fork, local import or matching domain cannot inherit access. The website cannot register a service.
 
-Review the [OAuth v1 contract](https://github.com/Aides-Project/components/blob/5e3d8703b6fb866105a1fd88a3a529104d2b8a6e/specifications/oauth/v1/README.md) before adapting the example. Use a registered public desktop client with S256 PKCE, a loopback callback, a verified issuer and account identity, one minimal read scope, rotating refresh tokens and revocation. Services requiring a shared secret or custom validation need a separate integration. Keep unregistered services unavailable.
+Review the [OAuth v1 contract](https://github.com/Aides-Project/components/blob/1e0dbc31301348e69835eaa5a08df7d876e994f8/specifications/oauth/v1/README.md) before adapting the example. Use a registered public desktop client with S256 PKCE, a loopback callback, a verified issuer and account identity, one minimal read scope, rotating refresh tokens and revocation. Services requiring a shared secret or custom validation need a separate integration. Keep unregistered services unavailable.
 
 ## Test a workspace grant
 
-Use a disposable workspace, a simulated provider and the [isolated signed mirror](https://github.com/Aides-Project/components/blob/5e3d8703b6fb866105a1fd88a3a529104d2b8a6e/registry/README.md#exercise-the-oauth-mirror-offline) with your verified ZIP. The demo has no live registration.
+Use a disposable workspace, a simulated provider and the [isolated signed mirror](https://github.com/Aides-Project/components/blob/1e0dbc31301348e69835eaa5a08df7d876e994f8/registry/README.md#exercise-the-oauth-mirror-offline) with your verified ZIP. The demo has no live registration.
 
 1. Install from the test catalog. Start sign-in on a paired Mac. Complete sign-in in that Mac’s browser. Only the initiating Mac may return the callback. The workspace host exchanges the code and keeps the credentials. Keep callback links and tokens out of components, logs and model inputs.
 2. Select a test account for this installation in one Area. Bind `service` to `demo`. Try **Read title** before granting the read, grant it and try again. Only the second attempt should show a title. Check that another Area without a grant still cannot read.

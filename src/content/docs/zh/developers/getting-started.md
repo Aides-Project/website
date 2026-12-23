@@ -12,7 +12,7 @@ description: '创建一个编辑文本的技能，运行测试并检查最终 ZI
 ```sh
 git clone https://github.com/Aides-Project/template-comp-repo.git writing-demo
 cd writing-demo
-git checkout --detach a6e008467daf4a0f7141e215424cc0e2574b936cc8c72ee933d45dfb81dd2cf5
+git checkout --detach 571b359ac7f080bb276dd09f1c442a86bb52ce3d2a5d1bc78c037689bbb60039
 ```
 
 在仓库根目录运行以下命令。工具版本跟随模板校验工作流锁定的提交。

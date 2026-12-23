@@ -25,7 +25,7 @@ Aides-Project 组织以外的仓库使用模板中的独立 GitHub 发布流程�
 
 ## 核对两个目录通道
 
-- [v1 目录](https://github.com/Aides-Project/components/blob/5e3d8703b6fb866105a1fd88a3a529104d2b8a6e/specifications/registry/v1/README.md)供 Aides 0.7.4 等较早的宿主使用。组件的最低版本要求须低于 0.8.0，且不得声明 `host` 适配器。最新标签要求 0.8.0 时，发布流程重新核验此前签发的兼容推荐版本。此前没有推荐版本的组件不会加入 v1。
-- [v2 目录](https://github.com/Aides-Project/components/blob/5e3d8703b6fb866105a1fd88a3a529104d2b8a6e/specifications/registry/v2/README.md)支持宿主 v1 操作，也可以收录旧组件。两个通道中的同一版本必须使用完全相同的 ZIP 内容和 SHA-256 摘要。各通道分别维护签名、缓存和修订历史。v2 服务端在故障期间也不会切换到 v1。
+- [v1 目录](https://github.com/Aides-Project/components/blob/1e0dbc31301348e69835eaa5a08df7d876e994f8/specifications/registry/v1/README.md)供 Aides 0.7.4 等较早的宿主使用。组件的最低版本要求须低于 0.8.0，且不得声明 `host` 适配器。最新标签要求 0.8.0 时，发布流程重新核验此前签发的兼容推荐版本。此前没有推荐版本的组件不会加入 v1。
+- [v2 目录](https://github.com/Aides-Project/components/blob/1e0dbc31301348e69835eaa5a08df7d876e994f8/specifications/registry/v2/README.md)支持宿主 v1 操作，也可以收录旧组件。两个通道中的同一版本必须使用完全相同的 ZIP 内容和 SHA-256 摘要。各通道分别维护签名、缓存和修订历史。v2 服务端在故障期间也不会切换到 v1。
 
 [组件市场](/zh/marketplace)可以在兼容应用可用前展示组件详情。工作区 App Server 在安装、更新或修复前会再次核验当前签名目录的推荐版本。若核验失败，请保留现有安装，待对应通道恢复后重试。缓存的目录仅供查看。

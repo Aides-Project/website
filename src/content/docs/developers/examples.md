@@ -14,7 +14,7 @@ node cli/index.mts test examples/observations docs/cases.json
 node --test cli/test/sdk.test.mts
 ```
 
-[Writing](https://github.com/Aides-Project/components/tree/5e3d8703b6fb866105a1fd88a3a529104d2b8a6e/examples/writing) contains a single Skill. [Observations](https://github.com/Aides-Project/components/tree/5e3d8703b6fb866105a1fd88a3a529104d2b8a6e/examples/observations) combines a dataset, synthetic HTTP and a script. Contract tests use fixed data. Do not run untrusted scripts in Node.
+[Writing](https://github.com/Aides-Project/components/tree/1e0dbc31301348e69835eaa5a08df7d876e994f8/examples/writing) contains a single Skill. [Observations](https://github.com/Aides-Project/components/tree/1e0dbc31301348e69835eaa5a08df7d876e994f8/examples/observations) combines a dataset, synthetic HTTP and a script. Contract tests use fixed data. Do not run untrusted scripts in Node.
 
 Set `AIDES_DESKTOP` to the absolute path of a locally built AidesDesktop debug executable. Preview a native page in an isolated session.
 
@@ -38,7 +38,7 @@ Check for `"read":"history"`, `"retained":true` and `"uninstalled":true`. The he
 
 ## Check a host v1 operation
 
-Use the [template revision](https://github.com/Aides-Project/template-comp-repo/tree/a6e008467daf4a0f7141e215424cc0e2574b936cc8c72ee933d45dfb81dd2cf5) and its pinned CLI as in [the setup guide](/developers/getting-started). The host example requires Aides 0.8.0 or later for installation. Run these checks offline at the template root.
+Use the [template revision](https://github.com/Aides-Project/template-comp-repo/tree/571b359ac7f080bb276dd09f1c442a86bb52ce3d2a5d1bc78c037689bbb60039) and its pinned CLI as in [the setup guide](/developers/getting-started). The host example requires Aides 0.8.0 or later for installation. Run these checks offline at the template root.
 
 ```sh
 node "$AIDES_COMPONENT_CLI" inspect examples/host/component

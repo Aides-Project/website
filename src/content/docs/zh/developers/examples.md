@@ -14,7 +14,7 @@ node cli/index.mts test examples/observations docs/cases.json
 node --test cli/test/sdk.test.mts
 ```
 
-[Writing](https://github.com/Aides-Project/components/tree/5e3d8703b6fb866105a1fd88a3a529104d2b8a6e/examples/writing) 仅包含一个技能。[Observations](https://github.com/Aides-Project/components/tree/5e3d8703b6fb866105a1fd88a3a529104d2b8a6e/examples/observations) 组合了数据集、模拟 HTTP 和脚本。契约测试使用固定数据。不要用 Node 运行不受信脚本。
+[Writing](https://github.com/Aides-Project/components/tree/1e0dbc31301348e69835eaa5a08df7d876e994f8/examples/writing) 仅包含一个技能。[Observations](https://github.com/Aides-Project/components/tree/1e0dbc31301348e69835eaa5a08df7d876e994f8/examples/observations) 组合了数据集、模拟 HTTP 和脚本。契约测试使用固定数据。不要用 Node 运行不受信脚本。
 
 将 `AIDES_DESKTOP` 设为本地构建的 AidesDesktop 调试程序绝对路径，在隔离会话预览原生页面。
 
@@ -38,7 +38,7 @@ node cli/isolated.mts dist/observations-1.0.1.zip dist/history.json
 
 ## 校验宿主 v1 操作
 
-按[设置指南](/zh/developers/getting-started)使用[这个模板版本](https://github.com/Aides-Project/template-comp-repo/tree/a6e008467daf4a0f7141e215424cc0e2574b936cc8c72ee933d45dfb81dd2cf5)及其锁定的 CLI。宿主示例需要 Aides 0.8.0 或更高版本才能安装。以下命令在模板根目录离线执行。
+按[设置指南](/zh/developers/getting-started)使用[这个模板版本](https://github.com/Aides-Project/template-comp-repo/tree/571b359ac7f080bb276dd09f1c442a86bb52ce3d2a5d1bc78c037689bbb60039)及其锁定的 CLI。宿主示例需要 Aides 0.8.0 或更高版本才能安装。以下命令在模板根目录离线执行。
 
 ```sh
 node "$AIDES_COMPONENT_CLI" inspect examples/host/component
