@@ -2,6 +2,7 @@
 import Page from '../../../layouts/Page.astro';
 import Shot from '../../../components/Shot.astro';
 import { local, bothPages, translate, type Locale } from '../../../lib/i18n';
+import { atLeast } from '../../../lib/compatibility';
 import { entryLabel, presentation } from '../../../lib/marketplace';
 import { github, registry, installEnabled, installLink, type Component } from '../../../lib/delivery';
 import { matchExample, category } from '../../../lib/examples';
@@ -35,10 +36,14 @@ const link = installLink(item.id, { catalog: registry, installEnabled });
 const repo = 'https://github.com/' + item.repository;
 const copy = presentation(item, locale);
 const description = demo?.summary || copy.description || copy.name;
+const v2 = registry?.schemaVersion === 2;
 const hostOperations = item.capabilities.some((op) => op.adapter === 'host');
 ---
 
-<Page title={copy.name + ' · ' + t('Marketplace', '组件市场')} description={description}>
+<Page
+  title={copy.name + ' · ' + t('Marketplace', '组件市场')}
+  description={[description, copy.accountNote].filter(Boolean).join(t(' ', ''))}
+>
   <article class="reading bodypage">
     <a href={local('/marketplace', locale)} class="crumb">
       ← {t('Marketplace', '组件市场')}
@@ -50,9 +55,34 @@ const hostOperations = item.capabilities.some((op) => op.adapter === 'host');
       <Icon size={38} /> {copy.name}
     </h1>
     <p class="sub">{description}</p>
-    <p>
-      {t('Requires', '要求')} Aides {item.minAidesVersion}+
-    </p>
+    {copy.accountNote && (
+      <p>
+        <strong>{copy.accountNote}</strong>
+      </p>
+    )}
+    <aside class="status">
+      <p>
+        <strong>
+          {t('Requires', '需要')} Aides {item.minAidesVersion}+
+        </strong>{' '}
+        {v2 &&
+          (atLeast(item.minAidesVersion, '0.8.0')
+            ? t(
+                'on both the desktop and the workspace host. Aides 0.7.4 uses the earlier catalog and cannot install this version.',
+                '（桌面端和工作区主机）。Aides 0.7.4 使用旧版目录，无法安装此版本。',
+              )
+            : t(
+                'for this package. Using the v2 catalog requires Aides 0.8.0+ on the desktop and workspace host.',
+                '（组件要求）。使用 v2 目录还需桌面端和工作区主机均运行 Aides 0.8.0 或更高版本。',
+              ))}
+      </p>
+      <p>
+        {!link && t('Check the version before downloading.', '下载前请核对版本号。')}{' '}
+        <a data-download href={github}>
+          {t('View latest Mac release on GitHub ↗', '在 GitHub 查看 Mac 最新版本 ↗')}
+        </a>
+      </p>
+    </aside>
     <div class="actions">
       {link && (
         <a class="button" href={link}>
@@ -60,22 +90,21 @@ const hostOperations = item.capabilities.some((op) => op.adapter === 'host');
         </a>
       )}
       <a class="button light" href={repo}>
-        GitHub <ArrowUpRight size={16} />
+        {t('Source on GitHub', 'GitHub 源码')} <ArrowUpRight size={16} />
       </a>
+      <a href="#permissions">{t('Permissions', '权限')}</a>
+      <a href="#source">{t('Version details', '版本详情')}</a>
     </div>
     <p>
       {t(
-        'In the Aides sidebar, open Components and search the official catalog for',
-        '在 Aides 侧栏打开「组件」，在官方目录中搜索',
+        'In a compatible version of Aides, open Components → Official catalog and search for',
+        '在兼容版本的 Aides 中打开「组件 → 官方目录」，搜索',
       )}{' '}
       <strong>{item.name}</strong>
       {t(
-        '. Review the version and access details before confirming.',
-        '。确认安装前，请核对版本与访问范围。',
+        '. Check the workspace, version and permissions before confirming.',
+        '。确认安装前，请核对工作区、版本与权限。',
       )}
-      <a data-download href={github}>
-        {t('Get Aides on GitHub ↗', '在 GitHub 获取 Aides ↗')}
-      </a>
     </p>
     {demo && (
       <section>
@@ -105,12 +134,12 @@ const hostOperations = item.capabilities.some((op) => op.adapter === 'host');
         ))}
       </dl>
     </section>
-    <section>
+    <section id="permissions">
       <h2>{t('Permissions and dependencies', '权限与依赖')}</h2>
       <p>
         {t(
-          'After installing, add the component in Area Settings → Manage components. Then choose an account or resource and review each requested action. The host checks access again at run time.',
-          '安装后，在「领域设置 → 管理组件」中添加组件。然后选择账户或资源，检查每项请求。宿主会在执行时再次核验权限。',
+          'Installation grants no access. Add the component in Area Settings → Manage components. Under Components → Installed, select resources and allowed actions for that Area. The host checks access again when an action runs.',
+          '安装组件不会授予访问权。在「领域设置 → 管理组件」中添加组件，再到「组件 → 已安装」为该领域选择资源与允许的操作。主机在执行时会再次核验权限。',
         )}
       </p>
       {hostOperations && (
@@ -156,7 +185,7 @@ const hostOperations = item.capabilities.some((op) => op.adapter === 'host');
         {t('Review permissions and receipts →', '了解权限和回执 →')}
       </a>
     </section>
-    <section>
+    <section id="source">
       <h2>{t('Source and version', '来源与版本')}</h2>
       <dl>
         <dt>{t('Repository', '仓库')}</dt>
