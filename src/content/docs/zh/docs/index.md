@@ -15,7 +15,7 @@ Aides 在 Mac 上运行。你可以在**主页**直接聊天，也可以按项�
 
 - [领域与项目](/zh/docs/areas)介绍如何组织聊天和布置仪表板。
 - [组件](/zh/docs/components)说明如何安装组件、逐项连接资源。
-- [权限与回执](/zh/docs/permissions)说明如何审批、核对结果和备份。
+- [权限与操作回执](/zh/docs/permissions)说明如何审批、核对结果和备份。
 
 ## 在另一台 Mac 上使用
 

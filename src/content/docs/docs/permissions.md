@@ -1,5 +1,5 @@
 ---
-title: 'Permissions and receipts'
+title: 'Permissions and operation receipts'
 description: 'Check a proposed action, resolve uncertain delivery and make a backup.'
 ---
 
