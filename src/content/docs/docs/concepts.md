@@ -7,7 +7,7 @@ description: 'Learn how the App Server, Home, Areas, projects and components fit
 
 A **workspace** holds chats, settings, component installations, bindings and managed data. Its **App Server** runs on the host Mac. That Mac stores the data, runs local models and checks permissions, even when you use a paired Mac to view the workspace.
 
-Open **Settings → Server & Devices** to check which host you are using before importing anything. A file path on the host may refer to a different file on the viewing Mac.
+Open **Settings → Server** to check which host you are using before importing anything. A file path on the host may refer to a different file on the viewing Mac.
 
 ## What belongs together
 
