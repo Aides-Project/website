@@ -125,6 +125,8 @@ test('public pages work at multiple widths', async ({ page }) => {
       '/zh/marketplace',
       '/developers/reference',
       '/zh/developers/reference',
+      '/developers/oauth',
+      '/zh/developers/oauth',
       '/zh/docs/components',
       '/security',
     ]) {
