@@ -155,6 +155,21 @@ assert(get('llms.txt').includes(github));
 for (const [, path] of get('llms.txt').matchAll(/\(https:\/\/aides\.dev(\/[^)]+)\)/g))
   assert(local(path), path);
 const schemaCount = verifySchemas(readdirSync('dist/schemas/v1'), (name) => get('schemas/v1/' + name));
+const { commit } = JSON.parse(input('src/data/specifications.json'));
+assert.match(commit, /^[a-f0-9]{40}$/);
+const upstream = 'https://github.com/Aides-Project/components/blob/' + commit + '/';
+for (const name of ['manifest', 'permissions']) {
+  const doc = get('developers/components/' + name + '.md');
+  assert(doc.includes(upstream + 'specifications/v1/README.md'), 'Wrong specification revision in ' + name);
+  assert.equal(doc.includes(upstream + 'schemas/v1/host.json'), local('/schemas/v1/host.json'));
+}
+if (local('/schemas/v1/host.json')) {
+  assert(get('llms.txt').includes(origin + '/schemas/v1/host.json'));
+  for (const prefix of ['', '/zh']) {
+    const path = prefix + '/developers/reference';
+    assert(pages.get(path)?.querySelector('main a[href="/schemas/v1/host.json"]'), path);
+  }
+}
 const langs = JSON.parse(get('pagefind/pagefind-entry.json')).languages;
 assert(langs.en && langs['zh-hans']);
 assert(get('_headers').includes("frame-ancestors 'none'"));

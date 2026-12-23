@@ -29,3 +29,4 @@
 - [Value shape](https://aides.dev/schemas/v1/shape.json)
 - [Native pages](https://aides.dev/schemas/v1/ui.json)
 - [Localization](https://aides.dev/schemas/v1/locale.json)
+- [Host operations](https://aides.dev/schemas/v1/host.json)

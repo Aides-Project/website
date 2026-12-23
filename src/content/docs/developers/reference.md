@@ -37,7 +37,7 @@ Review the [caller matrix](/developers/components/permissions.md). Automatic pag
 
 ## Host operations (development preview)
 
-Keep `schemaVersion` at 1 and set `minAidesVersion` to 0.8.0 or later. The connector schema applies `host.json` to operations that use the `host` adapter. Both the client and server must advertise matching `hostCapabilities` for every entry in the installation’s `hostRequirements`. If either side lacks a capability, request an upgrade and keep the selected device.
+Keep `schemaVersion` at 1 and set `minAidesVersion` to 0.8.0 or later. The connector schema applies [`host.json`](/schemas/v1/host.json) to operations that use the `host` adapter. Both the client and server must advertise matching `hostCapabilities` for every entry in the installation’s `hostRequirements`. If either side lacks a capability, request an upgrade and keep the selected device.
 
 For example, give a Widget its own operation to read a summary of a repository the user has selected. Put this object in the operation’s `execution` field.
 

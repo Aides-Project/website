@@ -37,7 +37,7 @@ CLI 命令可带 `--json` 运行。退出码 0 表示成功，退出码 1 时检
 
 ## 宿主操作（开发预览）
 
-保留 `schemaVersion` 1，将 `minAidesVersion` 设为 0.8.0 或更高。连接器 Schema 对使用 `host` 适配器的操作应用 `host.json`。客户端和服务端声明的 `hostCapabilities` 都须满足安装实例的每一项 `hostRequirements` 及对应版本。任一端缺少能力时，提示升级并保留已选设备。
+保留 `schemaVersion` 1，将 `minAidesVersion` 设为 0.8.0 或更高。连接器 Schema 对使用 `host` 适配器的操作应用 [`host.json`](/schemas/v1/host.json)。客户端和服务端声明的 `hostCapabilities` 都须满足安装实例的每一项 `hostRequirements` 及对应版本。任一端缺少能力时，提示升级并保留已选设备。
 
 例如，为 Widget 单独声明一个操作，读取用户所选仓库的摘要。将以下对象放在该操作的 `execution` 字段中。
 
