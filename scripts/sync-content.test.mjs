@@ -240,9 +240,11 @@ test('readback checks both listing identities, source links, digests and gated i
 
 test('candidate must match the app and never advances a release or its notes watermark',async t=>{
   const cwd=process.cwd()
-  const sample=readFileSync('src/data/upcoming.json')
-  const {version}=JSON.parse(sample)
-  const history=JSON.parse(readFileSync('src/data/releases.json')).notes.filter(n=>n.version!==version)
+  // Replay a real release so the test still works after the current candidate ships.
+  const published=JSON.parse(readFileSync('src/data/releases.json')).notes
+  const history=published.slice(0,-1)
+  const {version,en,zh}=published.at(-1)
+  const sample=Buffer.from(JSON.stringify({version,en,zh}))
   const root=mkdtempSync(join(tmpdir(),'upcoming-'))
   process.chdir(root)
   t.after(()=>{process.chdir(cwd);rmSync(root,{recursive:true,force:true})})
@@ -268,8 +270,6 @@ test('candidate must match the app and never advances a release or its notes wat
   assert.equal(record.notes,sha(JSON.stringify(history)))
   assert.equal(record.software,undefined)
   assert.deepEqual(read(),{latest:null,releases:[],notes:history})
-  // Published data here exists only in the temporary fixture.
-  const published=[...history,{...history[0],version,tag:version}]
   await run(null,published)
   assert.deepEqual(read().notes,published)
 })

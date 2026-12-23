@@ -116,10 +116,10 @@ export async function sync(env=process.env,download=get,trusted=keys){
   const releases=read('src/data/releases.json'), local=read('src/data/registry.json')
   if(env.SYNC_NOTES==='true'){
     releases.notes=releaseNotes(JSON.parse(await download(project,256*1024)))
-    const draft=upcoming(releases.notes)
+    const reviewed=readFileSync('src/data/upcoming.json')
+    const draft=upcoming(releases.notes,JSON.parse(reviewed))
     if(draft){
       const url=new URL('upcoming/'+draft.version+'.json',project).href
-      const reviewed=readFileSync('src/data/upcoming.json')
       assert(reviewed.equals(await download(url,32*1024)),'Candidate differs from the reviewed application notes')
     }
   }
