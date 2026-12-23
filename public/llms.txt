@@ -4,6 +4,8 @@
 
 - [Download Aides for macOS on GitHub](https://github.com/Aides-Project/aides-app/releases/latest)
 - [Installation help](https://aides.dev/download)
+- [Changelog and upgrade notes](https://aides.dev/changelog)
+- [更新日志与升级须知](https://aides.dev/zh/changelog)
 
 ## Component availability
 
