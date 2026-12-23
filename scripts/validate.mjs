@@ -4,6 +4,7 @@ import { parseHTML } from 'linkedom';
 import sharp from 'sharp';
 import { gunzipSync } from 'node:zlib';
 
+import { verifySchemas } from './specification-schemas.mjs';
 import { verifyMarketplace } from './verify-marketplace.mjs';
 import { atLeast } from '../src/lib/compatibility.ts';
 
@@ -153,24 +154,7 @@ for (const prefix of ['', '/zh']) {
 assert(get('llms.txt').includes(github));
 for (const [, path] of get('llms.txt').matchAll(/\(https:\/\/aides\.dev(\/[^)]+)\)/g))
   assert(local(path), path);
-const schemas = new Map();
-for (const name of ['component', 'connector', 'shape', 'ui', 'locale']) {
-  const schema = JSON.parse(get('schemas/v1/' + name + '.json'));
-  assert(schema.$id.endsWith('/schemas/v1/' + name + '.json'));
-  schemas.set(schema.$id, schema);
-}
-function checkRefs(value, id) {
-  if (!value || typeof value !== 'object') return;
-  if (value.$ref) {
-    const [root, pointer] = new URL(value.$ref, id).href.split('#');
-    let target = schemas.get(root);
-    for (const part of pointer?.split('/').slice(1) || [])
-      target = target?.[part.replaceAll('~1', '/').replaceAll('~0', '~')];
-    assert(target, 'Unresolved schema reference ' + value.$ref);
-  }
-  for (const item of Object.values(value)) checkRefs(item, id);
-}
-for (const [id, schema] of schemas) checkRefs(schema, id);
+const schemaCount = verifySchemas(readdirSync('dist/schemas/v1'), (name) => get('schemas/v1/' + name));
 const langs = JSON.parse(get('pagefind/pagefind-entry.json')).languages;
 assert(langs.en && langs['zh-hans']);
 assert(get('_headers').includes("frame-ancestors 'none'"));
@@ -180,7 +164,7 @@ console.log(
     ' pages in two languages, ' +
     files.length +
     ' public files, ' +
-    schemas.size +
+    schemaCount +
     ' referenced schemas verified',
 );
 
