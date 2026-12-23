@@ -18,6 +18,8 @@ Use the [connector schema](/schemas/v1/connector.json) for input, output, availa
 | MCP        | A fixed HTTPS origin or approved local program, named tool, schema digest and mapped arguments.                                           |
 | Browser    | Host-controlled static navigation or submission. No page scripts or redirect chains.                                                      |
 
+For a View that reads a single field from an account, try the [OAuth v1 example](/developers/oauth) (development preview).
+
 ## Data and SDK
 
 Use [bounded value shapes](/schemas/v1/shape.json). Give datasets a positive structure version. Each collection record needs a stable ID. Preserve versions, re-read on a revision conflict and use decimal strings for money. Test with the [mock SDK](https://github.com/Aides-Project/components/tree/main/sdk/testing).

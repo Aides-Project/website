@@ -26,6 +26,8 @@ Install from Components → Official catalog in Aides. Add the component to an A
 - [Manifest](https://aides.dev/developers/components/manifest.md)
 - [Operation permissions](https://aides.dev/developers/components/permissions.md)
 - [Host reference](https://aides.dev/developers/reference)
+- [OAuth service profiles (development preview)](https://aides.dev/developers/oauth)
+- [OAuth 服务配置（开发预览）](https://aides.dev/zh/developers/oauth)
 - [Examples](https://aides.dev/developers/examples)
 - [Publishing](https://aides.dev/developers/publishing)
 - [Source and tools](https://github.com/Aides-Project/components)

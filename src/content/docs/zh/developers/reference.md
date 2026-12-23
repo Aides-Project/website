@@ -18,6 +18,8 @@ description: '定义操作、账户绑定、数据集和原生视图。'
 | MCP        | 固定 HTTPS 源或获准的本地程序，声明工具名、结构摘要及映射参数。                                   |
 | Browser    | 宿主管理静态导航和提交，不执行页面脚本或跟随重定向链。                                            |
 
+如需在视图中读取账户的单个字段，请试用 [OAuth v1 示例](/zh/developers/oauth)（开发预览）。
+
 ## 数据与 SDK
 
 使用[受限值类型](/schemas/v1/shape.json)。为数据集指定正整数结构版本，每条集合记录使用稳定 ID。保留版本，修订冲突时重新读取，金额使用十进制字符串。用[模拟 SDK](https://github.com/Aides-Project/components/tree/main/sdk/testing)测试。

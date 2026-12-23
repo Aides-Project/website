@@ -34,6 +34,7 @@ export default defineConfig({
             'developers/getting-started',
             'developers/components',
             'developers/reference',
+            'developers/oauth',
             'developers/examples',
             'developers/publishing',
           ],

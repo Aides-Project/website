@@ -12,6 +12,7 @@ description: '学习如何创建技能、声明连接器并独立发布组件。
 - 用 [官方 GitHub 模板](https://github.com/Aides-Project/template-comp-repo)[创建第一个技能](/zh/developers/getting-started)。
 - 阅读[组件包格式](/zh/developers/components)或查看 [JSON Schema](/schemas/v1/component.json)。
 - [运行示例](/zh/developers/examples)，比较纯文本技能与读取数据的视图。
+- 在模拟工作区[测试 OAuth v1 读取](/zh/developers/oauth)（开发预览）。
 
 ## 独立发布
 

@@ -12,6 +12,7 @@ The 30 component versions listed in the [Marketplace](/marketplace) require Aide
 - [Create your first Skill](/developers/getting-started) using the [official GitHub template](https://github.com/Aides-Project/template-comp-repo).
 - [Read the package format](/developers/components) or inspect the [JSON Schema](/schemas/v1/component.json).
 - [Run the examples](/developers/examples) to compare a text-only Skill with a data-backed view.
+- [Test an OAuth v1 read](/developers/oauth) in a simulated workspace (development preview).
 
 ## Ship independently
 
