@@ -1,24 +1,42 @@
 ---
 title: 'Components'
-description: 'Install an official component and control its access per Area.'
+description: 'Check compatibility, install an official component and choose what it can use in each Area.'
 ---
 
 import Shot from '../../../components/Shot.astro';
 
-Open **Components** in the Aides sidebar. Check the host and workspace before confirming any installation.
+You can chat without installing anything. To add a calendar, for example, install Calendar once in the workspace, then choose which Areas can use it.
 
 ## Choose a source
 
-Browse the [Marketplace](/marketplace), then search for the component in the official catalog on your workspace host. Compare the required Aides version with the version on that host. Older hosts can show a different selection. Where available, **Open in Aides** opens a candidate for review. Check the publisher, version and access before confirming. Configure entries separately in each Area.
+The 30 versions listed in the [Marketplace](/marketplace) **require Aides 0.8.0 or later** on the workspace host. Aides 0.7.4 still offers compatible earlier versions of Calendar, Finance, GitHub, Library and Terminal. Check the [latest Mac release](https://github.com/Aides-Project/aides-app/releases/latest) for the version available to download.
 
-<Shot name="permissions" alt="Add Components in Area Settings" />
+1. In the sidebar, open **Components** above the settings gear. Check the workspace and host at the top.
+2. Search **Official catalog** and choose **Review component…**. Where available, **Open in Aides** on the website also opens this review.
+3. Check the source, version, required Aides version and permissions. Choose **Install**, then **Set up in an Area**. To finish later, go to **Components → Installed**.
 
 ## Bind one resource
 
-In **Area Settings → Manage components**, add the installation. This does not grant access. Configure only the entries you need. For a connector, pick a specific account, collection or folder and allow just the operations required. Select the same binding for dependent views. A manual Skill is available under **Skills and references** in chat.
+Choose an Area and select **Add to Area**. You can also add an installed component in **Area Settings → Manage components**. Neither step grants access.
+
+<Shot name="permissions" alt="Add Components in Area Settings in Aides 0.7.3" />
+
+The screenshot shows the older **Add Components** button. In 0.7.4 and later, use **Configure components** under **Data & access** for permissions. Choose a connector and one resource, such as a calendar dataset. Allow only the operations you need. Select that same binding for the view or widget, then check the [dashboard](/docs/areas).
+
+## Use a component in chat
+
+With Aides 0.8.0 or later and a compatible component, a model can look up available actions as needed. Start a chat in the same Area. With Calendar read access, try _What’s on my calendar tomorrow?_ If several calendars match, specify which one to use. Review the calendar, date, time and time zone before approving a change.
+
+Use **Skills and references** beside the composer to select a manual skill or reference a source. Some actions only work in the component’s own view. [Check access](/docs/permissions) before sharing data with a model or another component.
 
 ## Update, repair or remove
 
-Official components offer Manual, Notify and Automatic updates. The workspace host can install compatible updates in the background. Changes to permissions or behavior require review. Use **Check for Updates…** to check all official installations, including those set to Manual. Review affected bindings after any change. If the app warns that a package is damaged, use **Repair** and check the source and version. If the source has changed or verification fails, stop and check the publisher.
+Choose an update policy for each official component in **Components → Installed**.
 
-Uninstalling removes bindings. Retained collections remain in **Workspace data** for export or explicit reassociation. A new installation gets a new identity. [Check access and export data](/docs/permissions) before removing anything.
+- **Automatic** is the default. The host installs compatible updates in the background.
+- **Notify** checks in the background and lets you decide when to install.
+- **Manual** checks when you review the component or choose **Aides → Check for Updates…**. That command checks the app and all installed official components in the connected workspace.
+
+When moving from the five earlier versions to the new catalog, update Aides on the host first. Check again and review each proposed component update, even on Automatic. Open **Update…** in **Installed**, check the changes and review any paused bindings before resuming use. Other catalog entries stay uninstalled.
+
+If a package is damaged, verify the source and version before using **Repair…**. If verification fails, [troubleshoot the update](/docs/troubleshooting). Uninstalling removes bindings but keeps workspace datasets. A new installation gets a new identity. [Export retained data or change its manager](/docs/permissions) separately.

@@ -21,6 +21,12 @@ If the model runs out of memory, reduce the context window in its settings or ch
 
 The provider receives the request content, which may include permitted history and reference excerpts. Plan limits and usage charges depend on the chosen connection. Aides keeps the selected route. If a model is unavailable, explicitly pick another eligible model or reconnect.
 
+## Use a model in a component
+
+With Aides 0.8.0 or later, some components can request model processing separately. In Translator, for example, select the passages to translate and an eligible model. Check the target language, outgoing text and usage limit before approving. A chat connection may not support translation. Cloud requests may incur charges. Canceling cannot recall content the provider has already received.
+
+Even with a local model, a component may contact an external service to read data. [Check component permissions](/docs/permissions) separately.
+
 ## Check the route
 
 Compare the model beside the send button with the enabled connection. Changing the interface language only changes labels. State a preferred response language in your message. See [Privacy](/privacy) for the difference between model requests and component operations.

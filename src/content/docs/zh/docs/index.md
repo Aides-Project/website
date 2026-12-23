@@ -19,4 +19,4 @@ Aides 在 Mac 上运行。你可以在**主页**直接聊天，也可以按项�
 
 ## 在另一台 Mac 上使用
 
-从本机切换到远程模式可能会永久删除本机工作区。操作前请阅读[服务器与设备](/zh/docs/devices)。遇到问题时，先查看[故障排查](/zh/docs/troubleshooting)。
+切换到远程模式前，请阅读[服务器与设备](/zh/docs/devices)。选择「保留并切换」可封存本机工作区。遇到问题时，先查看[故障排查](/zh/docs/troubleshooting)。

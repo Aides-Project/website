@@ -19,4 +19,4 @@ Aides runs on a Mac. You can chat straight from **Home**, then give each project
 
 ## Work from another Mac
 
-Read [Server & Devices](/docs/devices) **before** switching a Mac from local to remote mode. Switching can permanently remove a local workspace. If something stops working, start with [Troubleshooting](/docs/troubleshooting).
+Read [Server & Devices](/docs/devices) **before** switching a Mac from local to remote mode. Choose **Keep and switch** to preserve the local workspace. If something stops working, start with [Troubleshooting](/docs/troubleshooting).
