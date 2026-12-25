@@ -117,3 +117,16 @@ it('does not reuse presentation from a different package, commit or catalog entr
     ]);
   }
 });
+
+it.each(['paused', 'withdrawn'])(
+  'ignores a conflicting %s flag on a signed current recommendation',
+  (flag) => {
+    const altered = { ...published, history: [{ ...current, [flag]: true }] };
+    expect(presentation(item, 'en', { presentation: { sample: altered } })).toMatchObject({
+      historyConflict: true,
+      description: item.description,
+      sections: [],
+      history: [{ version: current.version, url: undefined, markdown: undefined }],
+    });
+  },
+);

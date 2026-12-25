@@ -84,7 +84,12 @@ document.addEventListener('keydown', (e) => {
     menu.querySelector('summary')?.focus();
   }
 });
-type Result = { url: string; meta: { title?: string }; excerpt: string };
+type Result = {
+  url: string;
+  meta: { title?: string };
+  excerpt: string;
+  sub_results?: { anchor?: { id: string }; excerpt: string }[];
+};
 type Engine = { search: (query: string) => Promise<{ results: { data: () => Promise<Result> }[] }> };
 async function showResults() {
   const n = ++request,
@@ -111,9 +116,16 @@ async function showResults() {
       const a = document.createElement('a'),
         title = document.createElement('strong'),
         excerpt = document.createElement('span');
+      // Pagefind's best match may be inside a folded version. Use only a
+      // known heading ID on this page, never a URL supplied by the content.
+      const best = item.sub_results?.[0];
+      const id = best?.anchor?.id;
+      const section =
+        url.pathname.includes('/marketplace/') && id && /^(?:v\d+\.\d+\.\d+|readme-[a-z-]+)$/.test(id);
+      if (section) url.hash = id;
       a.href = local(url.pathname, localeOf(url.pathname)) + url.hash;
       title.textContent = item.meta.title || url.pathname;
-      excerpt.textContent = item.excerpt.replace(/<\/?mark>/g, '');
+      excerpt.textContent = (section && best ? best.excerpt : item.excerpt).replace(/<\/?mark>/g, '');
       a.append(title, excerpt);
       results.append(a);
     }

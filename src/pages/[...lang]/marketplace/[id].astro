@@ -1,7 +1,9 @@
 ---
 import Page from '../../../layouts/Page.astro';
+import ComponentHistory from '../../../components/ComponentHistory.astro';
+import PublishedMarkdown from '../../../components/PublishedMarkdown.astro';
 import Shot from '../../../components/Shot.astro';
-import { local, bothPages, translate, type Locale } from '../../../lib/i18n';
+import { language, local, bothPages, translate, type Locale } from '../../../lib/i18n';
 import { atLeast } from '../../../lib/compatibility';
 import { entryLabel, presentation } from '../../../lib/marketplace';
 import {
@@ -44,7 +46,8 @@ const label = t('Preview', '预览');
 const link = preview ? undefined : installLink(item.id, { catalog: registry, installEnabled });
 const repo = 'https://github.com/' + item.repository;
 const copy = presentation(item, locale);
-const description = demo?.summary || copy.description || copy.name;
+const description = copy.description || copy.name;
+const blob = repo + '/blob/' + item.commit + '/';
 const v2 = registry?.schemaVersion === 2;
 const hostOperations = item.capabilities.some((op) => op.adapter === 'host');
 ---
@@ -64,7 +67,9 @@ const hostOperations = item.capabilities.some((op) => op.adapter === 'host');
     <h1>
       <Icon size={38} /> {copy.name}
     </h1>
-    <p class="sub">{description}</p>
+    <p class="sub" lang={language(copy.descriptionLang)}>
+      {description}
+    </p>
     {copy.accountNote && (
       <p>
         <strong>{copy.accountNote}</strong>
@@ -107,6 +112,8 @@ const hostOperations = item.capabilities.some((op) => op.adapter === 'host');
       <a class="button light" href={repo}>
         {t('Source on GitHub', 'GitHub 源码')} <ArrowUpRight size={16} />
       </a>
+      <a href="#readme">{t('Guide', '使用说明')}</a>
+      <a href="#changelog">{t('Changelog', '更新日志')}</a>
       <a href="#permissions">{t('Permissions', '权限')}</a>
       <a href="#source">{t('Version details', '版本详情')}</a>
     </div>
@@ -123,12 +130,42 @@ const hostOperations = item.capabilities.some((op) => op.adapter === 'host');
         )}
       </p>
     )}
+    <section id="readme">
+      <h2>{t('Guide', '使用说明')}</h2>
+      <p class="fine">
+        <a href={blob + 'README.md'}>
+          README · v{item.version} {t('on GitHub ↗', '（英文）↗')}
+        </a>
+        {copy.sections.some((s) => s.lang === 'zh') && (
+          <a href={blob + 'README.zh-Hans.md'}>简体中文原文 ↗</a>
+        )}
+      </p>
+      {copy.sections.map((section) => (
+        <div class="chapter-copy" lang={language(section.lang)}>
+          <h3 id={'readme-' + section.id}>
+            {section.title}
+            {section.lang !== locale && (
+              <span lang="zh-Hans" class="fine">
+                {' '}
+                · 英文原文
+              </span>
+            )}
+          </h3>
+          <PublishedMarkdown
+            markdown={section.markdown}
+            repository={item.repository}
+            commit={item.commit}
+            file={section.lang === 'zh' ? 'README.zh-Hans.md' : 'README.md'}
+          />
+        </div>
+      ))}
+    </section>
     {demo && (
       <section>
         <h2>{t('Use in an Area', '在领域中使用')}</h2>
         <p>{demo.guide}</p>
         <figure>
-          <Shot name={item.id} alt={description} />
+          <Shot name={item.id} alt={demo.summary} />
           <figcaption>
             {t(
               'Aides with sample data. GitHub activity is simulated offline.',
@@ -207,6 +244,12 @@ const hostOperations = item.capabilities.some((op) => op.adapter === 'host');
         {t('Review permissions and receipts →', '了解权限和回执 →')}
       </a>
     </section>
+    <ComponentHistory
+      locale={locale}
+      repository={item.repository}
+      history={copy.history}
+      conflict={copy.historyConflict}
+    />
     <section id="source">
       <h2>{t('Source and version', '来源与版本')}</h2>
       <dl>
@@ -222,7 +265,9 @@ const hostOperations = item.capabilities.some((op) => op.adapter === 'host');
         {item.license && (
           <>
             <dt>{t('License', '许可')}</dt>
-            <dd>{item.license}</dd>
+            <dd>
+              <a href={blob + 'LICENSE'}>{item.license}</a>
+            </dd>
           </>
         )}
         <dt>SHA-256</dt>
@@ -234,6 +279,13 @@ const hostOperations = item.capabilities.some((op) => op.adapter === 'host');
   </article>
 </Page>
 <style>
+  .chapter-copy h3 {
+    margin: 1.6rem 0 0.65rem;
+    font-size: 1.2rem;
+  }
+  #readme .fine a:first-child {
+    margin-left: 0;
+  }
   figure {
     margin-top: 2rem !important;
   }

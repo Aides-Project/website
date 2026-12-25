@@ -1,6 +1,6 @@
 ---
 import Page from '../../../layouts/Page.astro';
-import { bothPages, local, translate, formatDate, type Locale } from '../../../lib/i18n';
+import { language, bothPages, local, translate, formatDate, type Locale } from '../../../lib/i18n';
 import { entryLabel, presentation } from '../../../lib/marketplace';
 import { registry, requiresPreview } from '../../../lib/delivery';
 import { matchExample, category } from '../../../lib/examples';
@@ -98,7 +98,14 @@ const description = hasPreview
               Icon = demo?.icon || Box;
             const copy = presentation(item, locale);
             const kinds = [...new Set(item.entries.map((x) => x.kind))];
-            const searchable = [item.id, item.name, item.description, item.category, ...kinds];
+            const searchable = [
+              item.id,
+              item.name,
+              item.description,
+              item.category,
+              ...kinds,
+              ...copy.history.map(({ version }) => 'v' + version),
+            ];
             for (const language of ['en', 'zh'] as const) {
               const translated = presentation(item, language);
               searchable.push(
@@ -125,7 +132,7 @@ const description = hasPreview
                     <strong data-preview>{t('Preview', '预览')}</strong>
                   )}
                   <h2>{copy.name}</h2>
-                  <p>{demo?.summary || copy.description}</p>
+                  <p lang={language(copy.descriptionLang)}>{copy.description}</p>
                   {copy.accountNote && <p class="account-note">{copy.accountNote}</p>}
                   <span class="fine">{kinds.map((x) => entryLabel(x, locale)).join(' · ')}</span>
                 </div>
