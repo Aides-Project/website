@@ -314,7 +314,7 @@ test('presentation uses both signed channels, retains proven history and never g
   save('src/data/upcoming.json',draft)
   save('src/data/specifications.json',{commit:'a'.repeat(40)})
   const warnings=[]
-  let previous,snapshot,offline=false,about='Approved description',floor,body='First',released=false
+  let previous,snapshot,offline=false,about='Approved description',floor,body='First',released=false,missingCopy=false
   const load=async url=>{
     if(url.startsWith('https://registry.aides.dev/')){
       const response=registry.get(url.slice('https://registry.aides.dev/'.length))
@@ -323,7 +323,7 @@ test('presentation uses both signed channels, retains proven history and never g
     }
     if(url==='https://aides.dev/publication-content.json?digest='+previous?.content)return snapshot
     if(offline)throw Error('Offline')
-    if(url.endsWith('/notes.json'))return Buffer.from(JSON.stringify([{...draft,version:'1.0.0'},draft]))
+    if(url.endsWith('/notes.json'))return Buffer.from(JSON.stringify(missingCopy?[draft]:[{...draft,version:'1.0.0'},draft]))
     assert(!released && url.endsWith('/upcoming/1.0.1.json'))
     return Buffer.from(JSON.stringify(draft))
   }
@@ -401,6 +401,13 @@ test('presentation uses both signed channels, retains proven history and never g
   assert(!previous.candidate)
   assert.equal(JSON.parse(snapshot).notes.length,2)
   const complete=previous
+  missingCopy=true
+  await run()
+  assert.deepEqual(previous,complete)
+  const intact=snapshot
+  snapshot=Buffer.from('tampered')
+  await assert.rejects(run(),/Cannot replace missing presentation archive/)
+  snapshot=intact
   offline=true
   await run()
   assert.deepEqual(previous,complete)
@@ -477,4 +484,19 @@ test('public history confirms a missed activation, rejects an isolated snapshot 
   const offline=await checkpoints(cached,[current],{json:async()=>{throw Error('offline')}},load,keys,()=>{})
   assert.deepEqual(offline.cursors,cursors)
   assert.deepEqual(signedHistory(cached,[current,...offline.witnessed],assert.fail),entries)
+})
+
+
+test('large optional documents degrade to links without removing a verified withdrawal',async()=>{
+  const {boundedSnapshot}=await import('./sync-history.mjs')
+  const history=[{version:'1.0.0',withdrawn:true,url:'https://example.org/release',cached:'current',en:'x'.repeat(2048)}]
+  const content={notes:[],presentation:{writing:{history}},entries:[]}
+  const warnings=[]
+  const bytes=boundedSnapshot(content,text=>warnings.push(text),512)
+  assert(bytes.length<=512)
+  assert.equal(warnings.length,1)
+  assert.deepEqual(JSON.parse(bytes).presentation.writing.history,[{
+    version:'1.0.0',withdrawn:true,url:'https://example.org/release'
+  }])
+  assert.deepEqual(JSON.parse(bytes),content)
 })

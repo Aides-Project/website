@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { verify, packagePath, limit } from './upstream/registry.mts'
 import { metadata, feed, verifyDMG, verifyPair, maxDMG, base, compare, sha, version } from './upstream/mac.mjs'
 
-import { checkpoints, contentLimit, fingerprint, lastContent, markWithdrawals, previousCopy, signedHistory } from './sync-history.mjs'
+import { boundedSnapshot, checkpoints, fingerprint, lastContent, markWithdrawals, previousCopy, signedHistory } from './sync-history.mjs'
 import { chineseCopy } from './marketplace-copy.mjs'
 import { upcoming } from '../src/lib/upcoming.ts'
 import { supportsCatalog } from '../src/lib/compatibility.ts'
@@ -150,8 +150,12 @@ async function display({env,download,trusted,prior,record,local,releases,current
   }
   const fallback=cache?.notes??releases.notes
   try{
-    const notes=env.SYNC_NOTES==='true'?JSON.parse(await download(project,512*1024)):
-      releases.notes.filter(note=>!('original' in note)).map(({version,en,zh})=>({version,en,zh}))
+    const notes=env.SYNC_NOTES==='true'?JSON.parse(await download(project,512*1024)):[]
+    // A partial notes mirror must not discard a reviewed translation. Keep
+    // only copy here. appHistory checks each identity against current facts.
+    for(const {version,en,zh,original} of fallback){
+      if(original===undefined && !notes.some(note=>note.version===version))notes.push({version,en,zh})
+    }
     releases.notes=await appHistory(notes,api,{stable:releases.releases,previous:fallback})
   }catch(error){
     const version=error.message?.match(/\b\d+\.\d+\.\d+\b/)?.[0]
@@ -202,9 +206,9 @@ async function display({env,download,trusted,prior,record,local,releases,current
     warn('Could not refresh component copy. Using previously verified presentation.')
     local.presentation=ordered(previous)
   }
+  const bytes=boundedSnapshot({notes:releases.notes,presentation:local.presentation,
+    entries:ordered(entries),cursors:ordered(cursors)},warn)
   record.presentation=fingerprint(local.presentation)
-  const bytes=Buffer.from(JSON.stringify({notes:releases.notes,presentation:local.presentation,entries:ordered(entries),cursors:ordered(cursors)})+'\n')
-  assert(bytes.length<=contentLimit,'Presentation snapshot exceeds the public size limit')
   record.content=sha(bytes)
   return bytes
 }
