@@ -12,7 +12,7 @@ import { sha } from './upstream/mac.mjs';
 import { activationReceipts } from './upstream/publication-runs.mjs';
 import reviewed from './upstream/publications.json' with { type: 'json' };
 
-export const contentLimit = 16 * 1024 * 1024;
+const contentLimit = 16 * 1024 * 1024;
 export const fingerprint = (value) => sha(JSON.stringify(value));
 
 export async function lastContent(prior, download) {
@@ -216,4 +216,44 @@ export function previousCopy(catalog, prior) {
     if (!history.some((row) => same(row, current))) delete previous[current.id].readme;
   }
   return previous;
+}
+
+// Retain identities, release links, statuses and signed facts even when the
+// combined optional copy no longer fits the static asset budget. Discard
+// large excerpts first, and let the next reconciliation retry those files.
+export function boundedSnapshot(content, warn, limit = contentLimit) {
+  const encode = () => Buffer.from(JSON.stringify(content) + '\n');
+  const bytes = encode();
+  if (bytes.length <= limit) return bytes;
+  warn('Optional publication copy exceeds size budget. Retaining version facts and source links.');
+  const excerpts = [];
+  function optional(item, field, rows = []) {
+    if (!item[field]) return;
+    const size = Buffer.byteLength(JSON.stringify(item[field]));
+    excerpts.push({
+      size,
+      remove() {
+        if (field === 'original') item[field] = '';
+        else delete item[field];
+        for (const row of rows) delete row.cached;
+      },
+    });
+  }
+  for (const item of Object.values(content.presentation)) {
+    optional(item, 'readme', item.history);
+    for (const row of item.history) {
+      optional(row, 'en', [row]);
+      optional(row, 'zh', [row]);
+    }
+  }
+  for (const note of content.notes) optional(note, 'original');
+  let remaining = bytes.length;
+  for (const excerpt of excerpts.sort((a, b) => b.size - a.size)) {
+    if (remaining <= limit) break;
+    excerpt.remove();
+    remaining -= excerpt.size - 2;
+  }
+  const reduced = encode();
+  assert(reduced.length <= limit, 'Publication facts exceed the public size limit');
+  return reduced;
 }
