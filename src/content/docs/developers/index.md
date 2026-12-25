@@ -13,7 +13,7 @@ The [Marketplace](/marketplace) v2 catalog requires Aides 0.8.0 or later. Packag
 - [Read the package format](/developers/components) or inspect the [JSON Schema](/schemas/v1/component.json).
 - [Run the examples](/developers/examples) to compare a text-only Skill with a data-backed view.
 - [Test an OAuth v1 read](/developers/oauth) in a simulated workspace (development preview).
-- [Apple and Drive (0.8.1 development preview)](/developers/sources) covers the lookup template, system grants and attribution.
+- [Apple and Drive (0.8.1 host contracts)](/developers/sources) covers the lookup template, system grants and attribution.
 
 ## Ship independently
 

@@ -1,9 +1,9 @@
 ---
-title: 'Apple and Drive (preview)'
+title: 'Apple and Drive (0.8.1)'
 description: 'Test an offline Apple lookup and review host permissions, attribution and Drive service requirements.'
 ---
 
-**0.8.1 development preview.** Aides 0.8.0 supports the base [host v1 contract](/developers/reference). The optional capabilities here require compatible newer builds and packages. A template, signed package or successful test alone cannot enable a service. Check actual releases and the [official catalog](/marketplace) separately.
+**0.8.1 host contracts.** Aides 0.8.0 supports the base [host v1 contract](/developers/reference). These examples target the [0.8.1 release](/changelog/0.8.1) and compatible packages. Its public build lacks Google Drive sign-in, Apple Weather and Apple Music access. A template, signed package or successful test alone cannot enable a service. Check actual releases and the [official catalog](/marketplace) separately.
 
 ## Test a View offline
 
@@ -59,7 +59,7 @@ An identity can help select an account. Each installation, service and purpose s
 Use the [dedicated Drive declarations](https://github.com/Aides-Project/components/blob/f1d1bbafa0307138d68067121f5e02eb0ff8376d/specifications/v1/README.md#google-drive-services) for Google Drive. Generic [OAuth profiles](/developers/oauth) and sync folders cannot replace these routes. Negotiate `service:1` and `driveView:1`, plus `file:1` for local transfer. The paged OneDrive View also requires `driveView:1`. Older OneDrive declarations keep their original requirements.
 
 - **Manual View.** Use `googledrive` for explicitly authorized items. Check the selected root, revision and export format. A file selection alone cannot authorize uploads. Verify the destination after creating a copy.
-- **Agent.** Use `googledriveagent` for `find`, `details` and separately approved `extract` through the [Drive MCP server](https://developers.google.com/workspace/drive/api/guides/configure-mcp-server). Check [file eligibility](https://developers.google.com/workspace/drive/api/guides/drive-mcp-server-file-eligibility) and server confirmation. Restrict excerpts to a private local-model task. No training, shared cache, retrieval index, ordinary conversation history or cloud fallback.
+- **Agent.** Use `googledriveagent` for `find`, `details` and separately approved `extract` through the [Drive MCP server](https://developers.google.com/workspace/drive/api/guides/configure-mcp-server). Check [file eligibility](https://developers.google.com/workspace/drive/api/guides/drive-mcp-server-file-eligibility) and server confirmation. Restrict excerpts to a private task with a local MLX model on the host. No training, shared cache, retrieval index, ordinary conversation history or cloud fallback.
 
 Require separate approved Google projects, clients and grants with `openid` and `drive.file`. The Agent needs an AI client, Drive API and Drive MCP API. Review administrator policy, distribution, region, quotas and [retention terms](https://workspace.google.com/terms/ai-tools/). Keep technical information only for the task and at most 30 days from first receipt. Clear covered data and derivatives on disconnection or revocation. Leave unapproved routes unavailable.
 

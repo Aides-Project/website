@@ -20,7 +20,7 @@ Use the [connector schema](/schemas/v1/connector.json) for input, output, availa
 
 For a View that reads a single field from an account, try the [OAuth v1 example](/developers/oauth) (development preview).
 
-See [Apple and Drive (0.8.1 development preview)](/developers/sources) and check connectors against [Apple operations](/schemas/v1/apple.json), the [operation matrix](/schemas/v1/apple-matrix.json) and [Google Drive declarations](/schemas/v1/drive.json). Both host and client must support the added capabilities.
+See [Apple and Drive (0.8.1 host contracts)](/developers/sources) and check connectors against [Apple operations](/schemas/v1/apple.json), the [operation matrix](/schemas/v1/apple-matrix.json) and [Google Drive declarations](/schemas/v1/drive.json). Both host and client must support the added capabilities.
 
 ## Data and SDK
 

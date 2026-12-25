@@ -20,7 +20,7 @@ description: '定义操作、账户绑定、数据集和原生视图。'
 
 如需在视图中读取账户的单个字段，请试用 [OAuth v1 示例](/zh/developers/oauth)（开发预览）。
 
-查看[Apple 与网盘（0.8.1 开发预览）](/zh/developers/sources)，并结合 [Apple 操作](/schemas/v1/apple.json)、[操作限制](/schemas/v1/apple-matrix.json)和 [Google Drive 声明](/schemas/v1/drive.json)核对连接器。需要宿主和客户端分别协商新增能力。
+查看[Apple 与网盘（0.8.1 宿主契约）](/zh/developers/sources)，并结合 [Apple 操作](/schemas/v1/apple.json)、[操作限制](/schemas/v1/apple-matrix.json)和 [Google Drive 声明](/schemas/v1/drive.json)核对连接器。需要宿主和客户端分别协商新增能力。
 
 ## 数据与 SDK
 

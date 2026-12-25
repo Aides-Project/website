@@ -1,9 +1,9 @@
 ---
-title: 'Apple 与网盘（预览）'
+title: 'Apple 与网盘（0.8.1）'
 description: '离线验证 Apple 查词示例，核对宿主授权、来源归因和网盘服务接入条件。'
 ---
 
-**0.8.1 开发预览。** Aides 0.8.0 支持基础[宿主 v1 契约](/zh/developers/reference)。本页可选能力需要更新的兼容构建和组件包。单凭模板、签名包或测试通过都无法开通服务。请另行核对实际发布版本和[官方目录](/zh/marketplace)。
+**0.8.1 宿主契约。** Aides 0.8.0 支持基础[宿主 v1 契约](/zh/developers/reference)。本页示例面向 [0.8.1 正式版](/zh/changelog/0.8.1)和兼容的组件包。该公开构建未开通 Google 云端硬盘登录、Apple 天气和 Apple Music。单凭模板、签名包或测试通过都无法开通服务。请另行核对实际发布版本和[官方目录](/zh/marketplace)。
 
 ## 离线测试视图
 
@@ -59,7 +59,7 @@ node --test test/apple.test.mjs
 Google Drive 使用[专用网盘声明](https://github.com/Aides-Project/components/blob/f1d1bbafa0307138d68067121f5e02eb0ff8376d/specifications/v1/README.md#google-drive-services)。通用 [OAuth 配置](/zh/developers/oauth)和同步目录不能代替专用途径。协商 `service:1` 和 `driveView:1`，涉及本地传输时增加 `file:1`。支持分页的 OneDrive 视图也需要 `driveView:1`。旧版 OneDrive 声明沿用原要求。
 
 - **人工视图。** 使用 `googledrive` 处理明确授权的项目。核对所选根目录、修订和导出格式。只选择文件不授予上传权限。创建副本后核对目标。
-- **Agent。** 使用 `googledriveagent` 经 [Drive MCP 服务器](https://developers.google.com/workspace/drive/api/guides/configure-mcp-server)调用 `find`、`details` 和另行获批的 `extract`。检查[文件资格](https://developers.google.com/workspace/drive/api/guides/drive-mcp-server-file-eligibility)和服务端确认。摘录仅用于本次本地模型的私密任务。禁止用于训练、共享缓存、检索索引或普通聊天记录，不可回退到云端。
+- **Agent。** 使用 `googledriveagent` 经 [Drive MCP 服务器](https://developers.google.com/workspace/drive/api/guides/configure-mcp-server)调用 `find`、`details` 和另行获批的 `extract`。检查[文件资格](https://developers.google.com/workspace/drive/api/guides/drive-mcp-server-file-eligibility)和服务端确认。摘录仅用于本次在主机上使用本地 MLX 模型执行的私密任务。禁止用于训练、共享缓存、检索索引或普通聊天记录，不可回退到云端。
 
 两种用途分别使用获准的 Google 项目、客户端和授权，范围限定为 `openid` 和 `drive.file`。Agent 需要 AI 专用客户端、Drive API 和 Drive MCP API。核对管理员策略、分发、地区、配额及[保留条款](https://workspace.google.com/terms/ai-tools/)。技术信息仅按任务所需留存，自首次接收起最多 30 天。断开或撤权时清理受约束的数据和衍生资料。未经批准的入口保持不可用。
 
