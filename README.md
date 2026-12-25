@@ -26,7 +26,7 @@ pnpm format:check
 pnpm lint
 pnpm check
 pnpm test
-node --test scripts/sync-content.test.mjs
+node --test scripts/*.test.mjs
 AIDES_PREVIEW=1 pnpm build
 pnpm validate
 pnpm exec playwright install chromium webkit
@@ -44,19 +44,33 @@ Keep pending policy text, unconfirmed contact details and review artifacts outsi
 
 ## Where content comes from
 
-| Input                                                              | Owner                      | How the site uses it                                                                                                                                                         |
-| ------------------------------------------------------------------ | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Product and policy pages                                           | This repository            | Astro routes, shared navigation, translations and screenshots                                                                                                                |
-| User and developer guides                                          | This repository            | Starlight renders reviewed Markdown and MDX from `src/content/docs`                                                                                                          |
-| [Component contracts](https://github.com/Aides-Project/components) | Component maintainers      | Reviewed specification and schema snapshots. See [public inputs](scripts/upstream/README.md)                                                                                 |
-| macOS releases                                                     | Application maintainers    | Verify the release feed, DMG and checksums. Associate each version with bilingual notes. Historical GitHub notes can exist without a verified current download               |
-| Official components                                                | Central registry publisher | Verify the Ed25519 signature, snapshot, repository identities and package bytes before generating pages. Only a compatible application release enables links that open Aides |
+| Input                                                              | Owner                      | How the site uses it                                                                                                                                                     |
+| ------------------------------------------------------------------ | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Product and policy pages                                           | This repository            | Astro routes, shared navigation, translations and screenshots                                                                                                            |
+| User and developer guides                                          | This repository            | Starlight renders reviewed Markdown and MDX from `src/content/docs`                                                                                                      |
+| [Component contracts](https://github.com/Aides-Project/components) | Component maintainers      | Reviewed specification, parser and schema snapshots. See [public inputs](scripts/upstream/README.md)                                                                     |
+| Official catalog                                                   | Central registry publisher | Verify the signed index, matching snapshot and package bytes. Only current recommendations create Marketplace pages                                                      |
+| Component documentation                                            | Component maintainers      | Match repository identities, refresh GitHub About and read README and CHANGELOG sections at verified release commits                                                     |
+| App history                                                        | Application maintainers    | Combine public stable [GitHub Releases](https://github.com/Aides-Project/aides-app/releases) and verified distribution records. Group patches by major and minor version |
+| App delivery                                                       | Application publisher      | Verify the release feed, DMG and checksums separately. Only a compatible verified app release enables links that open Aides                                              |
 
 The production build reads validated public metadata. A clean development checkout can show empty states while the live deployment is populated. The site never connects to a workspace. A link to Aides carries only a short component ID. The host verifies the release and requires native confirmation. See [Contributing](CONTRIBUTING.md) before changing content, trust boundaries or screenshots.
 
+### Marketplace
+
+[Component authors](https://aides.dev/developers/publishing) maintain one English **About → Description** on GitHub. Editing it can refresh the summary between releases. The Chinese listing prefers the verified package translation. A missing About description falls back to the signed summary.
+
+[Marketplace history](scripts/market-history.mjs) reads the user sections of `README.md` at the current catalog commit. Each verified version gets its own `CHANGELOG.md` section at that version’s commit. A change on a development branch waits for the next normal release. The protected GitHub Release job reads the same section after public catalog verification. It uses the existing tag and uploads no package. The site can show the change before the GitHub Release link exists. Use `/marketplace/<id>#changelog` or `/zh/marketplace/<id>#vX.Y.Z` to check a listing. Installation always uses the current signed catalog.
+
+### App changelog
+
+[App history](scripts/app-history.mjs) reads every public, stable GitHub Release, including patches. It checks the tag, commit, date and original URL and merges verified versions from the software feed. The application publisher writes English and Simplified Chinese notes once per version in `distribution/notes.json` for the GitHub channel or `distribution/upcoming/<version>.json` for production delivery. Drafts, prereleases and preview text alone stay outside the published history. A manual GitHub release without translations can show cleaned original text. A changelog entry cannot switch the download channel.
+
 ## Deploy and recover
 
-The [validation workflow](.github/workflows/validate.yml) builds a separate no-index preview for branches and pull requests. Download the static preview artifact to inspect its contents. Keep preview output separate from production. The [publication workflow](.github/workflows/deploy.yml) validates changes on protected `main` and accepts manual runs and release notifications. It checks for changes twice an hour. Notifications trigger independent verification of public inputs.
+The [validation workflow](.github/workflows/validate.yml) builds a separate no-index preview for branches and pull requests. Download the static preview artifact to inspect its contents. Keep preview output separate from production. The [publication workflow](.github/workflows/deploy.yml) validates changes on protected `main` and accepts manual runs and release notifications. It checks for changes twice an hour. The `registry-published` and `macos-published` notifications trigger independent verification of public inputs.
+
+The workflow sets `SYNC_PRESENTATION=true` for [content reconciliation](scripts/sync-content.mjs). Its GitHub token has read access only. The digest in `/publication.json` covers the source revision, verified inputs and the display content in `/publication-content.json`. Identical inputs skip deployment. A failed refresh can reuse matching copy from a verified snapshot. Only the signed catalog decides which components remain listed. An optional documentation fetch must never delay a verified withdrawal.
 
 The dedicated Cloudflare Worker is `aides-website`. Static output lives in `dist/`. Only the production environment needs the site deployment token and account ID. DNS, software publishing and registry signing use separate permissions. Operators enable the matching `SYNC_NOTES`, `SYNC_REGISTRY` and `SYNC_RELEASES` variables when those endpoints are verified. Set `DEPLOY_ENABLED` only for the intended Worker. After the first verified deployment, `SITE_LIVE` enables comparison against the previous publication record.
 
@@ -70,7 +84,7 @@ On the first successful switch, `publication.json` retains the last v1 `registry
 
 For the live site the pinned CLI prepares the static build output. The publication job [stages a version](scripts/static-version.mjs) using [Cloudflare Direct Uploads](https://developers.cloudflare.com/workers/static-assets/direct-upload/) before assigning traffic. Deployment and version messages must match the previous publication digest. An unrecognized revision, a traffic split, an unexpected binding or a newer build stops publication. If staging succeeds but activation fails, inspect the staged version and the active publication before retrying. Keep production traffic on the last verified version until the discrepancy is resolved.
 
-1. For a missing update, inspect the latest workflow, compare the live `/publication.json` and the release artifact, and rerun the publication workflow from current main. A repeated notification for identical data should leave the Worker unchanged.
+1. For a missing update, inspect the latest workflow, compare both live publication files with the corresponding release artifact and inspect reconciliation warnings. Run `node scripts/check-publication.mjs dist` with `GITHUB_SHA` set to the actual 40-character site commit and the extracted files in `dist/`. Rerun the publication workflow from current main. A repeated notification for identical data should leave the Worker unchanged.
 2. For an upstream failure, keep the last good deployment. Verify public signatures, checksums, revision and timestamps before retrying. A withdrawn item must stay withdrawn. Resolve a damaged catalog by publishing a higher signed revision upstream.
 3. For a layout regression, revert the site change through a new commit and rebuild against current trusted inputs. If immediate rollback is needed, pause deployment and select a previously verified Worker version only after confirming that its active links and recorded revisions remain safe. Preserve the highest accepted software and catalog records. Recheck both languages, download links, component status and real 404 responses before resuming.
 4. Never replace historical DMGs, ZIPs or catalog snapshots to fix a site issue. Escalate release problems to the corresponding publisher.
