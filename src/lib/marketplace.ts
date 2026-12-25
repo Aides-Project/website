@@ -9,6 +9,7 @@ type Revision = Pick<Component, 'version' | 'commit' | 'minAidesVersion' | 'dige
     publishedAt?: string;
     url?: string;
     withdrawn?: boolean;
+    paused?: boolean;
   };
 type Publication = {
   description?: string;
@@ -48,21 +49,23 @@ export function presentation(item: Component, locale: Locale, source = data as M
       r.commit === commit &&
       r.digest === digest &&
       r.minAidesVersion === minAidesVersion &&
-      !r.withdrawn,
+      !r.withdrawn &&
+      !r.paused,
   )
     ? candidate
     : undefined;
   const history = (published?.history ?? [current]).map((revision) => {
-    const translated = locale === 'zh' && revision.zh?.trim();
+    const translated = locale === 'zh' && !revision.paused && revision.zh?.trim();
     const url = 'https://github.com/' + item.repository + '/releases/tag/v' + revision.version;
     return {
       version: revision.version,
       commit: revision.commit,
       minAidesVersion: revision.minAidesVersion,
       publishedAt: revision.publishedAt,
-      url: revision.url === url ? url : undefined,
+      url: !revision.paused && revision.url === url ? url : undefined,
       withdrawn: revision.withdrawn,
-      markdown: translated || revision.en?.trim(),
+      paused: revision.paused,
+      markdown: revision.paused ? undefined : translated || revision.en?.trim(),
       lang: translated ? ('zh' as const) : ('en' as const),
     };
   });
@@ -72,6 +75,7 @@ export function presentation(item: Component, locale: Locale, source = data as M
     descriptionLang: zh?.description ? ('zh' as const) : ('en' as const),
     accountNote: accountNote(item.capabilities, locale, item.id),
     sections: readmeSections(published?.readme, locale),
+    historyConflict: !!candidate && !published,
     history,
   };
 }

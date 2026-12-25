@@ -1,0 +1,121 @@
+---
+import PublishedMarkdown from './PublishedMarkdown.astro';
+import { formatDate, language, translate, type Locale } from '../lib/i18n';
+import type { presentation } from '../lib/marketplace';
+
+interface Props {
+  locale: Locale;
+  repository: string;
+  conflict: boolean;
+  history: ReturnType<typeof presentation>['history'];
+}
+
+const { locale, repository, history, conflict } = Astro.props;
+const t = translate(locale);
+---
+
+<section id="changelog">
+  <h2>{t('Changelog', '更新日志')}</h2>
+  {conflict && (
+    <p data-conflict>
+      {t(
+        'The version history differs from the official catalog. Check the current version in Aides.',
+        '历史记录与官方目录不一致，请在 Aides 内核对当前版本。',
+      )}
+    </p>
+  )}
+  {history.map((entry, index) => (
+    <details open={index === 0} data-version={entry.version}>
+      <summary>
+        <strong>v{entry.version}</strong>{' '}
+        {entry.withdrawn && <span data-withdrawn>{t('Withdrawn', '已撤回')}</span>}{' '}
+        {entry.paused && <span data-paused>{t('Paused', '已暂停')}</span>}{' '}
+        {entry.publishedAt && (
+          <time class="fine" datetime={entry.publishedAt}>
+            {formatDate(entry.publishedAt, locale)}
+          </time>
+        )}
+      </summary>
+      <!-- Fragment navigation reveals a closed details element, including without scripts. -->
+      <h3 id={'v' + entry.version}>
+        {t('Requires', '需要')} Aides {entry.minAidesVersion}+
+      </h3>
+      {entry.markdown ? (
+        <>
+          {entry.lang !== locale && <p class="fine">英文原文</p>}
+          <div lang={language(entry.lang)}>
+            <PublishedMarkdown
+              markdown={entry.markdown}
+              repository={repository}
+              commit={entry.commit}
+              file={entry.lang === 'zh' ? 'CHANGELOG.zh-Hans.md' : 'CHANGELOG.md'}
+            />
+          </div>
+        </>
+      ) : (
+        <p>{t('No release notes are available for this version.', '此版本暂无更新说明。')}</p>
+      )}
+      <div class="revision-links">
+        <a href={'#v' + entry.version}>
+          {t('Link to', '链接至')} v{entry.version}
+        </a>{' '}
+        {entry.url && (
+          <a data-release href={entry.url}>
+            GitHub Release ↗
+          </a>
+        )}
+      </div>
+    </details>
+  ))}
+</section>
+<style>
+  section > h2 {
+    margin-bottom: 1.25rem;
+  }
+  details {
+    font-variant-numeric: tabular-nums;
+    border-top: 1px solid var(--line);
+  }
+  summary {
+    padding: 0.85rem 0;
+    font-size: 1.15rem;
+  }
+  summary:hover {
+    color: var(--muted);
+  }
+  summary strong {
+    margin-inline: 0.35rem 0.65rem;
+  }
+  [data-paused],
+  [data-withdrawn] {
+    font-size: 0.93rem;
+    margin-right: 0.65rem;
+  }
+  details > h3 {
+    color: var(--muted);
+    font-size: 1rem;
+    font-weight: 500;
+    scroll-margin-top: 4rem;
+    margin-bottom: 0.65rem;
+  }
+  details:has(:target) summary strong {
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+  .revision-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem 1.25rem;
+    margin: 1rem 0 1.65rem;
+    font-size: 0.93rem;
+  }
+  @media (max-width: 28rem) {
+    time {
+      display: block;
+      margin: 0.2rem 0 0 1.55rem;
+    }
+    details > h3 {
+      scroll-margin-top: 6rem;
+    }
+  }
+</style>
