@@ -3,7 +3,7 @@ import Page from '../../../layouts/Page.astro';
 import Notes from '../../../components/Notes.astro';
 import Release from '../../../components/Release.astro';
 import { bothPages, local, translate, formatDate, org, type Locale } from '../../../lib/i18n';
-import { notes, releases, current, github, type Note } from '../../../lib/delivery';
+import { notes, releases, current, github, originalRelease, type Note } from '../../../lib/delivery';
 import { upcoming } from '../../../lib/upcoming';
 type Copy = Note | Pick<Note, 'version' | 'en' | 'zh'>;
 export function getStaticPaths() {
@@ -22,6 +22,7 @@ const t = translate(locale);
 const published = 'publishedAt' in note ? note : undefined;
 const title = 'Aides ' + note.version + (published ? '' : t(' preview', ' 更新预告'));
 const release = releases.find((r) => r.version === note.version);
+const original = published && originalRelease(published);
 ---
 
 <Page
@@ -33,17 +34,17 @@ const release = releases.find((r) => r.version === note.version);
     <a class="crumb" href={local('/changelog', locale)}>
       ← {t('Changelog', '更新日志')}
     </a>
-    <h1>{title}</h1>
+    <h1 data-pagefind-weight="10">{title}</h1>
     {published ? (
       <p>
         <time datetime={published.publishedAt}>{formatDate(published.publishedAt, locale)}</time> ·{' '}
-        <a
-          href={
-            org + '/aides-app/' + (published.tag ? 'tree/' + published.tag : 'commit/' + published.commit)
-          }
-        >
-          {t('Source', '源码')} ↗
-        </a>
+        <a href={org + '/aides-app/tree/' + published.commit}>{t('Source', '源码')} ↗</a>
+        {original && (
+          <>
+            {' '}
+            · <a href={original}>GitHub Release ↗</a>
+          </>
+        )}
       </p>
     ) : (
       <p class="sub" data-upcoming>
@@ -60,7 +61,7 @@ const release = releases.find((r) => r.version === note.version);
         <a class="textlink" href={local('/docs/permissions', locale)}>
           {t('Back up your workspace →', '备份工作区 →')}
         </a>
-        {release ? (
+        {release && (
           <>
             {release !== current && (
               <p>
@@ -72,18 +73,15 @@ const release = releases.find((r) => r.version === note.version);
             )}
             <Release release={release} />
           </>
-        ) : (
-          <p>
-            {t(
-              'For the original notes and files for this version, see ',
-              '查看此版本的原始说明和文件，请前往 ',
-            )}
-            <a href={org + '/aides-app/releases/tag/' + published.tag}>GitHub Releases · {note.version} ↗</a>
-          </p>
         )}
-        <a class="textlink" data-download href={github}>
-          {t('Download the latest Aides on GitHub ↗', '在 GitHub 下载最新版 Aides ↗')}
+        <a class="textlink" href={local('/download#history', locale)}>
+          {t('Download history →', '历史版本下载 →')}
         </a>
+        {(!release || release !== current) && (
+          <a class="textlink" data-download href={github}>
+            {t('Download the latest Aides on GitHub ↗', '在 GitHub 下载最新版 Aides ↗')}
+          </a>
+        )}
       </section>
     )}
   </article>

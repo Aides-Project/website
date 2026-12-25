@@ -1,15 +1,16 @@
 ---
 import Page from '../../../layouts/Page.astro';
+import ChevronDown from '@lucide/astro/icons/chevron-down';
 import Notes from '../../../components/Notes.astro';
 import { bothPages, local, translate, formatDate, type Locale } from '../../../lib/i18n';
-import { atLeast } from '../../../lib/compatibility';
-import { notes, versionPath, github } from '../../../lib/delivery';
+import { groupReleases, notes, versionPath, github, originalRelease } from '../../../lib/delivery';
 interface Props {
   locale: Locale;
 }
 export const getStaticPaths = bothPages;
 const { locale } = Astro.props;
 const t = translate(locale);
+const groups = groupReleases(notes);
 ---
 
 <Page
@@ -22,42 +23,126 @@ const t = translate(locale);
   <article class="reading bodypage">
     <h1>{t('Changelog', '更新日志')}</h1>
     <p class="sub">{t('What changed in Aides for Mac.', '了解 Mac 版 Aides 的变化。')}</p>
-    {!notes.some((note) => atLeast(note.version, '0.8.0')) && (
-      <section data-preview>
-        <h2>{t('Coming in Aides 0.8.0', 'Aides 0.8.0 更新预告')}</h2>
-        <p>
-          {t(
-            'The expanded Marketplace includes tools for documents, spreadsheets, email and more. These versions require Aides 0.8.0 or later. Until you update, use the catalog in your app to find compatible versions.',
-            '新版组件市场加入了文档、电子表格、邮件等工具。页面所列的组件版本需要 Aides 0.8.0 或更高版本。升级前，请在 App 内的组件目录中查找兼容版本。',
-          )}
-        </p>
-        <a class="textlink" href={local('/marketplace', locale)}>
-          {t('Browse components →', '浏览组件 →')}
-        </a>
-      </section>
+    {groups.length > 1 && (
+      <nav aria-label={t('Release series', '版本系列')} class="series-nav">
+        {groups.map(({ series }) => (
+          <a href={'#series-' + series}>{series}</a>
+        ))}
+      </nav>
     )}
-    {notes.map((note) => (
-      <section data-version={note.version}>
-        <h2>
-          <a href={local(versionPath(note.version), locale)}>Aides {note.version}</a>
-        </h2>
-        <p>
-          <time datetime={note.publishedAt}>{formatDate(note.publishedAt, locale)}</time>
+    {groups.map(({ series, versions }, index) => (
+      <div class="series" role="group" aria-labelledby={'series-' + series} data-series={series}>
+        <p class="series-title" id={'series-' + series}>
+          {t('Aides ' + series + ' series', 'Aides ' + series + ' 系列')}
         </p>
-        <Notes note={note} />
-      </section>
+        {versions.map((note, position) => {
+          const url = originalRelease(note);
+          return (
+            <section data-version={note.version} id={'v' + note.version}>
+              <h2>
+                <a href={local(versionPath(note.version), locale)}>Aides {note.version}</a>
+              </h2>
+              <details open={index === 0 && (position === 0 || note.version.endsWith('.0'))}>
+                <summary>
+                  <time datetime={note.publishedAt}>{formatDate(note.publishedAt, locale)}</time>
+                  <span>
+                    {t('Changes', '更新内容')} <ChevronDown aria-hidden="true" size={16} />
+                  </span>
+                </summary>
+                <!-- Pagefind sends readers to the full version page, even for older patches. -->
+                <div data-pagefind-ignore>
+                  <Notes note={note} />
+                  <div class="links">
+                    <a href={local(versionPath(note.version), locale)}>
+                      {t('Version details →', '版本详情 →')}
+                    </a>
+                    {url && <a href={url}>GitHub Release ↗</a>}
+                  </div>
+                </div>
+              </details>
+            </section>
+          );
+        })}
+      </div>
     ))}
     <section>
-      <h2>{t('Earlier releases', '早期版本')}</h2>
-      <p>
-        {t(
-          'Find the original releases, checksums and notes on GitHub.',
-          '前往 GitHub 查看原始发布、校验文件和更新说明。',
-        )}
-      </p>
+      <h2>{t('Release archive', '发布归档')}</h2>
+      <a href={local('/download#history', locale)} class="textlink">
+        {t('Download history →', '历史版本下载 →')}
+      </a>
       <a href={github.replace('/latest', '')} class="textlink">
         GitHub Releases ↗
       </a>
     </section>
   </article>
 </Page>
+<style>
+  .series-nav,
+  .links,
+  summary,
+  summary span {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .series-nav {
+    margin-top: 1.75rem;
+    gap: 0.4rem;
+  }
+  .series-nav a {
+    padding: 0.5rem 0.8rem;
+    text-decoration: none;
+    border-radius: 0.5rem;
+    border: 1px solid var(--line);
+    font-variant-numeric: tabular-nums;
+  }
+  .series-nav a:hover {
+    background: var(--hover);
+  }
+  .series {
+    margin-top: 3rem;
+  }
+  .series .series-title {
+    font-size: 0.9rem;
+    font-weight: 550;
+    margin-bottom: 0.7rem;
+  }
+  .series section {
+    margin: 0;
+    padding: 1.4rem 0 0.8rem;
+  }
+  .series h2 {
+    font-size: 1.4rem;
+  }
+  .series h2 a {
+    text-decoration: none;
+  }
+  .series h2 a:hover,
+  summary:hover span {
+    text-decoration: underline;
+  }
+  summary {
+    list-style: none;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    font-size: 0.94rem;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary time {
+    color: var(--muted);
+  }
+  summary span {
+    gap: 0.4rem;
+  }
+  details[open] summary svg {
+    transform: rotate(180deg);
+  }
+  .links {
+    gap: 0.75rem 1.5rem;
+    font-size: 0.95rem;
+    margin: 1.5rem 0 1rem;
+  }
+</style>

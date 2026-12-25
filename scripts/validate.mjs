@@ -168,23 +168,41 @@ for (const prefix of ['', '/zh']) {
   }
   const timeline = pages.get(prefix + '/changelog');
   const chronological = [...notes].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+  const groups = Map.groupBy(chronological, (note) => note.version.split('.').slice(0, 2).join('.'));
+  assert.deepEqual(
+    [...timeline.querySelectorAll('article [data-series]')].map((group) => group.getAttribute('data-series')),
+    [...groups.keys()],
+  );
+  assert(!timeline.querySelector('article [data-preview], article [data-upcoming]'));
   const sections = [...timeline.querySelectorAll('article section[data-version]')];
+  const grouped = [...groups.values()].flat();
   assert.deepEqual(
     sections.map((row) => row.getAttribute('data-version')),
-    chronological.map((note) => note.version),
+    grouped.map((note) => note.version),
   );
-  assert.equal(
-    Boolean(timeline.querySelector('article [data-preview]')),
-    !notes.some((note) => atLeast(note.version, '0.8.0')),
-  );
-  for (const [index, note] of chronological.entries()) {
+  for (const [index, note] of grouped.entries()) {
     const path = prefix + '/changelog/' + note.version;
     const section = sections[index];
+    const series = section.closest('[data-series]')?.getAttribute('data-series');
+    assert.equal(series, note.version.split('.').slice(0, 2).join('.'), path);
+    assert.equal(section.id, 'v' + note.version);
     assert.equal(section.querySelector('h2 a')?.getAttribute('href'), path);
     const detail = pages.get(path);
     assert(detail?.querySelector('article h1')?.textContent.includes(note.version), path);
+    assert(detail.querySelector('article a[href="' + prefix + '/download#history"]'), path);
+    const tag = 'https://github.com/Aides-Project/aides-app/releases/tag/' + note.tag;
+    const release = releases.find((r) => r.version === note.version);
+    if (note.url !== undefined) assert.equal(note.url, tag, path);
+    if (release && release.version !== latest)
+      assert(detail.querySelector('article a[href="' + release.downloadURL + '"]'), path);
     for (const scope of [section, detail.querySelector('article')]) {
       assert.equal(scope.querySelector('time')?.getAttribute('datetime'), note.publishedAt, path);
+      assert.deepEqual(
+        [...scope.querySelectorAll('a[href*="/releases/tag/"]')].map((a) => a.getAttribute('href')),
+        note.url || !release ? [tag] : [],
+        path,
+      );
+      assert.equal(scope.querySelector('.original')?.textContent.trim(), note.original || undefined, path);
       const changes = note[prefix ? 'zh' : 'en'];
       const items = ['added', 'improved', 'fixed', 'upgrade'].flatMap((key) => changes[key]);
       assert.deepEqual(
@@ -192,10 +210,6 @@ for (const prefix of ['', '/zh']) {
         items,
         path,
       );
-    }
-    if (!releases.some((r) => r.version === note.version)) {
-      const tag = 'https://github.com/Aides-Project/aides-app/releases/tag/' + note.tag;
-      assert(detail.querySelector('article a[href="' + tag + '"]'), path);
     }
   }
   if (draft) {

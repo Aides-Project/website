@@ -2,7 +2,7 @@
 import { localeOf, translate } from '../lib/i18n';
 import type { Note } from '../lib/delivery';
 interface Props {
-  note: Pick<Note, 'en' | 'zh'>;
+  note: Pick<Note, 'en' | 'zh' | 'original'>;
 }
 const { note } = Astro.props;
 const locale = localeOf(Astro.url.pathname);
@@ -15,20 +15,35 @@ const sections = {
 };
 ---
 
-{(Object.keys(sections) as Array<keyof typeof sections>).map((key) => {
-  const lines = note[locale][key];
-  return lines?.length ? (
-    <div class="changes">
-      <h3>{sections[key]}</h3>
-      <ul>
-        {lines.map((line) => (
-          <li>{line}</li>
-        ))}
-      </ul>
-    </div>
-  ) : null;
-})}
+{typeof note.original === 'string'
+  ? note.original && (
+      <div class="changes">
+        <h3>{t('Original release notes', '发布说明原文')}</h3>
+        <p class="original" dir="auto">
+          {note.original}
+        </p>
+      </div>
+    )
+  : (Object.keys(sections) as Array<keyof typeof sections>).map((key) => {
+      const lines = note[locale][key];
+      return lines?.length ? (
+        <div class="changes">
+          <h3>{sections[key]}</h3>
+          <ul>
+            {lines.map((line) => (
+              <li>{line}</li>
+            ))}
+          </ul>
+        </div>
+      ) : null;
+    })}
 <style>
+  .changes {
+    overflow-wrap: anywhere;
+  }
+  .original {
+    white-space: pre-wrap;
+  }
   .changes h3 {
     margin-top: 1.8rem;
     font-size: 1.1rem;

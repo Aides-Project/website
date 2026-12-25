@@ -5,6 +5,8 @@ const source: { notes: Note[]; latest: string | null } = JSON.parse(
   readFileSync('src/data/releases.json', 'utf8'),
 );
 const notes = [...source.notes].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+const groups = Map.groupBy(notes, ({ version }) => version.split('.').slice(0, 2).join('.'));
+const bySeries = [...groups.values()].flat();
 const github = 'https://github.com/Aides-Project/aides-app/releases/latest';
 
 for (const prefix of ['', '/zh']) {
@@ -28,10 +30,63 @@ for (const prefix of ['', '/zh']) {
     }
     await expect(page.locator('article section[data-version]')).toHaveCount(notes.length);
     await expect(page.locator('article section[data-version] h2')).toHaveText(
-      notes.map((note) => 'Aides ' + note.version),
+      bySeries.map((note) => 'Aides ' + note.version),
     );
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   });
+}
+
+if (notes.length) {
+  for (const prefix of ['', '/zh']) {
+    const locale = prefix || 'en';
+    const patch = bySeries.findLast(({ version }) => !version.endsWith('.0')) ?? bySeries.at(-1)!;
+    const path = prefix + '/changelog/' + patch.version;
+    test('find an older version and switch languages ' + locale, async ({ page }) => {
+      await page.goto(prefix + '/changelog');
+      await page.emulateMedia({ colorScheme: prefix ? 'dark' : 'light' });
+      await page.keyboard.press('Control+k');
+      await page.locator('#search input').fill('Aides ' + patch.version);
+      const match = page.locator('#results a[href="' + path + '"]');
+      await expect(match).toBeVisible();
+      await match.focus();
+      await page.keyboard.press('Enter');
+      await expect(page).toHaveURL(path);
+      await expect(page.locator('article h1')).toHaveText('Aides ' + patch.version);
+      await page.locator('.mast .language').click();
+      await expect(page).toHaveURL((prefix ? '' : '/zh') + '/changelog/' + patch.version);
+      await expect(page.locator('article time')).toHaveAttribute('datetime', patch.publishedAt);
+    });
+
+    test.describe('without scripts ' + locale, () => {
+      test.use({ javaScriptEnabled: false });
+      test('browse each series and open the oldest version with the keyboard', async ({ page }) => {
+        await page.goto(prefix + '/changelog');
+        const rows = page.locator('article [data-version]');
+        await expect(rows.first().locator('details')).toHaveJSProperty('open', true);
+        if (groups.size > 1) {
+          const target = page.locator('.series-nav a').last();
+          await target.focus();
+          await page.keyboard.press('Enter');
+          expect(new URL(page.url()).hash).toBe('#series-' + [...groups.keys()].at(-1));
+          await expect(rows.last().locator('details')).toHaveJSProperty('open', false);
+          await rows.last().locator('summary').focus();
+          await page.keyboard.press('Enter');
+          await expect(rows.last().locator('details')).toHaveJSProperty('open', true);
+        }
+        for (const width of [320, 390, 768, 1440]) {
+          await page.setViewportSize({ width, height: 850 });
+          expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+        }
+        const last = bySeries.at(-1)!;
+        await rows.last().locator('h2 a').focus();
+        await page.keyboard.press('Enter');
+        await expect(page).toHaveURL(prefix + '/changelog/' + last.version);
+        if (last.url) await expect(page.locator('article a[href="' + last.url + '"]')).toBeVisible();
+        await page.locator('article a[href$="/download#history"]').click();
+        await expect(page).toHaveURL(prefix + '/download#history');
+      });
+    });
+  }
 }
 
 import { upcoming } from '../../src/lib/upcoming';

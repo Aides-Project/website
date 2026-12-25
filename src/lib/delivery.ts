@@ -17,10 +17,14 @@ export type Release = {
   releaseNotesURL: string;
 };
 export type Changes = Record<'added' | 'improved' | 'fixed' | 'upgrade', string[]>;
-export type Note = { version: string; tag: string; commit: string; publishedAt: string } & Record<
-  Locale,
-  Changes
->;
+export type Note = {
+  version: string;
+  tag: string;
+  commit: string;
+  publishedAt: string;
+  url?: string;
+  original?: string;
+} & Record<Locale, Changes>;
 export type Operation = {
   connector: string;
   operation: string;
@@ -62,6 +66,15 @@ export const releases: Release[] = source.releases;
 export const notes: Note[] = [...(source.notes as Note[])].sort((a, b) =>
   b.publishedAt.localeCompare(a.publishedAt),
 );
+// Keep the download archive chronological. In the changelog a late patch
+// still belongs to its original major.minor series.
+export function groupReleases<T extends { version: string }>(history: T[]) {
+  return Array.from(
+    Map.groupBy(history, ({ version }) => version.slice(0, version.lastIndexOf('.'))),
+    ([series, versions]) => ({ series, versions }),
+  );
+}
+
 export const current = releases.find((r) => r.version === source.latest);
 export const { catalog: registry, installEnabled } = catalog as Publication;
 // The verified feed can be disabled for GitHub releases. Historical notes
@@ -94,4 +107,16 @@ export const download = '/download';
 export const github = 'https://github.com/Aides-Project/aides-app/releases/latest';
 export function versionPath(version: string) {
   return '/changelog/' + version;
+}
+
+// Older offline snapshots predate the URL field. A verified feed entry alone
+// does not establish that a corresponding GitHub release exists.
+export function originalRelease(
+  note: Pick<Note, 'version' | 'tag' | 'url'>,
+  verified: Pick<Release, 'version'>[] = releases,
+) {
+  if (!/^\d+\.\d+\.\d+$/.test(note.version) || ![note.version, 'v' + note.version].includes(note.tag)) return;
+  const expected = 'https://github.com/Aides-Project/aides-app/releases/tag/' + note.tag;
+  if (note.url !== undefined) return note.url === expected ? note.url : undefined;
+  if (!verified.some(({ version }) => version === note.version)) return expected;
 }
