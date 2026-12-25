@@ -20,7 +20,7 @@ jobs:
           pnpm lint
           pnpm check
           pnpm test
-          node --test scripts/sync-content.test.mjs
+          node --test scripts/*.test.mjs
       - name: Build a separate, non-indexable preview
         env:
           AIDES_PREVIEW: '1'

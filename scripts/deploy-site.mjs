@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';
+import { checkPublication } from './check-publication.mjs';
 
 const {
   CLOUDFLARE_ACCOUNT_ID: account,
@@ -7,7 +8,12 @@ const {
   INITIAL_WORKER_VERSION: initial,
   SITE_LIVE: live,
 } = process.env;
+assert.equal(process.env.GITHUB_REPOSITORY_ID, '1500348409');
+assert.equal(process.env.GITHUB_REF, 'refs/heads/main');
+assert.equal(process.env.GITHUB_REF_PROTECTED, 'true');
 assert(/^[0-9a-f]{32}$/.test(account) && token);
+const release = checkPublication('dist');
+assert.equal(release.digest, checkPublication('public').digest);
 const args = ['exec', 'cf', 'deploy', 'dist'];
 // A single-Worker token requires an existing Worker. Adopt only the empty,
 // unbound reservation approved by an operator, never an existing traffic split.
@@ -47,7 +53,7 @@ if (initial && live !== 'true') {
 }
 if (live === 'true') {
   const { publishStatic } = await import('./static-version.mjs');
-  await publishStatic(account, token);
+  await publishStatic(account, token, release.digest);
 } else {
   execFileSync('pnpm', args, { stdio: 'inherit' });
 }
