@@ -1,0 +1,39 @@
+---
+import { renderMarkdown } from '../../scripts/published-markdown.mjs';
+
+interface Props {
+  markdown: string;
+  repository: string;
+  commit: string;
+  file?: string;
+}
+
+const { markdown, repository, commit, file } = Astro.props;
+const content = renderMarkdown(markdown, { repository, commit, file });
+---
+
+{content && <div class="published-markdown" set:html={content} />}
+
+<style>
+  .published-markdown {
+    overflow-wrap: anywhere;
+  }
+  .published-markdown :global(pre) {
+    white-space: pre-wrap;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 0.5rem;
+    padding: 0.75rem;
+  }
+  .published-markdown :global(blockquote) {
+    margin-inline: 0;
+    padding-inline-start: 1rem;
+    border-inline-start: 2px solid var(--line);
+  }
+  .published-markdown :global(:is(ol, ul)) {
+    padding-inline-start: 1.4em;
+  }
+  .published-markdown :global(li > p:only-child) {
+    margin-block: 0;
+  }
+</style>

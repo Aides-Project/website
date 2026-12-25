@@ -25,6 +25,7 @@
     "@astrojs/starlight": "0.43.3",
     "@lucide/astro": "1.94.0",
     "astro": "7.5.2",
+    "mdast-util-from-markdown": "2.1.0",
     "sharp": "0.35.6"
   },
   "devDependencies": {
