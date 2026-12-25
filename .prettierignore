@@ -16,3 +16,5 @@ tests/registry-channels.json
 scripts/upstream/
 cloudflare.config.ts
 tests/release-vectors.json
+public/component-center/
+.center-art-cache/

@@ -11,3 +11,5 @@ coverage/
 .previous.json
 public/publication.json
 public/publication-content.json
+public/component-center/
+.center-art-cache/

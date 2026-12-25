@@ -1,3 +1,4 @@
+import { checkCenter } from './check-center.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -30,6 +31,7 @@ export function checkPublication(folder, commit = process.env.GITHUB_SHA) {
   );
   assert.equal(record.notes, digest(notes), 'Application history differs');
   assert.equal(record.presentation, digest(presentation), 'Marketplace history differs');
+  if (record.center) checkCenter(folder, record.center, entries);
   return record;
 }
 

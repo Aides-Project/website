@@ -222,10 +222,15 @@ async function present(current, entries, previous, repos, api, warn) {
   };
 }
 
-export async function marketHistory(catalog, api, { entries = [], previous = {}, warn = console.warn } = {}) {
+export async function marketHistory(
+  catalog,
+  api,
+  { entries = [], previous = {}, warn = console.warn, onRepositories } = {},
+) {
   const current = catalog?.entries ?? [];
   if (!current.length) return {};
   const repos = await list(api, '/orgs/' + org + '/repos?type=public', warn);
+  onRepositories?.(repos);
   const jobs = current.entries();
   const results = [];
   // Bound request concurrency across repositories and preserve catalog order

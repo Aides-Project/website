@@ -6,6 +6,8 @@ import { verify, packagePath, limit } from './upstream/registry.mts'
 import { metadata, feed, verifyDMG, verifyPair, maxDMG, base, compare, sha, version } from './upstream/mac.mjs'
 
 import { boundedSnapshot, checkpoints, fingerprint, lastContent, markWithdrawals, previousCopy, signedHistory } from './sync-history.mjs'
+import { checkCenter } from './check-center.mjs'
+import { buildCenter } from './component-center.mjs'
 import { chineseCopy } from './marketplace-copy.mjs'
 import { upcoming } from '../src/lib/upcoming.ts'
 import { supportsCatalog } from '../src/lib/compatibility.ts'
@@ -200,14 +202,24 @@ async function display({env,download,trusted,prior,record,local,releases,current
     warn('Could not check registration status. Preserving recorded withdrawals.')
   }
   const previous=previousCopy(local.catalog,cache)
+  let repositories
   try{
-    local.presentation=ordered(await marketHistory(local.catalog,api,{entries,previous,warn}))
+    local.presentation=ordered(await marketHistory(local.catalog,api,{entries,previous,warn,onRepositories:list=>{repositories=list}}))
   }catch{
     warn('Could not refresh component copy. Using previously verified presentation.')
     local.presentation=ordered(previous)
   }
   const bytes=boundedSnapshot({notes:releases.notes,presentation:local.presentation,
     entries:ordered(entries),cursors:ordered(cursors)},warn)
+  // The exact same approved content and signed recommendation drive both
+  // languages and the static pages. A withdrawal must survive art failures.
+  try {
+    record.center=await buildCenter(local,'public',{repositories,onWarning:warn})
+    checkCenter('public',record.center,entries)
+  } catch {
+    warn('Component Center presentation unavailable. Publishing signed recommendations alone.')
+    record.center=await buildCenter({},'public',{onWarning:warn})
+  }
   record.presentation=fingerprint(local.presentation)
   record.content=sha(bytes)
   return bytes

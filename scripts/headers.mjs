@@ -71,6 +71,12 @@ writeFileSync(
 ${process.env.AIDES_PREVIEW === '1' ? '  X-Robots-Tag: noindex, nofollow\n' : ''}/_astro/*
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
+/component-center/v1/assets/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable, no-transform
+/component-center/v1/details/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable, no-transform
 `,
 );
 if (process.env.AIDES_PREVIEW === '1') writeFileSync('dist/robots.txt', 'User-agent: *\nDisallow: /\n');

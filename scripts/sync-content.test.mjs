@@ -371,6 +371,18 @@ test('presentation uses both signed channels, retains proven history and never g
     snapshot=readFileSync('public/publication-content.json')
     const data=read('src/data/registry.json')
     assert.equal(record.content,sha(snapshot))
+    for(const locale of ['en','zh']){
+      const file='public/component-center/v1/'+locale+'/index.json'
+      assert.equal(record.center[locale],sha(readFileSync(file)))
+      const projected=read(file)
+      assert.deepEqual(projected.entries.map(i=>i.id),data.catalog.entries.map(i=>i.id))
+      for(const item of projected.entries){
+        const detail=read('public'+item.detail.path)
+        assert.equal(detail.locale,locale)
+        assert.equal(detail.digest,item.digest)
+        assert(!detail.history.some(r=>data.presentation[item.id].history.some(h=>h.version===r.version&&h.withdrawn)))
+      }
+    }
     assert.equal(record.notes,sha(JSON.stringify(read('src/data/releases.json').notes)))
     assert.equal(record.presentation,sha(JSON.stringify(data.presentation)))
     assert.deepEqual(JSON.parse(snapshot).presentation,data.presentation)

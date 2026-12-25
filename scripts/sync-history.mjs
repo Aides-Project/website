@@ -208,7 +208,7 @@ export function previousCopy(catalog, prior) {
     if (!copy) continue;
     const history = copy.history.filter((row) =>
       prior.entries.some(
-        (entry) => entry.id === current.id && entry.repositoryID === current.repositoryID && same(entry, row),
+        (entry) => entry.id === current.id && entry.ownerID === current.ownerID && entry.repository === current.repository && entry.repositoryID === current.repositoryID && same(entry, row),
       ),
     );
     if (!history.length) continue;

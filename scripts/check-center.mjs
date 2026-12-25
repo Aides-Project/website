@@ -1,5 +1,5 @@
 // Run against public/, dist/ and the exact Worker version before activation.
-// The deployment record authenticates both indexes and, transitively, every
+// The deployment record covers both indexes and, transitively, every
 // referenced byte. Nothing here grants an installation or updates a registry.
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, lstatSync } from 'node:fs';
