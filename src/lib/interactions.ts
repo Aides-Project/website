@@ -152,7 +152,8 @@ async function copyFrom(button: HTMLButtonElement, value: string) {
     }, 1800);
   }
 }
-document.querySelectorAll('pre').forEach((pre) => {
+// Keep site-owned copy controls off untrusted repository examples.
+document.querySelectorAll('pre:not(.published-markdown pre)').forEach((pre) => {
   const block = document.createElement('div'),
     copy = document.createElement('button');
   block.className = 'code-block';
