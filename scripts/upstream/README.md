@@ -34,3 +34,22 @@ Release test vectors come from the app's distribution directory.
 mac.mjs mirrors the app publisher's reviewed artifacts.mjs in scripts/macos/deliver.
 The updater key matches the verified 0.5.0 client. New release notes come from
 distribution/notes.json in the public application repository.
+
+## Component publication text
+
+`publication.mjs` mirrors the reviewed `cli/lib/publication.mjs` from
+Aides-Project/components, independently of the catalog verifier. Its SHA-256
+is `eb50acdcc5e131058d48b124f2f22a1bd78b4936e6f80ba51bd81ad3c6f8ad37`.
+Verify the file against a reviewed public components revision before deploying.
+From a checkout of the website, set `COMPONENTS` to a clean checkout of the
+public components repository and `REV` to the full reviewed Git commit.
+
+```sh
+git -C "$COMPONENTS" show "$REV:cli/lib/publication.mjs" | cmp - scripts/upstream/publication.mjs
+node --test scripts/market-history.test.mjs
+```
+
+Review parser changes separately before updating the mirror and digest. Keep
+the CommonMark and link restrictions in the website. Invalidate cached excerpts
+when changing the extraction rules. Never fetch or execute upstream modules
+during a site build.
