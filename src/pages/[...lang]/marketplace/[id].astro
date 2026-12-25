@@ -15,7 +15,9 @@ import {
   type Component,
 } from '../../../lib/delivery';
 import { matchExample, category } from '../../../lib/examples';
-import Box from '@lucide/astro/icons/box';
+import { centerFor } from '../../../lib/component-center';
+import ComponentGlyph from '../../../components/ComponentGlyph.astro';
+import ComponentExample from '../../../components/ComponentExample.astro';
 import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
 export function getStaticPaths() {
   return bothPages().flatMap((p) =>
@@ -32,7 +34,7 @@ interface Props {
 const { locale, item } = Astro.props;
 const t = translate(locale);
 const demo = matchExample(item, locale);
-const Icon = demo?.icon || Box;
+const story = centerFor(locale)(item);
 const effect: Record<string, string> = {
   read: t('read', '读取'),
   create: t('create', '创建'),
@@ -65,7 +67,7 @@ const hostOperations = item.capabilities.some((op) => op.adapter === 'host');
       {category(item.category, locale)} · {item.version}
     </div>
     <h1>
-      <Icon size={38} /> {copy.name}
+      <ComponentGlyph image={story?.icon} large /> {copy.name}
     </h1>
     <p class="sub" lang={language(copy.descriptionLang)}>
       {description}
@@ -130,6 +132,7 @@ const hostOperations = item.capabilities.some((op) => op.adapter === 'host');
         )}
       </p>
     )}
+    {story && <ComponentExample story={story} locale={locale} />}
     <section id="readme">
       <h2>{t('Guide', '使用说明')}</h2>
       <p class="fine">

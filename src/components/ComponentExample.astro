@@ -1,0 +1,117 @@
+---
+import type { CenterStory } from '../lib/component-center';
+import { translate, type Locale } from '../lib/i18n';
+
+interface Props {
+  story: CenterStory;
+  locale: Locale;
+}
+const {
+  story: { example, banner },
+  locale,
+} = Astro.props;
+const t = translate(locale);
+---
+
+{(example || banner) && (
+  <div class="example">
+    <div class:list={['paper', { illustrated: !!banner }]}>
+      {banner && <span class="scene-art" aria-hidden="true" style={{ backgroundImage: banner }} />}
+      {example && (
+        <div class="question">
+          <span>{t('Example', '示例')}</span>
+          <h2>{example.question}</h2>
+        </div>
+      )}
+    </div>
+    {example && <p>{example.result}</p>}
+    {!!example?.samples.length && (
+      <ul aria-label={t('Sample results', '示例结果')}>
+        {example.samples.map(({ label, value }) => (
+          <li>
+            <span>{label}</span>
+            <strong>{value}</strong>
+          </li>
+        ))}
+      </ul>
+    )}
+  </div>
+)}
+
+<style>
+  .example {
+    margin-block: 2rem;
+  }
+  .paper {
+    display: grid;
+    align-items: center;
+    overflow: hidden;
+    border-radius: 1rem;
+  }
+  .illustrated {
+    background: #f8eddb;
+    color: #242321;
+  }
+  .scene-art {
+    grid-area: 1 / 1;
+    width: 100%;
+    aspect-ratio: 7 / 2;
+    background-size: contain;
+    background-repeat: no-repeat;
+  }
+  .illustrated .question {
+    grid-area: 1 / 1;
+    z-index: 1;
+    width: 48%;
+    align-content: center;
+    height: 100%;
+    padding: 1.5rem 2.25rem 1.5rem 1.75rem;
+    background: linear-gradient(90deg, #f8eddb00, #f8eddbed 87%, #f8eddb00);
+  }
+  .question span {
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+  .example .question h2 {
+    margin: 0.35rem 0 0;
+    font-size: clamp(1.25rem, 3vw, 1.5rem);
+    text-wrap: balance;
+  }
+  .example p {
+    margin-top: 1rem;
+  }
+  .example ul {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 5rem), 1fr));
+    gap: 0.75rem;
+    padding: 0;
+    margin: 1rem 0 0;
+  }
+  .example li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+    padding: 0.75rem 1rem;
+    font-variant-numeric: tabular-nums;
+  }
+  @media (max-width: 42rem) {
+    .example li {
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 0.65rem 0.25rem;
+      font-size: 0.93rem;
+    }
+    .illustrated .question {
+      grid-area: 2 / 1;
+      width: auto;
+      padding: 1rem 1.25rem 1.25rem;
+      background: none;
+    }
+  }
+</style>

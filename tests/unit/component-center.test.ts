@@ -1,0 +1,127 @@
+import { createHash } from 'node:crypto';
+import sharp from 'sharp';
+import { expect, it } from 'vitest';
+import type { Component } from '../../src/lib/delivery';
+import { centerFor } from '../../src/lib/component-center';
+
+const item: Component = {
+  id: 'sample',
+  name: 'Sample',
+  description: 'Signed description',
+  category: 'knowledge',
+  ownerID: 368857922,
+  repositoryID: 123,
+  repository: 'Aides-Project/comp-sample',
+  version: '1.0.0',
+  minAidesVersion: '0.8.0',
+  commit: 'c'.repeat(40),
+  digest: 'b'.repeat(64),
+  filename: 'sample.zip',
+  size: 42,
+  entries: [],
+  capabilities: [],
+};
+const root = '/component-center/v1/';
+
+async function fixture() {
+  const files = new Map<string, Buffer>();
+  const attach = (data: Buffer, image = true) => {
+    const sha256 = createHash('sha256').update(data).digest('hex');
+    const path = root + (image ? 'assets/' + sha256 + '.png' : 'details/' + sha256 + '.json');
+    files.set(path, data);
+    return { path, sha256, bytes: data.length };
+  };
+  const variant = async (width: number, height: number, scale = 1) => {
+    const png = await sharp({ create: { width, height, channels: 3, background: '#efeee2' } })
+      .png()
+      .toBuffer();
+    return { width, height, scale, ...attach(png) };
+  };
+  const details = (changes = {}) =>
+    attach(
+      Buffer.from(
+        JSON.stringify({
+          ...item,
+          schemaVersion: 1,
+          locale: 'en',
+          question: 'What changed?',
+          result: 'Two items.',
+          ...changes,
+        }),
+      ),
+      false,
+    );
+  const color = [await variant(72, 72), await variant(144, 144, 2)];
+  const banner = [await variant(896, 256)];
+  const entry = { ...item, assets: { color, banner }, detail: details(), keywords: ['search'] };
+  const index = { schemaVersion: 1, locale: 'en', entries: [entry] };
+  const read = (path: string) => {
+    if (path === root + 'en/index.json') return Buffer.from(JSON.stringify(index));
+    const data = files.get(path);
+    if (!data) throw new Error('unavailable');
+    return data;
+  };
+  return { files, attach, entry, color, banner, index, details, read };
+}
+
+it('projects only static illustrations, examples and keywords for the signed recommendation', async () => {
+  const { read, color, banner } = await fixture();
+  const story = centerFor('en', read)(item)!;
+  expect(story.icon).toContain(color[0].path);
+  expect(story.icon).toContain(color[1].path);
+  expect(story.banner).toContain(banner[0].path);
+  expect(story.example?.question).toBe('What changed?');
+  expect(story.keywords).toEqual(['search']);
+  expect(Object.keys(story).sort()).toEqual(['banner', 'example', 'icon', 'keywords']);
+});
+
+it('rejects a fork, a changed release, ambiguous IDs and stale locales', async () => {
+  const { read, index, entry } = await fixture();
+  const lookup = centerFor('en', read);
+  for (const changed of [
+    { id: 'pending' },
+    { repository: 'other/comp-sample' },
+    { ownerID: 1 },
+    { repositoryID: 2 },
+    { version: '1.0.1' },
+    { minAidesVersion: '0.8.1' },
+    { digest: 'd'.repeat(64) },
+    { commit: '0'.repeat(40) },
+  ])
+    expect(lookup({ ...item, ...changed })).toBeUndefined();
+  index.entries.push(entry);
+  expect(centerFor('en', read)(item)).toBeUndefined();
+  index.entries.pop();
+  index.locale = 'zh';
+  expect(centerFor('en', read)(item)).toBeUndefined();
+  expect(centerFor('zh', read)(item)).toBeUndefined();
+  index.locale = 'en';
+  index.schemaVersion++;
+  expect(centerFor('en', read)(item)).toBeUndefined();
+  expect(centerFor('en', () => Buffer.from('invalid'))(item)).toBeUndefined();
+});
+
+it('isolates stale or broken details and ignores external and mismatched images', async () => {
+  const { read, files, entry, details, color, banner, attach } = await fixture();
+  const story = () => centerFor('en', read)(item)!;
+  for (const change of [{ digest: 'f'.repeat(64) }, { locale: 'zh' }, { repositoryID: 2 }]) {
+    entry.detail = details(change);
+    expect(story().example).toBeUndefined();
+    expect(story().icon).toContain(color[0].path);
+  }
+  entry.detail = details();
+  files.delete(color[0].path);
+  expect(story().icon).toContain(color[1].path);
+  color[1].path = 'https://example.org' + color[1].path;
+  files.set(banner[0].path, Buffer.alloc(banner[0].bytes));
+  expect(story().icon).toBeUndefined();
+  expect(story().banner).toBeUndefined();
+  expect(story().example?.result).toBe('Two items.');
+  Object.assign(color[0], attach(Buffer.from('<svg onload="alert(1)"/>')));
+  expect(story().icon).toBeUndefined();
+  color[1].path = root + 'assets/' + color[1].sha256 + '.png';
+  color[1].width++;
+  expect(story().icon).toBeUndefined();
+  files.set(entry.detail.path, Buffer.alloc(entry.detail.bytes));
+  expect(story().example).toBeUndefined();
+});
