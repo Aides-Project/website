@@ -17,8 +17,8 @@ const t = translate(locale);
 const href = (path: string) => local(path, locale);
 const title = t('Start with a conversation.', '从一次对话开始。');
 const description = t(
-  'Think through an idea, edit a draft or plan your next step. Add components when you need more from Aides.',
-  '和 Aides 一起梳理想法、修改文字、安排下一步。需要更多功能时，再添加组件。',
+  'Aides is an AI workspace for Mac. Think through an idea, edit a draft or plan your next step. Add components as you go.',
+  'Aides 是 Mac 上的 AI 工作区。梳理想法、修改文字、安排下一步，需要时再添加组件。',
 );
 const components = examples(locale).map((example) => {
   const official = registry?.entries.some((entry) => matchExample(entry, locale)?.id === example.id);
@@ -147,8 +147,8 @@ const links = [
       <div>
         <p>
           {t(
-            'Bind specific resources to an Area. Review the destination before you approve an action. External services may receive data as part of that action.',
-            '按领域绑定具体资源，批准操作前核对目标。外部服务可能会收到操作所需的数据。',
+            'Choose which accounts and files an Area can use. Even with a local model, a service can receive a search query or the contents of a comment you approve.',
+            '按领域选择可用的账户和文件。即使用本地模型，外部服务也可能收到搜索词或你批准发布的评论内容。',
           )}
         </p>
         <a class="textlink" href={href('/privacy')}>

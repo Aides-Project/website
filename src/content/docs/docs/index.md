@@ -16,7 +16,7 @@ Aides runs on a Mac. You can chat straight from **Home**, then give each project
 - [Areas and projects](/docs/areas) shows how to group chats and arrange your dashboard.
 - [Components](/docs/components) explains how to install a package and connect one resource at a time.
 - [Permissions and operation receipts](/docs/permissions) covers approvals, uncertain results and backups.
-- [Accounts and sources (0.8.1 preview)](/docs/sources) covers connections, the target Mac and saving a file copy.
+- [Accounts and sources (0.8.1)](/docs/sources) covers connections, the target Mac and saving a file copy.
 
 ## Work from another Mac
 

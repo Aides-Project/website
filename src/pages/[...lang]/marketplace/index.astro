@@ -158,10 +158,19 @@ const description = hasPreview
       <h2>{t('Connect a component to an Area', '将组件连接到领域')}</h2>
       <p>
         {t(
-          'In a compatible version of Aides, open Components → Official catalog. Confirm the installation, then add the component in Area Settings → Manage components. Grant access separately under Components → Installed.',
-          '在兼容版本的 Aides 中打开「组件 → 官方目录」。确认安装后，到「领域设置 → 管理组件」添加组件。再到「组件 → 已安装」单独授权。',
+          'In a compatible version of Aides, open Components → Official catalog. Confirm the installation, then add the component in Area Settings → Manage components. In the same Area, open Configure components to grant access.',
+          '在兼容版本的 Aides 中打开「组件 → 官方目录」。确认安装后，到「领域设置 → 管理组件」添加组件。再到同一领域的「配置组件」单独授权。',
         )}
       </p>
+      <p>
+        {t(
+          'A listing describes what the component can request. Sign-in may still require service approval, an eligible build or permission on the selected Mac. Check the data an action sends before connecting.',
+          '上架信息说明组件可请求哪些操作。登录仍可能需要服务商批准、符合条件的构建或所选 Mac 上的系统权限。连接前请核对操作要发送的数据。',
+        )}
+      </p>
+      <a class="textlink" href={local('/privacy#services', locale)}>
+        {t('What can leave your Mac', '了解哪些信息可能离开 Mac')} <ArrowRight size={16} />
+      </a>
       <a class="textlink" href={local('/docs/components', locale)}>
         {t('How to install and bind', '了解安装与绑定')} <ArrowRight size={16} />
       </a>

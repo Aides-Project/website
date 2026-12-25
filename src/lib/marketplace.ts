@@ -46,27 +46,58 @@ export function accountNote(
     const names = new Intl.ListFormat(locale).format(pending);
     notes.push(
       t(
-        `Sign-in for ${names} is unavailable pending OAuth registration.`,
-        `Aides 尚未完成 ${names} 的 OAuth 登记，暂时无法登录。`,
+        `Aides 0.8.1 lacks sign-in for ${names}. Sign-in is unavailable without an approved OAuth configuration.`,
+        `Aides 0.8.1 不支持登录 ${names}。未获准配置相应的 OAuth 客户端时，暂时无法登录。`,
       ),
     );
   }
   if (connections.has('fastmail'))
     notes.push(
-      t('Fastmail requires provider registration and authorization.', 'Fastmail 需完成服务商登记与授权。'),
+      t(
+        'Fastmail requires native registration and account consent. Sending needs a verified sender.',
+        'Fastmail 需要原生注册及账户授权。发信需核对发件身份。',
+      ),
+    );
+  if (connections.has('notion'))
+    notes.push(
+      t(
+        'Use a Notion internal connection. Check the workspace and share only the pages or databases you need, including any child pages they expose.',
+        '请使用 Notion 内部连接。核对工作区，仅共享所需页面或数据库，并检查随之开放的子页面。',
+      ),
+    );
+  if (connections.has('webdav'))
+    notes.push(
+      t(
+        'WebDAV needs a trusted HTTPS server, a limited root and a dedicated password. Private network access requires separate permission.',
+        'WebDAV 需要可信的 HTTPS 服务器、限定的根目录和专用密码。访问私网需单独授权。',
+      ),
     );
   if (connections.has('cloudflare'))
     notes.push(
       t(
-        'Use a token limited to the resources you select. OAuth sign-in is unavailable.',
-        '请使用仅能访问所选资源的令牌。暂不支持 OAuth 登录。',
+        'Use a token limited to the resources you select. OAuth sign-in requires separate approval.',
+        '请使用仅能访问所选资源的令牌。OAuth 登录需要另行批准。',
+      ),
+    );
+  if (component === 'github' && connections.has('account'))
+    notes.push(
+      t(
+        'Limit the token to selected repositories. Fine-grained tokens cannot provide private Checks. GitHub App access requires a newer build than 0.8.1 and an approved installation.',
+        '请限定令牌可用的仓库。细粒度令牌无法提供私有仓库的 Checks。GitHub App 需要比 0.8.1 更新的兼容版本及对应仓库的安装授权。',
+      ),
+    );
+  if (connections.has('gmailagent'))
+    notes.push(
+      t(
+        'Mail Agent requires separate sign-in and a private task with a local MLX model.',
+        '邮件智能体需要单独登录，仅可使用本地 MLX 模型执行私密任务。',
       ),
     );
   if (connections.has('googledriveagent'))
     notes.push(
       t(
-        'Agent access requires separate approval and only covers eligible files.',
-        '智能体访问需单独授权，仅限符合条件的文件。',
+        'Agent access requires separate approval. It is read-only and limited to eligible files in private tasks with a local MLX model.',
+        '智能体需单独授权，仅可在使用本地 MLX 模型的私密任务中读取符合条件的文件。',
       ),
     );
   // The v2 catalog identifies host operations by connector, without the

@@ -155,8 +155,8 @@ const hostOperations = item.capabilities.some((op) => op.adapter === 'host');
       <h2>{t('Permissions and dependencies', '权限与依赖')}</h2>
       <p>
         {t(
-          'Installation grants no access. Add the component in Area Settings → Manage components. Under Components → Installed, select resources and allowed actions for that Area. The host checks access again when an action runs.',
-          '安装组件不会授予访问权。在「领域设置 → 管理组件」中添加组件，再到「组件 → 已安装」为该领域选择资源与允许的操作。主机在执行时会再次核验权限。',
+          'Installation grants no access. Add the component in Area Settings → Manage components. In the same Area, open Configure components to select resources and allowed actions. The host checks access again when an action runs.',
+          '安装组件不会授予访问权。在「领域设置 → 管理组件」中添加组件，再到同一领域的「配置组件」选择资源与允许的操作。主机在执行时会再次核验权限。',
         )}
       </p>
       {hostOperations && (
@@ -197,6 +197,11 @@ const hostOperations = item.capabilities.some((op) => op.adapter === 'host');
             '未声明连接器操作。发送前仍需核对所选模型和引用内容。',
           )}
         </p>
+      )}
+      {copy.accountNote && (
+        <a class="textlink" href={local('/privacy#accounts', locale)}>
+          {t('Credentials and scheduled sync →', '账户凭据与定时同步 →')}
+        </a>
       )}
       <a class="textlink" href={local('/docs/permissions', locale)}>
         {t('Review permissions and receipts →', '了解权限和回执 →')}

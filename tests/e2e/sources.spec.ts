@@ -8,7 +8,8 @@ for (const prefix of ['', '/zh']) {
     await link.focus();
     await page.keyboard.press('Enter');
     const main = page.locator('main');
-    await expect(main.locator('h1')).toContainText(prefix ? '预览' : 'preview');
+    await expect(main.locator('h1')).toHaveText(prefix ? '账户与来源' : 'Accounts and sources');
+    await expect(main.locator('a[href$="/releases/tag/0.8.1"]')).toBeVisible();
     await expect(main.locator('a[href$="/releases/tag/0.8.0"]')).toBeVisible();
     for (const label of prefix
       ? ['设置 → 账户', '仅断开此组件…', '系统设置 → 隐私与安全性', '将副本存储到…']
@@ -48,7 +49,9 @@ test('development preview links and commands agree with the published references
       expect(schema.$id).toMatch(new RegExp(path.replace('.', '\\.') + '$'));
     }
     await main.locator('a[href="' + prefix + '/developers/sources"]').click();
-    await expect(main).toContainText(prefix ? '0.8.1 开发预览' : '0.8.1 development preview');
+    await expect(main).toContainText(prefix ? '0.8.1 宿主契约' : '0.8.1 host contracts');
+    await expect(main.locator('a[href="' + prefix + '/changelog/0.8.1"]')).toBeVisible();
+    await expect(main).toContainText(prefix ? '本地 MLX 模型' : 'local MLX model');
     const route = main.locator('a[href$="/specifications/v1/apple-routes.json"]');
     await expect(route).toBeVisible();
     const routeURL = await route.getAttribute('href');
@@ -89,7 +92,7 @@ test('development preview links and commands agree with the published references
   }
 });
 
-test.describe('preview guides without scripts', () => {
+test.describe('source guides without scripts', () => {
   test.use({ javaScriptEnabled: false });
   for (const mode of ['dark', 'light'] as const) {
     test('readable at mobile and desktop widths in ' + mode, async ({ page }) => {
@@ -97,7 +100,9 @@ test.describe('preview guides without scripts', () => {
       for (const prefix of ['', '/zh']) {
         for (const path of ['/developers/sources', '/docs/sources']) {
           await page.goto(prefix + path);
-          await expect(page.locator('main h1')).toContainText(prefix ? '预览' : 'preview');
+          await expect(page.locator('main h1')).toContainText(
+            path === '/developers/sources' ? '0.8.1' : prefix ? '账户与来源' : 'Accounts and sources',
+          );
           for (const width of [320, 390, 768, 1440]) {
             await page.setViewportSize({ width, height: 844 });
             const fits = await page.evaluate(

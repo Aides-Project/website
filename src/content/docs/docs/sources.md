@@ -1,11 +1,13 @@
 ---
-title: 'Accounts and sources (preview)'
-description: 'Check the account, folder and Mac used by a component in the Aides 0.8.1 preview.'
+title: 'Accounts and sources'
+description: 'Check the account, folder and Mac used by a component in Aides 0.8.1.'
 ---
 
-**0.8.1 preview.** These steps are for compatible test builds. In [Aides 0.8.0](https://github.com/Aides-Project/aides-app/releases/tag/0.8.0), configure [components](/docs/components) on the workspace host. Files has limited access to selected host files and folders. The new Accounts page and optional sources below require newer software.
+These steps apply to [Aides 0.8.1](https://github.com/Aides-Project/aides-app/releases/tag/0.8.1) and compatible components. In [Aides 0.8.0](https://github.com/Aides-Project/aides-app/releases/tag/0.8.0), configure [components](/docs/components) on the workspace host. Files has limited access to selected host files and folders. The new Accounts page and optional sources below require newer software.
 
 Check the host, the paired Mac and each component’s minimum version. Use the signed **Official catalog** for normal installations. A source described here may be missing from your build or catalog. Provider approval, regional availability and the chosen Mac’s capabilities can also limit access.
+
+**In the public 0.8.1 build**, Gmail, Google Drive, Outlook, OneDrive, Vercel, GitHub App and Cloudflare OAuth sign-in are unavailable. Apple Weather and Apple Music also require an eligible build. The examples below explain what to check if a compatible build and service become available. Installing a component alone cannot enable them.
 
 ## Connect a school account
 
@@ -14,13 +16,23 @@ Check the host, the paired Mac and each component’s minimum version. Use the s
 3. Connect each service separately. For example, a school identity may be offered for both Outlook and OneDrive. Each has its own sign-in permissions. ChatGPT model sign-in stays under **Models**. Aides never needs your Apple Account password.
 4. In **Area Settings → Configure components**, choose one connection, a resource and the smallest set of operations. Give a study Area read access to a course folder. To use it in a second Area, grant access there too. If several folders have the same name, check the account, location and device before continuing.
 
+## Check the service first
+
+An available component can include unavailable sign-in options. Check the selected service and purpose in Accounts. Requests can travel from a paired device through the workspace host to the provider. [Check what can leave the host](/privacy#services).
+
+- **GitHub.** Limit a fine-grained token to selected repositories and read access to pull requests. Add comment permission only if needed. The GitHub 1.0.0 component can also hide comments when a Checks request fails. Check the pull request directly on GitHub before concluding there are no comments or the build passed. GitHub App sign-in requires a newer compatible build and an approved installation. Check the user and selected repositories. At github.com/login/device, enter only the short user code Aides shows for the sign-in you just started.
+- **Fastmail.** Sign-in depends on successful registration with Fastmail. If available, use the browser flow. Check the mailbox and sender before granting send access. An alias may use the same inbox. **Outlook** and **OneDrive** need separate grants. Check the organization and ask its administrator if consent is blocked.
+- **Gmail and Google Drive.** Manual access and Agent tasks require separate connections for each service. Each Agent requires a private task with a local MLX model on the host. Neither Agent can use a manual connection or a cloud model.
+- **iCloud Mail.** Use an Apple app-specific password with two-factor authentication. Configure incoming IMAP over TLS and outgoing SMTP with STARTTLS separately. For other mail providers, use their published secure settings. Use the dedicated connections for Gmail and Outlook.
+- **Notion.** Share the required pages or databases with your internal connection. Start with read access. **Cloudflare** needs a token limited to the selected zones and operations. Use DNS read only when you need record details. **Vercel** needs an approved connection. A personal token cannot replace it.
+
 ## Pause or end access
 
 Open the account and check its connections, bindings and scheduled tasks. To stop access in just one Area, remove that binding. Keep the other Areas connected.
 
 - **Pause connection** stops work for one service. **Pause account** stops all its connections, including background use. Resume only what is still authorized. Old approvals and queued writes do not run on resume.
 - **Reauthorization required** means this connection needs attention. Sign back in as the same person and review each resource and permission before restoring it. Leave the personal account untouched if the school connection fails.
-- **Disconnect only this component…** lets you choose the affected connections. Review the impact, including drafts, before confirming. Local access ends even if the provider has yet to confirm revocation. Check the provider separately, especially for manually entered keys. Retry any reported cleanup failure.
+- **Disconnect only this component…** lets you choose the affected connections. Review the impact, including drafts, before confirming. Local access ends even if the provider has yet to confirm revocation. Check the provider separately, especially for manually entered keys. Retry any reported cleanup failure. [Check outstanding revocations and copies](/data-deletion).
 - **Remove permanently** also clears the selected configuration from Aides. Independent notes, projects and permitted saved copies remain. Service rules can require removal of drafts, previews, caches and indexes. The provider account and cloud originals remain intact.
 
 After an interrupted write, check [Activity and the destination](/docs/permissions) before trying again. A pause or disconnection cannot recall an action already delivered.
@@ -49,7 +61,7 @@ If a source is unavailable, sign in, unlock that Mac and open Aides. Check **Sys
 - **Photos.** Prefer selecting a single photo. Browsing an album, editing it and exporting a photo need their own permissions. Check location metadata before sharing.
 - **Maps.** Choose a place manually or explicitly allow location on the chosen Mac. Keep Apple Maps results with the map. A route estimate may be unavailable.
 - **Mathematics.** Check the plotted range and numeric precision. A gap can indicate a discontinuity. Opening an existing Grapher document is a separate action.
-- **Music.** Library and playlist management depends on the build, service access, subscription and cloud library state. Check an uncertain playlist change before repeating it. This preview does not retrieve or play audio.
+- **Music.** Library and playlist management depends on the build, service access, subscription and cloud library state. Check an uncertain playlist change before repeating it. This component does not retrieve or play audio.
 
 ## Save a file copy
 

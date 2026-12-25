@@ -17,8 +17,8 @@ it('explains account limits once per service in both languages', () => {
 });
 
 it.each(['onedrive', 'vercel'])('states the OAuth requirement for %s', (connection) => {
-  expect(accountNote([{ connection }], 'en')).toMatch(/unavailable pending OAuth registration/);
-  expect(accountNote([{ connection }], 'zh')).toMatch(/OAuth 登记，暂时无法登录/);
+  expect(accountNote([{ connection }], 'en')).toMatch(/unavailable without an approved OAuth configuration/);
+  expect(accountNote([{ connection }], 'zh')).toMatch(/未获准.*OAuth.*暂时无法登录/);
 });
 
 it('distinguishes limited Cloudflare tokens from OAuth-only accounts', () => {
@@ -50,4 +50,35 @@ it('explains Apple service requirements only on packages declaring those host co
     expect(accountNote([{ connector: 'apple', adapter: 'http' }], locale, 'weather')).toBe('');
     expect(accountNote([], locale, 'music')).toBe('');
   }
+});
+
+it.each(['en', 'zh'] as const)(
+  'keeps GitHub and Agent conditions tied to their declared connections in %s',
+  (lang) => {
+    const en = lang === 'en';
+    const github = [{ connection: 'account' }];
+    expect(accountNote(github, lang, 'github')).toContain('Checks');
+    expect(accountNote(github, lang, 'unrelated')).toBe('');
+    expect(accountNote([], lang, 'github')).toBe('');
+    const agent = en ? 'Agent' : '智能体';
+    expect(accountNote([{ connection: 'gmail' }], lang)).not.toContain(agent);
+    for (const connection of ['gmailagent', 'googledriveagent']) {
+      const notice = accountNote([{ connection }], lang);
+      expect(notice).toContain(agent);
+      expect(notice).toContain('0.8.1');
+      expect(notice).toContain(en ? 'local MLX model' : '本地 MLX 模型');
+      expect(notice).toContain(en ? 'private task' : '私密任务');
+    }
+    const drive = accountNote([{ connection: 'googledriveagent' }], lang);
+    expect(drive).toContain(en ? 'read-only' : '仅可');
+  },
+);
+
+it.each(['en', 'zh'] as const)('explains user-managed source boundaries in %s', (lang) => {
+  const notion = accountNote([{ connection: 'notion' }], lang);
+  expect(notion).toContain(lang === 'en' ? 'child pages' : '子页面');
+  const dav = accountNote([{ connection: 'webdav' }], lang);
+  expect(dav).toContain('HTTPS');
+  expect(dav).toContain(lang === 'en' ? 'Private network' : '私网');
+  for (const note of [notion, dav]) expect(note).not.toContain('OAuth');
 });

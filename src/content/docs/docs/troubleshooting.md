@@ -23,7 +23,12 @@ Check the connection in **Settings → Server** first. Confirm that the selected
 
 ## An account cannot connect
 
-In Aides 0.8.0, set up accounts on the host Mac. For compatible test builds see [Accounts and sources (0.8.1 preview)](/docs/sources). Some providers require a registered OAuth client and provider approval. Even with a compatible package installed, sign-in may be unavailable for Gmail, Outlook, Fastmail, OneDrive or Vercel. If the option is disabled, wait for a supported connection. Never paste tokens into chat.
+In Aides 0.8.0, set up accounts on the host Mac. In 0.8.1, check **Settings → Accounts** on an authorized Mac. First check the host connection and the [service requirements](/docs/sources).
+
+- **Sign-in unavailable.** The build may lack approved configuration. Check for a compatible release. Never paste tokens into chat.
+- **Access denied or no resources.** Check the signed-in identity, organization, provider permissions and selected folder, page or repository. Ask the administrator about any restrictions.
+- **Expired or paused.** Reauthorize the same identity when needed. Review the binding before resuming. If cleanup is pending, [verify revocation and retry](/data-deletion#pending).
+- **No result after sending.** Check the operation receipt and destination first. Avoid sending the same comment or email twice.
 
 ## A component uses English
 
@@ -31,4 +36,4 @@ In **Settings → General → Component language**, choose **Follow Aides** or a
 
 ## Ask for help
 
-For a public [issue](https://github.com/Aides-Project/aides-app/issues), include versions, sanitized steps and the exact non-sensitive error. Remove names, file paths, pairing codes and private data. Follow [Security](/security) for sensitive reports.
+For a public [issue](https://github.com/Aides-Project/aides-app/issues), include versions, sanitized steps and the exact non-sensitive error. Remove names, file paths, pairing codes and private data. See [Support](/support) for reporting options and [Security](/security) for sensitive issues.

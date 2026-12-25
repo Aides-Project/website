@@ -9,6 +9,7 @@ for (const prefix of ['', '/zh']) {
     await components.locator('a[href="' + prefix + '/marketplace"]').focus();
     await page.keyboard.press('Enter');
     await expect(page.locator('article.catalog')).toBeVisible();
+    await expect(page.locator('article.catalog')).toContainText(prefix ? '配置组件' : 'Configure components');
     const catalog = page.locator('[data-channel="2"]');
     if (!(await catalog.count())) {
       expect(note).toHaveLength(0);
@@ -29,6 +30,10 @@ for (const prefix of ['', '/zh']) {
     await page.keyboard.press('Enter');
     const article = page.locator('article');
     await expect(article).toContainText('Gmail');
+    await expect(article.locator('#permissions')).toContainText(prefix ? '配置组件' : 'Configure components');
+    if (await article.locator('#permissions code').filter({ hasText: 'gmailagent /' }).count()) {
+      await expect(article).toContainText(prefix ? '本地 MLX 模型' : 'local MLX model');
+    }
     await expect(article).toContainText(prefix ? '工作区主机' : 'workspace host');
     await expect(article.locator('a[data-download]')).toHaveAttribute(
       'href',
