@@ -7,6 +7,7 @@ import { entryLabel, presentation } from '../../../lib/marketplace';
 import { registry, requiresPreview } from '../../../lib/delivery';
 import { matchExample, category } from '../../../lib/examples';
 import Box from '@lucide/astro/icons/box';
+import ChevronDown from '@lucide/astro/icons/chevron-down';
 import Search from '@lucide/astro/icons/search';
 import ArrowRight from '@lucide/astro/icons/arrow-right';
 interface Props {
@@ -68,12 +69,15 @@ const description = hasPreview
               placeholder={t('Search components…', '搜索组件…')}
             />
           </label>
-          <select id="category" aria-label={t('Category', '分类')}>
-            <option value="">{t('All categories', '全部分类')}</option>
-            {categories.map((x) => (
-              <option value={x}>{category(x, locale)}</option>
-            ))}
-          </select>
+          <div class="category-picker">
+            <select id="category" aria-label={t('Category', '分类')}>
+              <option value="">{t('All categories', '全部分类')}</option>
+              {categories.map((x) => (
+                <option value={x}>{category(x, locale)}</option>
+              ))}
+            </select>
+            <ChevronDown size={16} aria-hidden="true" />
+          </div>
           <button id="clear" class="plain">
             {t('Clear filters', '清除筛选')}
           </button>
@@ -308,8 +312,34 @@ const description = hasPreview
     grid-column: 3;
     grid-row: 1;
   }
-  .filter select {
+  .category-picker {
+    position: relative;
+    display: flex;
     max-width: 100%;
+    min-width: 0;
+  }
+  .category-picker select {
+    appearance: none;
+    min-width: 0;
+    max-width: 100%;
+    padding-inline-end: 2.75rem;
+  }
+  .category-picker > svg {
+    position: absolute;
+    inset-inline-end: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+  @media (forced-colors: active) {
+    .category-picker select {
+      appearance: auto;
+      padding-inline-end: 1rem;
+      border-color: ButtonText;
+    }
+    .category-picker > svg {
+      display: none;
+    }
   }
   .entry:hover,
   .entry:focus-visible {

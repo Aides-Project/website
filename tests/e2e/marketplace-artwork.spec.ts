@@ -67,6 +67,45 @@ for (const locale of ['en', 'zh'] as const) {
     }
   });
 
+  test('category arrow leaves room for text and preserves the native control ' + locale, async ({ page }) => {
+    if (!items.length) return;
+    await page.goto(path);
+    const query = page.locator('#query');
+    const category = page.getByRole('combobox', { name: locale === 'zh' ? '分类' : 'Category', exact: true });
+    const arrow = page.locator('.category-picker svg');
+    await expect(arrow).toHaveAttribute('aria-hidden', 'true');
+    await expect(arrow).toHaveCSS('pointer-events', 'none');
+    await query.focus();
+    await page.keyboard.press('Tab');
+    await expect(category).toBeFocused();
+    for (const width of [320, 390, 768, 1440]) {
+      await page.setViewportSize({ width, height: 780 });
+      const box = (await category.boundingBox())!;
+      const input = (await page.locator('.filter label').boundingBox())!;
+      const icon = (await arrow.boundingBox())!;
+      expect(box.x + box.width).toBeLessThanOrEqual(width);
+      expect(box.x + box.width - icon.x - icon.width).toBeGreaterThanOrEqual(14);
+      expect(Math.abs(icon.y + icon.height / 2 - box.y - box.height / 2)).toBeLessThan(1);
+      if (width >= 768) {
+        expect(Math.abs(input.y - box.y)).toBeLessThan(1);
+        expect(Math.abs(input.height - box.height)).toBeLessThan(1);
+      }
+      expect(
+        await arrow.evaluate((el) => {
+          const r = el.getBoundingClientRect();
+          return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.id;
+        }),
+      ).toBe('category');
+    }
+    await category.selectOption(items[0].category);
+    await query.fill(items[0].id);
+    await expect(page.locator('a.entry:visible').first()).toBeVisible();
+    await page.locator('#clear').click();
+    await expect(category).toHaveValue('');
+    await expect(query).toBeFocused();
+    await expect(page.locator('#matched')).toHaveText(String(items.length));
+  });
+
   test('mixed scripts, keyboard and back navigation ' + locale, async ({ page }) => {
     const pdf = items.find((item) => item.id === 'pdf');
     if (!pdf || !project(pdf)?.keywords.some((word) => word.includes('合并'))) return;
