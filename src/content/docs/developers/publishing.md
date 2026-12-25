@@ -5,11 +5,40 @@ description: 'Test an archive, publish an independent release or prepare an offi
 
 ## Check the release
 
-Follow [Your first Skill](/developers/getting-started) to check out the pinned CLI. Read the changelog and check the manifest version, license, minimum Aides version and new permissions. Run the tests, package the directory and verify the ZIP against its SHA-256 sidecar.
+Prepare your project using the last section of [Your first Skill](/developers/getting-started). Check all four shared workflow references in the updated template. Under `.github/workflows/`, `check.yml` and `showcase.yml` each have one and `release.yml` has two. Pin all four together to the same reviewed, public [components](https://github.com/Aides-Project/components) commit using its full hash. Confirm that it supplies `check.yml`, `release.yml` and `showcase-component.yml`. For older projects, keep the pinned package checks. If the CLI lacks `publication`, use a separate reviewed checkout for [documentation checks](https://github.com/Aides-Project/components/blob/7f572f9af62db0b28d5b83626b24f58c70e2714a/docs/publication.md).
 
-Pin the shared workflows in `.github/workflows/check.yml` and `release.yml` to the same reviewed full commit. Include at least one project test such as `test/component.test.mjs`. The workflow also runs each `test/fixtures/contracts*.json` file against the package. Include accepted and denied callers.
+## Write for users
 
-Install that same ZIP in an isolated debug workspace. Test approval, revocation, uninstall and reinstall. For a structure change, migrate a copy of the dataset, verify record IDs and revisions and test interruption, conflict and rollback. Keep the original until verification succeeds.
+Set **About → Description** on GitHub to one English sentence explaining what people can do and with what. Mention any pending availability. With read access through the GitHub CLI, run this from the project root using your actual repository. Confirm the numeric owner and repository IDs. Preserve existing human wording. If the description is blank, fill it in and read it back.
+
+```sh
+node "$AIDES_COMPONENT_CLI" publication about OWNER/comp-minute-notes --json
+```
+
+Write `README.md` in English at the repository root. Use each of these level-two headings once, in order.
+
+- **Overview, Features** describe the audience, results and limits.
+- **Getting started, Examples** show the shortest path to a result in Aides and a concrete example.
+- **Requirements, Permissions** explain device, account and service requirements and the purpose of each grant. Say when none are needed.
+- **Development, Contributing, License** stay on GitHub for contributors. Marketplace reads the first six sections.
+
+Collect changes in the optional `## Unreleased` section of the root `CHANGELOG.md`. Before tagging, move them into one `## X.Y.Z` section matching the manifest, newest version first. Choose level-three headings from Added, Improved, Fixed, Changed, Removed, Security and Upgrade. Explain visible changes, migrations, permissions and required steps. The signed catalog supplies the minimum Aides version. Omit dates, downloads and installation buttons.
+
+An optional `README.zh-Hans.md` uses stable section IDs such as `## 使用入门 {#getting-started}`. In `CHANGELOG.zh-Hans.md`, keep the same version headings. Missing sections or versions fall back to English. Limit each file to 256 KiB. Use plain Markdown with HTTPS or repository-relative links. Relative links and images resolve at the same commit. Avoid HTML, scripts and MDX. Keep these documents outside `component/`.
+
+## Check version and archive
+
+Run the first command at the project root during development. When the notes are ready, read the unprefixed manifest version and run the stricter release check.
+
+```sh
+node "$AIDES_COMPONENT_CLI" publication check
+version=$(node -p "require('./component/component.json').version")
+node "$AIDES_COMPONENT_CLI" publication check --version "$version" --json
+```
+
+The shared workflow reports documentation issues during development. A stable tag must match the manifest and the first numbered section, which must contain release notes. Review the license, minimum Aides version and new permissions. Include at least one project test such as `test/component.test.mjs`. The workflow also runs each `test/fixtures/contracts*.json` file against the package. Include accepted and denied callers.
+
+Run the tests, package the directory and verify the ZIP against its SHA-256 sidecar. Install that same ZIP in an isolated debug workspace. Test approval, revocation, uninstall and reinstall. For a structure change, migrate a copy of the dataset, verify record IDs and revisions and test interruption, conflict and rollback. Keep the original until verification succeeds.
 
 ## Community releases
 
@@ -19,9 +48,18 @@ Production Aides installs only verified recommendations from its signed official
 
 ## Official distribution
 
-1. For an official package, use the template in an `Aides-Project/comp-<id>` repository. Confirm that the registered component ID, category and numeric repository identity match the project. Registration alone does not publish a package.
-2. Check that the push to protected `main` passed the approved shared workflow. After release approval, tag that commit with the stable manifest version prefixed by `v`. The organization’s tag workflow runs read-only checks. It creates no GitHub Release.
-3. The central publisher verifies the repository, commit history, tag, tests and tracked files. It builds a canonical ZIP from `component/` and signs the catalog. Check the selected channel’s recommendation against the tested version and SHA-256 digest. If a version is withdrawn, retain its history and ship the fix under a higher version.
+1. Use a public, original `Aides-Project/comp-<id>` repository. Check the [discovery report](https://github.com/Aides-Project/components/blob/7f572f9af62db0b28d5b83626b24f58c70e2714a/registry/discovery.md) for the short manifest ID, numeric identities and description. Propose a category for first registration. Candidates and pending projects stay off Marketplace.
+2. Protect `main` and `v*` tags and review bypass rights. Check that the push to main passed the approved shared workflow. Once authorized, tag that commit with the matching stable `vX.Y.Z`. The official tag workflow runs read-only checks.
+3. For a first listing, the reviewer runs `node registry/review.mts ID` in the tools repository using the short ID. Verify the tag, full commit, CI, documents and final ZIP before moving the approved registration from `registry/pending/` to `registry/entries/`.
+4. The central publisher builds the canonical ZIP from `component/` at the verified commit and signs the catalog. Read back the public catalog pointer and corresponding signed snapshot. Check the recommendation and package digest.
+
+## Check the public record
+
+Choose one [automated release workflow](https://github.com/Aides-Project/components/blob/7f572f9af62db0b28d5b83626b24f58c70e2714a/registry/showcase.md) per repository. With the template’s `showcase.yml`, restrict the `component-showcase` environment to protected `main` and stagger scheduled checks as described in the template. Preview manually with `apply=false` and review the report. Only after public catalog verification can the separate job automatically create a GitHub Release on the existing tag for subscribers. Check the tag, commit, Latest and empty uploaded asset list. GitHub’s source archives cannot be installed in production.
+
+Marketplace and the GitHub Release read the same changelog section at that version’s commit. Marketplace can show changes before a Release link exists. Check `#changelog` and `#vX.Y.Z` on both `/marketplace/<id>` and `/zh/marketplace/<id>`. About can refresh independently. README edits on a development branch take effect with the next normal release.
+
+For a missing record, read GitHub again before retrying only the display job. Preserve manual text and drafts. Never move a tag, overwrite a package or issue a new version just to refresh documentation. Skip paused and withdrawn versions during backfill. Preserve withdrawal history and ship a fix under a higher version.
 
 ## Check both catalog channels
 

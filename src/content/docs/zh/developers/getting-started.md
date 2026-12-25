@@ -7,7 +7,7 @@ description: '创建一个编辑文本的技能，运行测试并检查最终 ZI
 
 ## 从模板开始
 
-打开 [template-comp-repo](https://github.com/Aides-Project/template-comp-repo)，选择 **Use this template**，然后克隆生成的仓库。只在本机练习时，请在空目录检出以下已核对的示例版本。
+在空目录检出 [template-comp-repo](https://github.com/Aides-Project/template-comp-repo) 的以下示例版本。这份练习保留了早期工作流，便于复现测试。创建正式项目时请使用含发布检查的新模板。
 
 ```sh
 git clone https://github.com/Aides-Project/template-comp-repo.git writing-demo
@@ -53,7 +53,7 @@ node "$AIDES_COMPONENT_CLI" verify dist/exercise/writing-1.0.0.zip dist/exercise
 
 两个 ZIP 的 SHA-256 摘要应当不同。给 `test/fixtures/edit.json` 中的示例段落加一个缩写，对照修改后的技能，确认指令仍要求保留姓名与数字。这些检查不会调用模型。
 
-`exercise/` 仅供练习。创建自己的项目时，请编辑 `component/`，选择新 ID，并在[发布](/zh/developers/publishing)前替换模板自带的测试、示例和文档。
+`exercise/` 仅供练习。新建仓库时，在已复核的新版模板上选择 **Use this template**，或使用下方命令在本机生成项目。
 
 ## 隔离验收（开发预览）
 
@@ -64,3 +64,19 @@ node .aides-tools/cli/isolated.mts dist/exercise/writing-1.0.0.zip
 ```
 
 确认结果含 `"verified":true` 和 `"uninstalled":true`。工具会创建临时工作区，配对临时客户端，安装并绑定技能，然后卸载并清理。整个过程不会打开已安装的应用。导入失败时，请检查是否使用了调试版，以及校验文件是否匹配。正式版 Aides 仅接受官方签名目录。
+
+## 创建新仓库
+
+另行检出已复核的 [components](https://github.com/Aides-Project/components) 和模板，将两个目录并排放置。从工具仓库根目录开始。确认 `--help` 列出 `create` 和 `publication`，并选用尚不存在的目标目录。此操作只在本机写入文件。
+
+```sh
+export AIDES_COMPONENT_CLI="$PWD/cli/index.mts"
+node "$AIDES_COMPONENT_CLI" --help
+node "$AIDES_COMPONENT_CLI" create ../comp-minute-notes minute-notes \
+  --template ../template-comp-repo \
+  --description "Condense meeting notes into action items."
+cd ../comp-minute-notes
+node "$AIDES_COMPONENT_CLI" publication check
+```
+
+生成的仓库包含示例技能、测试、README 和空的 `Unreleased` 节。替换示例，检查清单中的短 ID、名称和英文简介。使用 GitHub 模板时，按模板的 `CONTRIBUTING.md` 清理模板示例、测试和示例历史。保留已有项目的真实历史。按[发布组件](/zh/developers/publishing)核对 About、工作流、文档和版本，再测试最终 ZIP。
