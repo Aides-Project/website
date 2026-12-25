@@ -15,6 +15,36 @@ for (const [locale, phrase] of [
     await page.keyboard.press('Meta+k');
     await expect(page.locator('#search input')).toBeFocused();
   });
+  test('rapid search reopen keeps the new query ' + phrase, async ({ page }) => {
+    await page.goto(locale + '/marketplace');
+    const trigger = page.locator('.mast [data-search]');
+    const input = page.locator('#search input');
+    // Keep Pagefind in flight until the previous dialog's queued close event fires.
+    const gate = Promise.withResolvers<void>();
+    await page.route('**/pagefind/pagefind.js', async (route) => {
+      await gate.promise;
+      await route.continue();
+    });
+    await trigger.focus();
+    await page.keyboard.press('Control+k');
+    await input.fill('unmatchedpreviousquery');
+    await input.evaluate((field: HTMLInputElement, query) => {
+      const closed = new Promise<void>((resolve) =>
+        field.closest('dialog')!.addEventListener('close', () => resolve(), { once: true }),
+      );
+      // Reopen and type within the same task, before the browser can deliver close.
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true }));
+      field.value = query;
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+      return closed;
+    }, phrase);
+    gate.resolve();
+    await expect(input).toBeFocused();
+    await expect(page.locator('#results a').first()).toHaveAttribute('href', locale + '/docs/permissions');
+    await page.keyboard.press('Escape');
+    await expect(trigger).toBeFocused();
+  });
   test('chat first, components next and GitHub downloads ' + phrase, async ({ page }) => {
     const target = 'https://github.com/Aides-Project/aides-app/releases/latest';
     await page.goto(locale + '/');

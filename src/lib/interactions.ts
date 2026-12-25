@@ -69,6 +69,8 @@ dialog.addEventListener('click', (e) => {
     dialog.close();
 });
 dialog.onclose = () => {
+  // A queued close can arrive after the shortcut has already reopened search.
+  if (dialog.open) return;
   request++;
   opener?.focus();
 };
