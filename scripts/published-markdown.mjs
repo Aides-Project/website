@@ -152,3 +152,39 @@ export function renderMarkdown(text, { repository, commit, file = 'README.md' })
     return '';
   }
 }
+
+// The native catalog consumes plain text only. Drop markup, code blocks,
+// images, link targets and raw HTML before applying the transport budget.
+export function plainMarkdown(text) {
+  function collect(node, depth = 0) {
+    if (depth > 32) return '';
+    switch (node.type) {
+      case 'text':
+      case 'inlineCode':
+        return node.value;
+      case 'break':
+        return '\n';
+      case 'root':
+      case 'list':
+      case 'listItem':
+      case 'paragraph':
+      case 'heading':
+      case 'strong':
+      case 'emphasis':
+      case 'link':
+      case 'linkReference':
+      case 'blockquote':
+        return node.children
+          .map((child) => collect(child, depth + 1))
+          .filter(Boolean)
+          .join(['root', 'list', 'listItem', 'blockquote'].includes(node.type) ? '\n' : '');
+      default:
+        return '';
+    }
+  }
+  try {
+    return collect(document(text).tree).trim();
+  } catch {
+    return '';
+  }
+}

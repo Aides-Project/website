@@ -1,0 +1,208 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync, rmSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import sharp from 'sharp';
+import { buildCenter } from './component-center.mjs';
+import { checkCenter } from './check-center.mjs';
+import { sha } from './upstream/mac.mjs';
+import { ownerID } from './upstream/registry.mts';
+import { previousCopy } from './sync-history.mjs';
+import { plainMarkdown } from './published-markdown.mjs';
+
+const weather = {
+  id: 'weather',
+  repositoryID: 1507974700,
+  ownerID,
+  repository: 'Aides-Project/comp-weather',
+  version: '1.0.0',
+  minAidesVersion: '0.8.0',
+  commit: 'e64b38eb41a33e2bb2aeff164df9a57bfa97e76962401eaab87562ebcb77d8ff',
+  digest: 'be9365167a544885ffcefc8e5d19dfe24a9bf961f9a46476dab181076f23533c',
+  name: 'Weather',
+  description: 'Signed copy',
+  category: 'productivity',
+};
+const current = { ...weather, version: '1.10.0', commit: 'a'.repeat(40), digest: 'b'.repeat(64) };
+const patch = { ...current, version: '1.9.1', digest: 'c'.repeat(64) };
+const url = 'https://github.com/Aides-Project/comp-weather/releases/tag/v1.10.0';
+const empty = async () => new Map();
+
+function fixture(t) {
+  const dir = mkdtempSync(join(tmpdir(), 'center-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const read = (path) => JSON.parse(readFileSync(join(dir, path)));
+  const index = (locale = 'en') => read('component-center/v1/' + locale + '/index.json');
+  const detail = (locale = 'en') => read(index(locale).entries[0].detail.path);
+  const run = (entries, extra = {}, buildArt = empty) =>
+    buildCenter({ catalog: { entries }, ...extra }, dir, { buildArt, onWarning: () => {} });
+  return { dir, read, index, detail, run };
+}
+
+test('reviewed examples, features and assets never add listings or migrate to a different release', async (t) => {
+  const { dir, index, detail, run } = fixture(t);
+  const hashes = await run([weather], { chinese: { [weather.digest]: { name: '天气' } } });
+  checkCenter(dir, hashes, [weather]);
+  assert.equal(index('zh').entries[0].name, '天气');
+  assert.equal(index().entries[0].englishName, 'Weather');
+  assert.equal(index('zh').features[0].title, '周末适合去徒步吗？');
+  assert.deepEqual(index().daily, ['weather']);
+  assert.deepEqual(index().topics, []);
+  assert.equal(detail().samples.length, 3);
+  const path = join(dir, index().entries[0].detail.path);
+  for (const change of [
+    { repositoryID: 42 },
+    { version: '1.0.1' },
+    { minAidesVersion: '0.9.0' },
+    { digest: current.digest },
+    { commit: current.commit },
+  ]) {
+    await run([{ ...weather, ...change }]);
+    assert.equal(detail().question, '');
+    assert.deepEqual(index().features, []);
+    assert(!existsSync(path));
+  }
+  for (const change of [
+    { ownerID: 42 },
+    { repository: 'Other/comp-weather' },
+    { paused: true },
+    { withdrawn: true },
+  ]) {
+    await run([{ ...weather, ...change }]);
+    assert.deepEqual(index().entries, []);
+  }
+  const withdrawn = await run([], { presentation: { weather: { history: [weather] } } });
+  checkCenter(dir, withdrawn, [weather]);
+  assert.deepEqual(index().entries, []);
+  assert.notEqual(hashes.zh, withdrawn.zh);
+});
+
+test('release guide, localized keywords, mixed history and strictly matched release links', async (t) => {
+  const { dir, index, detail, run } = fixture(t);
+  const source = {
+    presentation: {
+      weather: {
+        description: 'Evergreen',
+        readme: {
+          en: {
+            sections: [
+              { id: 'overview', markdown: 'Published text' },
+              { id: 'examples', markdown: 'Example [label](https://example.org)' },
+            ],
+          },
+          zh: { sections: [{ id: 'overview', markdown: '版本说明' }] },
+        },
+        history: [
+          { ...patch, en: 'Older fix', url: url + '?redirect' },
+          { ...current, en: 'Updated', zh: '更新', url },
+        ],
+      },
+    },
+    chinese: { [current.digest]: { name: '天气', description: '翻译' } },
+  };
+  const digest = await run([current], source);
+  checkCenter(dir, digest, [current, patch]);
+  assert.equal(index().entries[0].summary, 'Evergreen');
+  assert.equal(index('zh').entries[0].summary, '翻译');
+  assert.equal(detail('zh').usage, '版本说明\n\nExample label');
+  assert.equal(detail().usage, 'Published text\n\nExample label');
+  assert(index().entries[0].keywords.includes('版本说明'));
+  assert.deepEqual(
+    detail('zh').history.map((row) => [row.version, row.language, row.changes, row.releaseURL]),
+    [
+      [current.version, 'zh', '更新', url],
+      [patch.version, 'en', 'Older fix', ''],
+    ],
+  );
+  source.presentation.weather.history[0].paused = true;
+  await run([current], source);
+  assert.deepEqual(
+    detail().history.map((row) => row.version),
+    [current.version],
+  );
+  source.presentation.weather.history[1].withdrawn = true;
+  await run([current], source);
+  assert.deepEqual(index().entries, []);
+  source.presentation.weather.history[1].commit = 'c'.repeat(64);
+  await run([current], source);
+  assert.equal(detail().usage, 'Signed copy');
+  assert.equal(detail().history[0].changes, '');
+  for (const change of [{ repositoryID: 42 }, { ownerID: 42 }, { repository: 'Other/comp-weather' }]) {
+    const cache = previousCopy(
+      { entries: [{ ...current, ...change }] },
+      { ...source, entries: [current, patch] },
+    );
+    assert(!cache.weather);
+  }
+});
+
+test('no markup, images, arbitrary link targets, oversized data or malformed text in a native guide', async (t) => {
+  const { detail, run } = fixture(t);
+  assert.equal(
+    plainMarkdown('**text** ![banner](https://test.invalid) [read](javascript:foo)'),
+    'text  read',
+  );
+  assert.equal(plainMarkdown('<script>oops</script>'), '');
+  assert.equal(plainMarkdown('x'.repeat(8193)), '');
+  await run([current], {
+    presentation: {
+      weather: {
+        history: [{ ...current, en: '[fix](aides://install/test)' }],
+        readme: {
+          en: {
+            sections: [
+              { id: 'overview', markdown: 'https://untrusted.invalid' },
+              { id: 'features', markdown: 'bad\u202eglyph' },
+            ],
+          },
+        },
+      },
+    },
+  });
+  assert.equal(detail().usage, 'Signed copy');
+  assert.equal(detail().history[0].changes, 'fix');
+});
+
+test('image-only changes refresh the publication, corruption blocks staging and an outage falls back to text', async (t) => {
+  const { dir, index, run } = fixture(t);
+  const image = (background) => async (entries, stage) => {
+    assert.deepEqual(entries, [current]);
+    const png = await sharp({ create: { width: 72, height: 72, channels: 4, background } })
+      .png()
+      .toBuffer();
+    const sha256 = sha(png);
+    const path = '/component-center/v1/assets/' + sha256 + '.png';
+    mkdirSync(join(stage, 'component-center/v1/assets'));
+    writeFileSync(join(stage, path), png);
+    return new Map([
+      [
+        'weather',
+        {
+          color: [{ path, sha256, bytes: png.length, scale: 1, width: 72, height: 72 }],
+          mono: [],
+          illustration: [],
+          banner: [],
+        },
+      ],
+    ]);
+  };
+  const before = await run([current], {}, image('#000000'));
+  checkCenter(dir, before, [current]);
+  assert.deepEqual(await run([current], {}, image('#000000')), before);
+  const path = join(dir, index().entries[0].assets.color[0].path);
+  const next = await run([current], {}, image('#ffffff'));
+  assert(!existsSync(path));
+  assert.notEqual(before.en, next.en);
+  assert.notEqual(before.zh, next.zh);
+  checkCenter(dir, next, [current]);
+  assert.throws(() => checkCenter(dir, before, [current]), /digest differs/);
+  writeFileSync(join(dir, index().entries[0].detail.path), '{}');
+  assert.throws(() => checkCenter(dir, next, [current]), /byte count/);
+  const failed = await run([current], {}, async () => {
+    throw Error('offline');
+  });
+  checkCenter(dir, failed, [current]);
+  assert.deepEqual(index().entries[0].assets.color, []);
+  assert.equal(index().entries[0].summary, 'Signed copy');
+});
