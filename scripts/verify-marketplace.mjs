@@ -5,7 +5,94 @@ import { fileURLToPath } from 'node:url';
 import { parseHTML } from 'linkedom';
 import { atLeast, supportsCatalog } from '../src/lib/compatibility.ts';
 import { get } from './sync-content.mjs';
+import { renderMarkdown } from './published-markdown.mjs';
 import { sha } from './upstream/mac.mjs';
+
+const normalized = (text) => text.replace(/\s+/g, ' ').trim();
+
+function verifyMarkdown(element, markdown, context, url) {
+  const html = renderMarkdown(markdown || '', context);
+  const expected = parseHTML('<div>' + html + '</div>').document.querySelector('div');
+  const actual = element.querySelector('.published-markdown');
+  assert.equal(normalized(actual?.textContent ?? ''), normalized(expected.textContent), url);
+  const links = (root) => [...(root?.querySelectorAll('a') ?? [])].map((a) => a.getAttribute('href'));
+  assert.deepEqual(links(actual), links(expected), url);
+}
+
+// Compare the rendered languages, anchors and pinned source links with the
+// deployment inputs. Older publication records have no presentation field.
+function verifyCopy(source, entry, row, body, zh, url) {
+  const { repository, commit } = entry;
+  const repo = 'https://github.com/' + repository;
+  const blob = repo + '/blob/' + commit + '/';
+  const candidate = Object.hasOwn(source.presentation, entry.id) ? source.presentation[entry.id] : undefined;
+  const copy = candidate?.history.some(
+    (item) =>
+      ['version', 'commit', 'digest', 'minAidesVersion'].every((key) => entry[key] === item[key]) &&
+      !item.withdrawn &&
+      !item.paused,
+  )
+    ? candidate
+    : undefined;
+  const description =
+    (zh && source.chinese?.[entry.digest]?.description) || copy?.description?.trim() || entry.description;
+  assert.equal(normalized(row.querySelector('p')?.textContent ?? ''), normalized(description), url);
+  assert.equal(
+    normalized(body.querySelector('.sub')?.textContent ?? ''),
+    normalized(description || body.querySelector('h1').textContent),
+    url,
+  );
+  assert.equal(Boolean(body.querySelector('[data-conflict]')), Boolean(candidate && !copy), url);
+  assert(body.querySelector('#readme a[href="' + blob + 'README.md"]'), url);
+  if (entry.license) assert(body.querySelector('#source a[href="' + blob + 'LICENSE"]'), url);
+  const sections = copy?.readme?.en?.sections ?? [];
+  assert.equal(body.querySelectorAll('#readme h3').length, sections.length, url);
+  for (const section of sections) {
+    const translated = zh && copy.readme.zh?.sections.find((item) => item.id === section.id);
+    const chapter = body.querySelector('#readme-' + section.id);
+    assert.equal(chapter?.parentElement.lang, translated ? 'zh-Hans' : 'en', url);
+    assert(normalized(chapter.textContent).startsWith(normalized((translated || section).title)), url);
+    verifyMarkdown(
+      chapter.parentElement,
+      (translated || section).markdown,
+      { repository, commit, file: translated ? 'README.zh-Hans.md' : 'README.md' },
+      url,
+    );
+  }
+  const versions = copy?.history ?? [entry];
+  const details = [...body.querySelectorAll('#changelog details')];
+  assert(body.querySelector('a[href="#changelog"]'), url);
+  assert.deepEqual(
+    details.map((el) => el.getAttribute('data-version')),
+    versions.map((v) => v.version),
+    url,
+  );
+  for (const [index, version] of versions.entries()) {
+    const detail = details[index];
+    const id = 'v' + version.version;
+    assert.equal(detail.hasAttribute('open'), index === 0, url);
+    assert.equal(detail.querySelector('summary strong')?.textContent, id, url);
+    assert.equal(detail.querySelector('h3')?.id, id, url);
+    assert(detail.querySelector('h3').textContent.includes('Aides ' + version.minAidesVersion + '+'), url);
+    assert(detail.querySelector('a[href="#' + id + '"]'), url);
+    assert.equal(Boolean(detail.querySelector('[data-withdrawn]')), !!version.withdrawn, url);
+    assert.equal(Boolean(detail.querySelector('[data-paused]')), !!version.paused, url);
+    assert.equal(detail.querySelector('time')?.getAttribute('datetime'), version.publishedAt, url);
+    const expectedURL = repo + '/releases/tag/' + id;
+    assert.equal(
+      detail.querySelector('[data-release]')?.getAttribute('href'),
+      version.url === expectedURL && !version.paused ? expectedURL : undefined,
+      url,
+    );
+    const translated = zh && version.zh?.trim();
+    verifyMarkdown(
+      detail,
+      version.paused ? '' : translated || version.en?.trim(),
+      { repository, commit: version.commit, file: translated ? 'CHANGELOG.zh-Hans.md' : 'CHANGELOG.md' },
+      url,
+    );
+  }
+}
 
 // Check the same routes before staging and after traffic changes. Every
 // requested path is derived locally from verified IDs, never from remote HTML.
@@ -68,6 +155,7 @@ export async function verifyMarketplace(readPage, source, latest, publication) {
           );
           const body = detail.querySelector('article');
           assert(body?.textContent.includes(entry.digest), url);
+          if (source.presentation) verifyCopy(source, entry, row, body, !!prefix, url);
           assert(body.textContent.includes('Aides ' + entry.minAidesVersion + '+'), url);
           assert.equal(
             body.querySelector('a[href="' + repo + '/tree/' + entry.commit + '"]')?.textContent,
