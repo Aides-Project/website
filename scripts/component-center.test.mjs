@@ -50,6 +50,7 @@ test('reviewed examples, features and assets never add listings or migrate to a 
   assert.deepEqual(index().daily, ['weather']);
   assert.deepEqual(index().topics, []);
   assert.equal(detail().samples.length, 3);
+  assert.match(detail('zh').usage, /经纬度发送给 Open-Meteo/);
   const path = join(dir, index().entries[0].detail.path);
   for (const change of [
     { repositoryID: 42 },
@@ -60,6 +61,7 @@ test('reviewed examples, features and assets never add listings or migrate to a 
   ]) {
     await run([{ ...weather, ...change }]);
     assert.equal(detail().question, '');
+    assert.equal(detail().usage, weather.description);
     assert.deepEqual(index().features, []);
     assert(!existsSync(path));
   }

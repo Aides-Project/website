@@ -72,7 +72,7 @@ function safe(text, max = 2048) {
   if (
     typeof text !== 'string' ||
     !text.isWellFormed() ||
-    /[<>\u0000-\u0009\u000b-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]|(?:https?:|aides:|javascript:|file:|data:)\/\//iu.test(
+    /[<>\u0000-\u0009\u000b-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]|(?:https?:\/\/|aides:|javascript:|file:\/\/|data:text\/)/iu.test(
       text,
     )
   )
@@ -104,6 +104,7 @@ function project(item, locale, source) {
   const usage =
     safe(sections.join('\n\n'), 16384) ||
     sections[0] ||
+    reviewed?.usage ||
     safe(localized?.description) ||
     safe(item.description);
   const history = copy.history
@@ -120,6 +121,7 @@ function project(item, locale, source) {
     name,
     englishName,
     summary,
+    guideExamples: excerpt(copy.sections.find((section) => section.id === 'examples')?.markdown),
     detail: { schemaVersion, locale, ...identity(item), usage, question, result, samples, history },
   };
 }
@@ -129,9 +131,10 @@ function keywords(item, copies) {
   for (const {
     name,
     summary,
+    guideExamples,
     detail: { usage, question, result },
   } of copies) {
-    words.push(name, summary, question, result);
+    words.push(name, summary, question, result, guideExamples);
     words.push(...usage.split('\n').filter(Boolean).slice(0, 2));
   }
   return [...new Set(words.map((word) => safe(word, 512)).filter(Boolean))].slice(0, 16);
