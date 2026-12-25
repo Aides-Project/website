@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { parseHTML } from 'linkedom';
 import { atLeast, supportsCatalog } from '../src/lib/compatibility.ts';
 import { get } from './sync-content.mjs';
+import { clientVersion } from './github-client.mjs';
 import { renderMarkdown } from './published-markdown.mjs';
 import { sha } from './upstream/mac.mjs';
 
@@ -96,7 +97,8 @@ function verifyCopy(source, entry, row, body, zh, url) {
 
 // Check the same routes before staging and after traffic changes. Every
 // requested path is derived locally from verified IDs, never from remote HTML.
-export async function verifyMarketplace(readPage, source, latest, publication) {
+export async function verifyMarketplace(readPage, source, software, publication) {
+  const latest = clientVersion(source, software, publication);
   const { catalog, installEnabled, chinese } = source;
   const entries = catalog?.entries ?? [];
   assert.equal(installEnabled, !!catalog && supportsCatalog(catalog.schemaVersion, latest));

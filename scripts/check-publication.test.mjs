@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { reviewedClient } from './github-client.mjs';
 import { checkPublication } from './check-publication.mjs';
 import { publishStatic } from './static-version.mjs';
 
@@ -40,6 +41,22 @@ test('public history snapshot, normalized presentation and source commit must ma
   }
   writeFileSync(join(folder, 'publication.json'), JSON.stringify({ ...original, notes: sha('changed') }));
   assert.throws(() => checkPublication(folder, commit), /digest/);
+});
+
+test('GitHub client evidence is exclusive to the reviewed build on v2', (t) => {
+  const folder = mkdtempSync(join(tmpdir(), 'aides-client-proof-'));
+  t.after(() => rmSync(folder, { recursive: true, force: true }));
+  const fields = { registryV2: { schemaVersion: 2 }, githubClient: reviewedClient };
+  const original = save(folder, fields);
+  assert.deepEqual(checkPublication(folder, commit), original);
+  for (const patch of [
+    { software: {} },
+    { registryV2: undefined },
+    { githubClient: { ...reviewedClient, build: 18 } },
+  ]) {
+    save(folder, { ...fields, ...patch });
+    assert.throws(() => checkPublication(folder, commit), /GitHub client/);
+  }
 });
 
 test('unchanged or substituted staged publication never reaches the deployment API', async (t) => {

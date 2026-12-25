@@ -1,0 +1,179 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { generateKeyPairSync, sign } from 'node:crypto';
+import { clientVersion, reviewedClient, verifyGitHubClient } from './github-client.mjs';
+import { oldBase, repository, sha } from './upstream/mac.mjs';
+
+const { publicKey, privateKey } = generateKeyPairSync('ed25519');
+const signature = (data) => sign(null, data, privateKey).toString('base64');
+const version = '9.8.7';
+const name = 'Aides-' + version + '-arm64.dmg';
+const download = oldBase + 'download/' + version + '/';
+const notes = oldBase + 'tag/' + version;
+
+function fixture({ badImage, badFeed, otherURL, redirect } = {}) {
+  const image = Buffer.from('synthetic image');
+  const signed = Buffer.from(
+    '<rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle"><item>' +
+      '<sparkle:version>20</sparkle:version><sparkle:shortVersionString>' +
+      version +
+      '</sparkle:shortVersionString><sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>' +
+      '<sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>' +
+      '<sparkle:fullReleaseNotesLink>' +
+      notes +
+      '</sparkle:fullReleaseNotesLink>' +
+      '<enclosure url="' +
+      (otherURL || download + name) +
+      '" length="' +
+      image.length +
+      '" sparkle:edSignature="' +
+      signature(badImage ? Buffer.from('other') : image) +
+      '"/></item></rss>\n',
+  );
+  const xml = Buffer.concat([
+    signed,
+    Buffer.from(
+      '<!-- sparkle-signatures:\nedSignature: ' +
+        signature(badFeed ? Buffer.from('other') : signed) +
+        '\nlength: ' +
+        signed.length +
+        '\n-->\n',
+    ),
+  ]);
+  const pin = {
+    version,
+    build: 20,
+    releaseID: 2,
+    commit: 'a'.repeat(40),
+    bytes: image.length,
+    appcastBytes: xml.length,
+    digest: sha(image),
+    appcast: sha(xml),
+  };
+  const files = new Map([
+    ['appcast.xml', xml],
+    [name, image],
+    ['SHA256SUMS.txt', Buffer.from(sha(image) + '  ' + name + '\n')],
+  ]);
+  const repo = {
+    id: 1467282281,
+    owner: { id: 368857922 },
+    full_name: repository,
+    private: false,
+    archived: false,
+    fork: false,
+    disabled: false,
+  };
+  const tag = { ref: 'refs/tags/' + version, object: { type: 'commit', sha: pin.commit } };
+  const release = {
+    id: 2,
+    draft: false,
+    prerelease: false,
+    tag_name: version,
+    html_url: notes,
+    assets: [...files].map(([file, data]) => ({
+      name: file,
+      digest: 'sha256:' + sha(data),
+      state: 'uploaded',
+      size: data.length,
+      browser_download_url: download + file,
+    })),
+  };
+  let reads = 0;
+  const api = {
+    json: async (path) => {
+      if (path === '/repos/' + repository) return repo;
+      if (path.endsWith('/git/ref/tags/' + version)) return tag;
+      assert(path.endsWith('/releases/latest'));
+      reads++;
+      return release;
+    },
+  };
+  const request = async (url, options) => {
+    assert.equal(options.redirect, 'manual');
+    assert.equal(options.credentials, 'omit');
+    assert.equal(options.headers, undefined);
+    const path = new URL(url);
+    if (path.hostname === 'github.com') {
+      assert(url.startsWith(oldBase + 'latest/download/'));
+      return Response.redirect(redirect || 'https://release-assets.githubusercontent.com' + path.pathname);
+    }
+    assert.equal(path.hostname, 'release-assets.githubusercontent.com');
+    return new Response(files.get(path.pathname.split('/').at(-1)));
+  };
+  return {
+    run: () => verifyGitHubClient(api, request, pin, publicKey),
+    files,
+    repo,
+    tag,
+    release,
+    pin,
+    reads: () => reads,
+  };
+}
+
+test('the public client requires a pinned release, tag, feed, checksums and signed DMG', async () => {
+  const good = fixture();
+  assert.deepEqual(await good.run(), good.pin);
+  assert.equal(good.reads(), 2);
+  for (const option of [
+    { badImage: true },
+    { badFeed: true },
+    { otherURL: 'https://example.org/app.dmg' },
+    { redirect: 'https://github.com.example.org/appcast.xml' },
+    { redirect: 'http://github.com/appcast.xml' },
+    { redirect: 'https://user@github.com/asset' },
+    { redirect: oldBase + 'latest/download/appcast.xml' },
+  ]) {
+    await assert.rejects(fixture(option).run());
+  }
+});
+
+test('a changed release, replaced asset or moved tag disables native review links', async () => {
+  for (const change of [
+    (f) => f.repo.id++,
+    (f) => (f.repo.archived = true),
+    (f) => (f.repo.private = true),
+    (f) => f.repo.owner.id++,
+    (f) => f.release.id++,
+    (f) => (f.release.tag_name = '9.9.0'),
+    (f) => (f.release.draft = true),
+    (f) => (f.release.prerelease = true),
+    (f) => f.release.assets.push(f.release.assets[0]),
+    (f) => (f.release.assets[0].digest = 'invalid'),
+    (f) => (f.release.assets[0].browser_download_url = 'https://example.org/appcast.xml'),
+    (f) => (f.tag.object.sha = '0'.repeat(40)),
+    (f) => f.pin.build++,
+    (f) => f.files.set(name, Buffer.alloc(f.pin.bytes + 1)),
+    (f) => f.files.set(name, Buffer.alloc(f.pin.bytes)),
+    (f) => f.files.get('SHA256SUMS.txt').fill(0),
+    (f) => f.files.get('appcast.xml').fill(0),
+  ]) {
+    const f = fixture();
+    change(f);
+    await assert.rejects(f.run());
+  }
+  const moved = fixture();
+  const read = moved.files.get.bind(moved.files);
+  moved.files.get = (key) => {
+    if (key === name) moved.tag.object.sha = '0'.repeat(40);
+    return read(key);
+  };
+  await assert.rejects(moved.run());
+});
+
+test('only the reviewed v2 proof can supply the GitHub client version, separately from software', () => {
+  const source = { catalog: { schemaVersion: 2 }, githubClient: reviewedClient.version };
+  const publication = { registryV2: { schemaVersion: 2 }, githubClient: reviewedClient };
+  assert.equal(clientVersion(source, null, publication), reviewedClient.version);
+  assert.equal(clientVersion({}, null, { notes: '0.8.1' }), null);
+  assert.equal(clientVersion({}, '1.0.0', { software: { version: '1.0.0' } }), '1.0.0');
+  assert.throws(() => clientVersion(source, null, {}));
+  assert.throws(() => clientVersion({ ...source, githubClient: '1.0.0' }, null, publication));
+  assert.throws(() => clientVersion(source, '1.0.0', publication));
+  assert.throws(() => clientVersion(source, null, { ...publication, software: {} }));
+  assert.throws(() =>
+    clientVersion(source, null, { ...publication, githubClient: { ...reviewedClient, build: 18 } }),
+  );
+  assert.throws(() => clientVersion({ ...source, catalog: { schemaVersion: 1 } }, null, publication));
+});

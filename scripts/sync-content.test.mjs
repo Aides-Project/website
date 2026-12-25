@@ -85,6 +85,7 @@ import { sync } from './sync-content.mjs'
 import { sha } from './upstream/mac.mjs'
 import { pack } from './upstream/archive.mts'
 import { chineseCopy } from './marketplace-copy.mjs'
+import { reviewedClient } from './github-client.mjs'
 import { packagePath } from './upstream/registry.mts'
 
 // Only the test process supplies this ephemeral key. No environment setting
@@ -229,6 +230,12 @@ test('readback checks both listing identities, source links, digests and gated i
   }
   const run=(read,src=source,latest='0.8.0')=>verifyMarketplace(read,src,latest,publication)
   assert.equal(await run(load()),1)
+  const withClient={...fields,githubClient:reviewedClient}
+  const proof={...withClient,digest:sha(JSON.stringify(withClient))}
+  const github={...source,githubClient:reviewedClient.version}
+  assert.equal(await verifyMarketplace(load(),github,null,proof),1)
+  await assert.rejects(verifyMarketplace(load(),github,null,publication))
+  await assert.rejects(verifyMarketplace(load(),source,null,proof))
   await assert.rejects(run(load(),{...source,catalog:null,installEnabled:false}),/disagree/)
   await assert.rejects(run(load(),{...source,catalog:{...catalog,entries:[]}}),/signed revision/)
   await assert.rejects(run(load(),{...source,installEnabled:false},'0.7.3'),/marketplace\/sample/)
@@ -363,9 +370,9 @@ test('presentation uses both signed channels, retains proven history and never g
   }
   const run=async()=>{
     save('src/data/releases.json',{latest:null,releases:[],notes:[]})
-    save('src/data/registry.json',{catalog:null,installEnabled:false})
+    save('src/data/registry.json',{catalog:null,installEnabled:true,githubClient:reviewedClient.version})
     if(previous)save('.previous.json',previous)
-    const record=await sync({SYNC_NOTES:'true',SYNC_PRESENTATION:'true',SYNC_REGISTRY_V2:'true'},load,keys,
+    const record=await sync({SITE_LIVE:previous?'true':'false',SYNC_NOTES:'true',SYNC_PRESENTATION:'true',SYNC_REGISTRY_V2:'true'},load,keys,
       {api,warn:text=>warnings.push(text)})
     previous=record
     snapshot=readFileSync('public/publication-content.json')
@@ -387,6 +394,8 @@ test('presentation uses both signed channels, retains proven history and never g
     assert.equal(record.presentation,sha(JSON.stringify(data.presentation)))
     assert.deepEqual(JSON.parse(snapshot).presentation,data.presentation)
     assert.equal(data.installEnabled,false)
+    assert.equal(data.githubClient,undefined)
+    assert.equal(record.githubClient,undefined)
     assert.equal(sha(JSON.stringify(data.catalog)),record.registryV2.digest)
     return data.presentation.writing
   }
@@ -420,10 +429,17 @@ test('presentation uses both signed channels, retains proven history and never g
   snapshot=Buffer.from('tampered')
   await assert.rejects(run(),/Cannot replace missing presentation archive/)
   snapshot=intact
+  // Previous public proof and a stale generated version must never survive
+  // an offline check. Removing the proof alone changes the publication.
+  const {digest:oldDigest,...fields}=complete
+  const prior={...fields,githubClient:reviewedClient}
+  previous={...prior,digest:sha(JSON.stringify(prior))}
+  assert.notEqual(previous.digest,oldDigest)
   offline=true
   await run()
   assert.deepEqual(previous,complete)
   assert(warnings.some(text=>text.includes('Retaining previous verified notes')))
+  assert(warnings.some(text=>text.includes('Signed GitHub client could not be confirmed')))
   publish(2,2,'1.2.0')
   const partial=await run()
   assert.equal(partial.readme,undefined)

@@ -6,6 +6,7 @@ import { verify, packagePath, limit } from './upstream/registry.mts'
 import { metadata, feed, verifyDMG, verifyPair, maxDMG, base, compare, sha, version } from './upstream/mac.mjs'
 
 import { boundedSnapshot, checkpoints, fingerprint, lastContent, markWithdrawals, previousCopy, signedHistory } from './sync-history.mjs'
+import { verifyGitHubClient } from './github-client.mjs'
 import { checkCenter } from './check-center.mjs'
 import { buildCenter } from './component-center.mjs'
 import { chineseCopy } from './marketplace-copy.mjs'
@@ -270,8 +271,21 @@ export async function sync(env=process.env,download=get,trusted=keys,{api,warn=c
     record.registry=result.watermark
     if(!result.payload)record.registryExpired=true
   }else assert(!local.catalog)
-  local.installEnabled=!!local.catalog && supportsCatalog(local.catalog.schemaVersion,releases.latest)
   const bytes=presentation && await display({env,download,trusted,prior,record,local,releases,current,api,warn})
+  // A reviewed, signed GitHub client can open the native review sheet during
+  // the GitHub-only period. Recheck each time, never reuse cached permission.
+  delete local.githubClient
+  if(env.SITE_LIVE==='true' && presentation && !record.software &&
+    local.catalog?.schemaVersion===2 && local.catalog.entries.length){
+    try{
+      const client=await verifyGitHubClient(api??(await import('./github.mjs')).github(env))
+      record.githubClient=client
+      local.githubClient=client.version
+    }catch{
+      warn('Signed GitHub client could not be confirmed. Use the in-app catalog.')
+    }
+  }
+  local.installEnabled=!!local.catalog && supportsCatalog(local.catalog.schemaVersion,releases.latest??local.githubClient)
   record.notes=fingerprint(releases.notes)
   record.digest=sha(JSON.stringify(record))
   write('src/data/registry.json',local)

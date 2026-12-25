@@ -9,6 +9,7 @@ import { verifySchemas } from './specification-schemas.mjs';
 import { verifyMarketplace } from './verify-marketplace.mjs';
 import { upcoming } from '../src/lib/upcoming.ts';
 import { atLeast } from '../src/lib/compatibility.ts';
+import { clientVersion } from './github-client.mjs';
 
 const github = 'https://github.com/Aides-Project/aides-app/releases/latest';
 const origin = 'https://aides.dev';
@@ -64,6 +65,7 @@ assert.equal(Boolean(latest), Boolean(releases.find((r) => r.version === latest)
 const publication = existsSync('public/publication.json') ? JSON.parse(get('publication.json')) : undefined;
 if (publication) assert.equal(get('publication.json'), input('public/publication.json'));
 await verifyMarketplace((path) => pages.get(path), source, latest, publication);
+const client = clientVersion(source, latest, publication);
 if (catalog) assert(Date.parse(catalog.expiresAt) > Date.now(), 'The catalog needs renewal');
 const sitemap = get('sitemap-0.xml');
 const routeTitles = new Set();
@@ -108,7 +110,7 @@ for (const [path, doc] of pages) {
             (x) =>
               'aides://install/' + x.id === value &&
               path.endsWith('/marketplace/' + x.id) &&
-              atLeast(latest, x.minAidesVersion),
+              atLeast(client, x.minAidesVersion),
           ),
         value,
       );

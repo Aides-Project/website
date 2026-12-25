@@ -61,7 +61,7 @@ type Catalog = {
   expiresAt: string;
   entries: Component[];
 };
-type Publication = { catalog: Catalog | null; installEnabled: boolean };
+type Publication = { catalog: Catalog | null; installEnabled: boolean; githubClient?: string };
 export const releases: Release[] = source.releases;
 export const notes: Note[] = [...(source.notes as Note[])].sort((a, b) =>
   b.publishedAt.localeCompare(a.publishedAt),
@@ -77,19 +77,18 @@ export function groupReleases<T extends { version: string }>(history: T[]) {
 
 export const current = releases.find((r) => r.version === source.latest);
 export const { catalog: registry, installEnabled } = catalog as Publication;
+// The GitHub-only client proof affects native review links, never downloads.
+const client = current?.version ?? (catalog as Publication).githubClient ?? null;
 // The verified feed can be disabled for GitHub releases. Historical notes
 // establish that a compatible Mac version exists, never enable installation.
-export function requiresPreview(minimum: string, history: { version: string }[] = notes) {
-  return !history.some(({ version }) => atLeast(version, minimum));
+export function requiresPreview(minimum: string, history?: { version: string }[]) {
+  if (!history && client && atLeast(client, minimum)) return false;
+  return !(history ?? notes).some(({ version }) => atLeast(version, minimum));
 }
 export function size(bytes: number) {
   return (bytes / 1024 ** 2).toFixed(1) + ' MiB';
 }
-export function installLink(
-  id: string,
-  source: Publication,
-  latest: string | null = current?.version ?? null,
-) {
+export function installLink(id: string, source: Publication, latest: string | null = client) {
   const entry = source.catalog?.entries.find((item) => item.id === id);
   if (
     !source.installEnabled ||

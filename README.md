@@ -64,6 +64,12 @@ The production build reads validated public metadata. A clean development checko
 
 [Component Center display files](scripts/component-center.md) share the Marketplace’s verified release copy and reviewed artwork with native clients. The bilingual indexes support local search and link to content-addressed details and images. Only the signed catalog determines which components can appear.
 
+### Native review links during GitHub delivery
+
+While the Mac app ships on GitHub, the [client check](scripts/github-client.mjs) confirms a single reviewed build on every live v2 sync. It checks the public repository and tag, the latest stable release, the signed Sparkle feed, the DMG signature and the published checksums. It repeats the tag and release checks after download. An exact match records `githubClient` in `publication.json`. The catalog generation and each package’s minimum version still apply. A link opens a native review for one short ID. Aides checks the workspace and requests confirmation.
+
+A failed check or a new release removes these links on the next sync. Users can still search the official catalog in Aides. To update the pin, independently review the app’s tag, build number, public assets, signatures, catalog support and native URL handler. Change the pin in a reviewed commit and verify both languages after deployment. Keep `SYNC_RELEASES` unchanged. Once the dedicated software feed is enabled or has a recorded watermark, only that feed can supply the compatible client. The GitHub check never writes download metadata or rescues a failed software verification.
+
 ### App changelog
 
 [App history](scripts/app-history.mjs) reads every public, stable GitHub Release, including patches. It checks the tag, commit, date and original URL and merges verified versions from the software feed. The application publisher writes English and Simplified Chinese notes once per version in `distribution/notes.json` for the GitHub channel or `distribution/upcoming/<version>.json` for production delivery. Drafts, prereleases and preview text alone stay outside the published history. A manual GitHub release without translations can show cleaned original text. A changelog entry cannot switch the download channel.
