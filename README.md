@@ -62,6 +62,8 @@ The production build reads validated public metadata. A clean development checko
 
 [Marketplace history](scripts/market-history.mjs) reads the user sections of `README.md` at the current catalog commit. Each verified version gets its own `CHANGELOG.md` section at that version’s commit. A change on a development branch waits for the next normal release. The protected GitHub Release job reads the same section after public catalog verification. It uses the existing tag and uploads no package. The site can show the change before the GitHub Release link exists. Use `/marketplace/<id>#changelog` or `/zh/marketplace/<id>#vX.Y.Z` to check a listing. Installation always uses the current signed catalog.
 
+[Component Center display files](scripts/component-center.md) share the Marketplace’s verified release copy and reviewed artwork with native clients. The bilingual indexes support local search and link to content-addressed details and images. Only the signed catalog determines which components can appear.
+
 ### App changelog
 
 [App history](scripts/app-history.mjs) reads every public, stable GitHub Release, including patches. It checks the tag, commit, date and original URL and merges verified versions from the software feed. The application publisher writes English and Simplified Chinese notes once per version in `distribution/notes.json` for the GitHub channel or `distribution/upcoming/<version>.json` for production delivery. Drafts, prereleases and preview text alone stay outside the published history. A manual GitHub release without translations can show cleaned original text. A changelog entry cannot switch the download channel.

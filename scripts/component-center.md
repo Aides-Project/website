@@ -1,0 +1,29 @@
+# Component Center display files
+
+The [production reconciler](sync-content.mjs) projects the Marketplace’s verified recommendations and publication history into static JSON and PNG files. Browsing does not contact a workspace. Readers never send search terms, installed IDs, user paths or credentials to the website.
+
+## Reading version 1
+
+Fetch `/component-center/v1/en/index.json` or `/component-center/v1/zh/index.json` from the fixed origin `https://aides.dev`. Accept JSON up to 2 MiB with `schemaVersion` equal to 1 and the requested `locale`. Render strings as plain text. Never follow redirects or interpret returned paths as arbitrary URLs.
+
+- Each item in `entries` must match an independently verified, current recommendation on **all seven fields**. These are the short `id`, positive integer `repositoryID` and `ownerID`, stable `version`, full release `commit` (40 or 64 lowercase hex digits), package SHA-256 `digest` and `minAidesVersion`. The repository is `Aides-Project/comp-<id>`. Ignore duplicate or conflicting identities. An installed instance also requires the workspace’s own verified provenance.
+- `name`, `englishName`, `summary` and the `keywords` string array support local search. `features` is an ordered list of objects containing `id`, `title` and `subtitle`. `daily` holds ordered IDs. Each of the `topics` supplies `id`, `title`, `tint` (blue, purple or sand), `imageID` and `members`. Intersect each group with verified choices before displaying it. Hide empty groups.
+- `detail` supplies `path`, `sha256` and `bytes`. The only permitted path is `/component-center/v1/details/<sha256>.json`. Verify length, digest, schema, locale and all seven fields again. Limit each detail to 512 KiB. The fields `usage`, `question` and `result` are text. The optional example data in `samples` uses a label, a value and a symbol from `cloud.sun`, `sun.max` or `cloud.rain`. Clearly label examples. Opening one never executes a component.
+- `history` lists formal releases by descending semantic version, including patches, with `version`, `minAidesVersion`, `changes`, `language` and `releaseURL`. Display the language of fallback notes. A nonempty release link must exactly equal `https://github.com/Aides-Project/comp-<id>/releases/tag/v<version>`. A missing body or link is an empty string. History never supplies a selectable package.
+- `assets` holds arrays named `color`, `mono`, `illustration` and `banner`. Missing variants are omitted. Each reference contains `path`, `sha256`, `bytes`, pixel `width` and `height`, and integer `scale` 1 or 2. Accept only `/component-center/v1/assets/<sha256>.png`, with a matching lowercase SHA-256 and byte count. The 1× sizes are 72 × 72, 24 × 24, 128 × 128 and 896 × 256 respectively. Double both dimensions at 2×. Limit icons to 128 KiB, illustrations to 384 KiB and banners to 3 MiB. Request only visible images and the selected detail.
+
+A missing file, stale identity, malformed response or failed check discards the affected display data. Use verified catalog copy and a local icon. Availability, withdrawals, package verification, workspaces, permissions, approvals and updates are decisions for the host. Display hashes check consistency and cannot establish official status.
+
+## Reviewing changes
+
+[Marketplace history](market-history.mjs) checks the repository identity, release tag, manifest, published README sections and changelog. The [shared projection](../src/lib/publication.ts) applies the same matching and language fallback for Astro and native readers. [Plain Markdown](published-markdown.mjs) omits code blocks, image requests, raw HTML and link targets. About text can refresh a summary. Only the corresponding release commit supplies a guide or history body.
+
+For old releases without a structured guide, review both language versions against that release’s README before adding a [short description, example and usage note](center-copy.mjs). Index these by `copyKey(entry)` from the verified recommendation. The key is SHA-256 over compact JSON of the ordered array `[id, ownerID, repositoryID, version, commit, digest, minAidesVersion]`. Missing copy falls back to package translations, English or the signed summary. Future releases require a new review for curated examples.
+
+Artwork has an independent lifecycle. Verify the numeric owner and repository, inspect the four files under `artwork/` at a full immutable commit and record their byte digests in [the artwork lock](center-art-lock.json). Use release-neutral artwork. A change that depicts a version-specific capability needs an explicit version constraint before inclusion. Keep the lock separate from discovery and eligibility. No lock entry, branch, tag or example can add a recommendation. The [renderer](center-art.mjs) checks every cached or downloaded file and rasterizes only its restricted static icon vocabulary. Public builds need no neighboring repositories.
+
+## Checking a deployment
+
+Run `node --test scripts/*.test.mjs` and the [site checks](../README.md#run-checks). A standalone checkout intentionally has no generated projection. A protected sync stages both locales together and records their exact SHA-256 values in `publication.json` under `center.en` and `center.zh`. Content-addressed paths make an image-only change update the digest. The existing publication workflow checks both indexes, details and PNGs before staging and before activation. The live check compares both index files byte for byte. Older publication records remain readable.
+
+To diagnose a discrepancy, use `GITHUB_SHA` from the build and run `node scripts/check-publication.mjs dist` on its artifact. On upstream failure verify the last matching copy, lock and repository identity. Correct the source, rebuild against current signed recommendations and rerun the protected workflow. Never restore a withdrawn recommendation to repair display data.
