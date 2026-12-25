@@ -32,10 +32,18 @@ commit and restoring the matching guide links.
 Release test vectors come from the app's distribution directory.
 
 mac.mjs mirrors the app publisher's reviewed artifacts.mjs in scripts/macos/deliver.
-The updater key matches the verified 0.5.0 client. New release notes come from
-distribution/notes.json in the public application repository.
+The updater key matches the verified 0.5.0 client. GitHub release notes come from
+`distribution/notes.json` in the public application repository. A production
+preview uses `distribution/upcoming/<version>.json` from the reviewed release
+commit. Only a verified public release can move it into the archive.
 
 ## Component publication text
+
+The reviewed text parser, activation receipts and workflow reader are pinned to
+[components 7f572f9](https://github.com/Aides-Project/components/tree/7f572f9af62db0b28d5b83626b24f58c70e2714a).
+Compare `registry/publications.json` and `registry/publication-runs.mjs` with the
+same files here. They identify historical publications. The signed catalog
+continues to determine availability.
 
 `publication.mjs` mirrors the reviewed `cli/lib/publication.mjs` from
 Aides-Project/components, independently of the catalog verifier. Its SHA-256
