@@ -1,0 +1,111 @@
+---
+import Page from '../../layouts/Page.astro';
+import { translate, local, bothPages, org, type Locale } from '../../lib/i18n';
+interface Props {
+  locale: Locale;
+}
+export const getStaticPaths = bothPages;
+const { locale } = Astro.props;
+const t = translate(locale);
+const title = t('Support', '支持');
+---
+
+<Page
+  title={title}
+  description={t(
+    'Get help with Aides installation, account access, data removal and safe issue reporting.',
+    '了解如何解决 Aides 安装与账户访问问题、删除数据并安全地报告问题。',
+  )}
+>
+  <article class="bodypage reading">
+    <h1>{title}</h1>
+    <p class="sub">
+      {t(
+        'Start with the Mac that hosts your workspace. Check Settings → Server before changing a connection or removing data.',
+        '处理连接或删除数据前，先在「设置 → 服务器」确认托管工作区的是哪台 Mac。',
+      )}
+    </p>
+    <section>
+      <h2 id="help">{t('Find help', '查找帮助')}</h2>
+      <dl>
+        <dt>
+          <a href={local('/download', locale)}>{t('Installation', '安装')}</a>
+        </dt>
+        <dd>
+          {t(
+            'Get the Mac app and check the download before opening it.',
+            '下载 Mac 应用，并在打开前核对下载文件。',
+          )}
+        </dd>
+        <dt>
+          <a href={local('/docs/sources', locale)}>{t('Account access', '账户访问')}</a>
+        </dt>
+        <dd>
+          {t(
+            'Check the component, sign-in method and allowed resources. An unavailable provider may still need approval. Never paste a key into chat to get around a disabled connection.',
+            '核对组件、登录方式和已授权资源。暂不可用的服务可能仍需审批。请勿在聊天中粘贴密钥来绕过停用的连接。',
+          )}
+        </dd>
+        <dt>
+          <a href={local('/docs/troubleshooting', locale)}>{t('Troubleshooting', '故障排查')}</a>
+        </dt>
+        <dd>
+          {t(
+            'Check the connection and operation receipt. If a write timed out, verify the destination before retrying.',
+            '查看连接状态与操作回执。写入超时后，请先核对目标端，再决定是否重试。',
+          )}
+        </dd>
+        <dt>
+          <a href={local('/data-deletion', locale)}>{t('Data deletion', '数据删除')}</a>
+        </dt>
+        <dd>
+          {t(
+            'Disconnect a service, revoke access and check which copies remain.',
+            '断开服务、撤销授权并核对保留的副本。',
+          )}
+        </dd>
+      </dl>
+    </section>
+    <section>
+      <h2 id="contact">{t('Contact the project', '联系项目维护者')}</h2>
+      <p>
+        {t(
+          'For a general question or a reproducible bug, use the public issue tracker. Reading issues is public. Posting requires a GitHub account.',
+          '一般问题和可以复现的故障可通过公开的问题跟踪页反馈。所有人均可查看，发布需登录 GitHub。',
+        )}
+      </p>
+      <p>
+        {t(
+          'Include your Aides and macOS versions, the component version, what you expected and what happened. Reproduce the issue with fictional examples. Omit account names, file paths, messages, logs, screenshots, codes and credentials.',
+          '请写明 Aides、macOS 和组件版本、预期结果与实际现象，并用虚构样例描述复现步骤。请勿附上账户名、文件路径、消息、日志、截图、验证码或凭据。',
+        )}
+      </p>
+      <a class="textlink" href={org + '/aides-app/issues'}>
+        {t('Public issues on GitHub ↗', 'GitHub 公开问题反馈 ↗')}
+      </a>
+    </section>
+    <section>
+      <h2 id="private">{t('Privacy and security requests', '隐私与安全请求')}</h2>
+      <p>
+        {t(
+          'No private contact channel is listed here. Do not post a deletion request, vulnerability details or personal information in public issues. This site cannot access your workspace or accept private requests.',
+          '本站尚未提供私密联系渠道。请勿在公开问题中提交删除请求、漏洞细节或个人信息。本站无法访问你的工作区，也无法受理私密请求。',
+        )}
+      </p>
+      <p>
+        {t(
+          'If you suspect a leaked credential, revoke it directly with the provider now. If a Mac is lost, use Settings → Devices on a trusted connected Mac to revoke that device.',
+          '如怀疑凭据泄露，请立即在服务商处撤销。若 Mac 遗失，请在另一台已连接的可信 Mac 上进入「设置 → 设备」，撤销遗失设备的访问权。',
+        )}
+      </p>
+      <div class="actions">
+        <a class="textlink" href={local('/security', locale)}>
+          {t('Security guidance →', '安全指南 →')}
+        </a>
+        <a class="textlink" href={local('/privacy', locale)}>
+          {t('Privacy notice →', '隐私说明 →')}
+        </a>
+      </div>
+    </section>
+  </article>
+</Page>

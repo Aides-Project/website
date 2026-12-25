@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { parseHTML } from 'linkedom';
 import sharp from 'sharp';
@@ -19,9 +20,17 @@ const files = readdirSync('dist', { recursive: true, withFileTypes: true })
   .map((f) => f.parentPath.replace(/^dist\/?/, '') + (f.parentPath === 'dist' ? '' : '/') + f.name);
 const prohibited =
   /\/Users\/[^/]+\/|(?:^|\/)aides-docs\/|-----BEGIN [A-Z ]*PRIVATE KEY-----|gh[pousr]_[A-Za-z0-9]{25,}|github_pat_[A-Za-z0-9_]{30,}/i;
+// Production and downloadable branch previews must pass the same publication checks.
+const unpublished =
+  /\b(?:privacy(?: notice)?|terms)\s*\(draft\)|\bdraft (?:terms|privacy notice)\b|privacy notice for review|隐私说明（?审阅稿|条款草案|[\w.+-]+@aides\.dev\b/i;
 for (const file of files) {
+  assert(!/^(?:zh\/)?terms(?:\.html|\/|$)/i.test(file), 'Unpublished route ' + file);
   assert(!/(^|\/)(\.git|tests|node_modules|\.env|\.DS_Store)(\/|$)|\.map$/i.test(file), file);
-  if (/\.(json|html|md|txt|js|xml|css)$/i.test(file)) assert(!prohibited.test(get(file)), file);
+  if (/\.(json|html|md|txt|js|xml|css)$/i.test(file)) {
+    const content = get(file);
+    assert(!prohibited.test(content), file);
+    assert(!unpublished.test(content), 'Unpublished policy or contact in ' + file);
+  }
   if (file.endsWith('.webp') || file.endsWith('.png')) {
     const { exif, xmp, iptc } = await sharp('dist/' + file).metadata();
     assert(!exif && !xmp && !iptc, 'Unexpected image metadata in ' + file);
@@ -46,6 +55,8 @@ for (const file of files) {
 function local(path) {
   return pages.has(path) || files.includes(path.slice(1));
 }
+const mark = await sharp('dist/brand/mark.png').metadata();
+assert.deepEqual([mark.format, mark.width, mark.height], ['png', 512, 512], 'Registration logo');
 const source = JSON.parse(input('src/data/registry.json'));
 const { catalog, installEnabled } = source;
 const { latest, releases, notes } = JSON.parse(input('src/data/releases.json'));
@@ -137,7 +148,24 @@ for (const [path, doc] of pages) {
     assert(edit && existsSync(edit.href.split('/website/edit/main/')[1]), 'Invalid edit link ' + path);
   }
 }
+// Pin the text served to visitors. Update both values only after bilingual policy review.
+const privacyText = {
+  en: '0dc0607aa66e8d9e48f2837dbd72a0db476a89caaddf2cc833edd013327bbca9',
+  zh: '36692f4bb91e2df7f4a278622a7c465493db4159007639b5f9f6885deb79c8ed',
+};
 for (const prefix of ['', '/zh']) {
+  const privacy = pages.get(prefix + '/privacy');
+  assert.equal(privacy.querySelector('main h1')?.textContent.trim(), prefix ? '隐私' : 'Privacy');
+  const text = privacy.querySelector('main').textContent.replace(/\s+/g, ' ').trim();
+  assert.equal(
+    createHash('sha256').update(text).digest('hex'),
+    privacyText[prefix ? 'zh' : 'en'],
+    'Unexpected privacy text at ' + prefix + '/privacy',
+  );
+  for (const path of ['/privacy', '/support', '/security', '/data-deletion']) {
+    assert(pages.get(prefix + '/').querySelector('footer a[href="' + prefix + path + '"]'), path);
+    assert(pages.has(prefix + path), path);
+  }
   const timeline = pages.get(prefix + '/changelog');
   const chronological = [...notes].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
   const sections = [...timeline.querySelectorAll('article section[data-version]')];
@@ -240,7 +268,7 @@ console.log(
 const indexed = new Set();
 for (const file of files.filter((file) => file.endsWith('.pf_fragment'))) {
   const content = gunzipSync(readFileSync('dist/' + file), { maxOutputLength: 1024 * 1024 }).toString('utf8');
-  assert(!prohibited.test(content), 'Unexpected private content in ' + file);
+  assert(!prohibited.test(content) && !unpublished.test(content), 'Unexpected private content in ' + file);
   const fragment = JSON.parse(content.slice(content.indexOf('{')));
   const path = fragment.url.replace(/\.html$/, '').replace(/^\/zh$/, '/zh/');
   assert(pages.has(path) && !skipPage(path), 'Unexpected indexed page ' + fragment.url);

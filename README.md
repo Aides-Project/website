@@ -36,6 +36,12 @@ pnpm exec cf deploy dist --dry-run
 
 On Linux, add `--with-deps` to the Playwright install command if the system lacks browser dependencies. Stop any preview on port 4321 before running the browser suite. The suite starts and stops its own server.
 
+## Policy review
+
+The public build and the downloadable preview contain the same policy pages. `AIDES_PREVIEW=1` changes indexing headers and robots instructions. It does not enable access to unpublished content. Run `pnpm build && pnpm validate` for the public output, then `AIDES_PREVIEW=1 pnpm build && pnpm validate` for the preview.
+
+Keep pending policy text, unconfirmed contact details and review artifacts outside this checkout and its Git history. Use a separate private, loopback-only review environment. Never upload its output as a branch preview. Validation rejects an unpublished terms route, unverified domain mailboxes and changes to the visible English or Chinese privacy text. When updated notices are approved for publication, review the identity, contact channels and effective dates in both languages first. Update the corresponding checks in `scripts/validate.mjs` and browser tests with the approved changes. The privacy checks use SHA-256 of each page’s rendered `main` text with whitespace collapsed and trimmed.
+
 ## Where content comes from
 
 | Input                                                              | Owner                      | How the site uses it                                                                                                                                                         |

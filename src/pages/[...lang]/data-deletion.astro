@@ -1,0 +1,220 @@
+---
+import Page from '../../layouts/Page.astro';
+import { translate, local, bothPages, type Locale } from '../../lib/i18n';
+interface Props {
+  locale: Locale;
+}
+export const getStaticPaths = bothPages;
+const { locale } = Astro.props;
+const t = translate(locale);
+const title = t('Delete data and revoke access', '删除数据与撤销授权');
+---
+
+<Page
+  title={title}
+  description={t(
+    'Stop Aides connections, revoke provider permissions, remove workspace copies and verify pending cleanup.',
+    '停止 Aides 连接，在服务商处撤权，移除工作区副本并核实清理结果。',
+  )}
+>
+  <article class="bodypage reading">
+    <h1>{title}</h1>
+    <p class="sub">
+      {t(
+        'Your workspace lives on the host Mac. This website cannot erase it. Check Settings → Server for the correct host, then choose what to remove.',
+        '工作区保存在主机 Mac 上，本站无法代为清除。请在「设置 → 服务器」核对主机，再选择要移除的内容。',
+      )}
+    </p>
+    <ol>
+      <li>
+        <a href="#disconnect">{t('Stop workspace access', '停止工作区访问')}</a>
+      </li>
+      <li>
+        <a href="#providers">{t('Revoke provider access', '在服务商处撤权')}</a>
+      </li>
+      <li>
+        <a href="#workspace">{t('Remove saved data', '移除已保存的数据')}</a>
+      </li>
+      <li>
+        <a href="#pending">{t('Check for incomplete cleanup', '检查未完成的清理')}</a>
+      </li>
+    </ol>
+    <section>
+      <h2 id="disconnect">{t('Stop workspace access', '停止工作区访问')}</h2>
+      <p>
+        {t(
+          'First stop any related schedules and notifications. To end access in just one Area, remove its binding in Area Settings → Configure components. Check other Areas and devices separately. Closing a window can leave background tasks running.',
+          '先停止相关定时任务和通知。若只想停止某个领域的访问，在「领域设置 → 配置组件」中移除相应绑定。请另行核对其他领域和设备。关闭窗口后，后台任务仍可能继续执行。',
+        )}
+      </p>
+      <p>
+        {t(
+          'In versions with Settings → Accounts, choose the service and account. Check the component and purpose, then review the affected bindings, drafts and scheduled tasks before confirming. In older versions, manage connected accounts in the component settings on the host. Model sign-ins are separate under Models.',
+          '在提供「设置 → 账户」的版本中选择服务和账户。核对组件与用途，确认前检查受影响的绑定、草稿和定时任务。旧版请在主机的组件配置中管理已连接账户。模型登录在「模型」中单独管理。',
+        )}
+      </p>
+      <ul>
+        <li>
+          {t(
+            'Pause connection temporarily blocks use and keeps credentials for later.',
+            '「暂停连接」暂时阻止使用，并保留凭据以便恢复。',
+          )}
+        </li>
+        <li>
+          {t(
+            'Disconnect… stops access and clears credentials while retaining eligible settings. Disconnect all… affects every connection under that account.',
+            '「断开…」停止访问并清理凭据，保留可复用的设置。「全部断开…」会影响该账户下的所有连接。',
+          )}
+        </li>
+        <li>
+          {t(
+            'Remove connection… also deletes the selected configuration. Check the impact summary for local drafts, remote draft references, submission records, sync checkpoints and pending approvals that will be cleared.',
+            '「移除连接…」还会删除所选配置。请核对影响摘要中将清理的本地草稿、远程草稿引用、提交记录、同步检查点和待审批项。',
+          )}
+        </li>
+      </ul>
+      <p>
+        {t(
+          'Revoke a device under Settings → Devices. On each target Mac, review system permissions in System Settings → Privacy & Security and alerts in Notifications. Check any copies and notification previews already on the device.',
+          '在「设置 → 设备」撤销设备访问权。在每台目标 Mac 的「系统设置 → 隐私与安全性」中检查系统权限，在「通知」中检查提醒。另行检查设备上已有的副本和通知预览。',
+        )}
+      </p>
+    </section>
+    <section>
+      <h2 id="providers">{t('Revoke provider access', '在服务商处撤权')}</h2>
+      <p>
+        {t(
+          'Check the receipt for each connection. The host can stop local access even if the service has not confirmed revocation. Review all matching grants at the provider. Removing one can affect other connections. Use the entries below only for services you actually connected.',
+          '请逐条检查连接回执。即使服务商尚未确认撤权，主机也可先停止本地访问。在服务商处核对所有相关授权，移除一项可能影响其他连接。以下仅适用于你实际连接过的服务。',
+        )}
+      </p>
+      <dl>
+        <dt>
+          <a href="https://app.fastmail.com/settings/">Fastmail ↗</a>
+        </dt>
+        <dd>
+          {t(
+            'Open Privacy & Security → Connected apps. Find the app, remove access and check the list again.',
+            '在「Privacy & Security → Connected apps」找到应用，移除访问权并重新核对列表。',
+          )}
+        </dd>
+        <dt>
+          <a href="https://myaccount.google.com/connections">Google ↗</a>
+        </dt>
+        <dd>
+          {t(
+            'Check the correct Google Account. Review Gmail and Drive separately, including any separate manual and Agent grants.',
+            '先核对 Google 账户。分别检查 Gmail 和云端硬盘的连接，包括人工与 Agent 各自的授权。',
+          )}
+        </dd>
+        <dt>Microsoft</dt>
+        <dd>
+          <a href="https://account.live.com/consent/Manage">{t('Personal account ↗', '个人账户 ↗')}</a>
+          {' · '}
+          <a href="https://myapps.microsoft.com/">{t('Work or school ↗', '工作或学校账户 ↗')}</a>
+          <br />
+          {t(
+            'Check Outlook and OneDrive separately. Ask your administrator about organization-wide consent.',
+            '分别检查 Outlook 和 OneDrive。若由组织统一授予权限，请联系管理员。',
+          )}
+        </dd>
+        <dt>
+          <a href="https://github.com/settings/apps/authorizations">GitHub ↗</a>
+        </dt>
+        <dd>
+          {t(
+            'Revoke your user authorization. Repository access for an installation is managed separately by its owner. For a personal access token, delete it under ',
+            '撤销个人授权。安装实例的仓库访问权由其所有者另行管理。使用个人访问令牌时，请到',
+          )}
+          <a href="https://github.com/settings/personal-access-tokens">
+            {t('fine-grained tokens ↗', '细粒度令牌设置 ↗')}
+          </a>
+          {t('.', '删除相应令牌。')}
+        </dd>
+        <dt>
+          <a href="https://account.apple.com/">{t('iCloud Mail ↗', 'iCloud 邮件 ↗')}</a>
+        </dt>
+        <dd>
+          {t(
+            'Under Sign-In and Security, revoke the app-specific password used for mail.',
+            '在「登录和安全」中撤销用于邮件的 App 专用密码。',
+          )}
+        </dd>
+        <dt>{t('Other credentials', '其他凭据')}</dt>
+        <dd>
+          {t(
+            'Revoke a manually entered Cloudflare API token separately in Cloudflare. Remove other tokens or app passwords with the issuer, such as Notion, WebDAV or your mail provider.',
+            '手动录入的 Cloudflare API 令牌需在 Cloudflare 单独撤销。其他令牌或应用密码请在签发方撤销，如 Notion、WebDAV 或邮件服务商。',
+          )}
+        </dd>
+        <dt>
+          <a href="https://developers.cloudflare.com/fundamentals/oauth/authorizing-an-application/#view-and-revoke-authorized-applications">
+            Cloudflare OAuth ↗
+          </a>
+        </dt>
+        <dd>
+          {t(
+            'If you authorized Aides through OAuth, open Connected Applications in your Cloudflare profile. Check the account, select Revoke for the matching app and reload the list to confirm the grant is gone.',
+            '若曾通过 OAuth 授权 Aides，请在 Cloudflare 个人资料中打开 Connected Applications。核对账户，在对应应用旁选择 Revoke，刷新列表确认授权已移除。',
+          )}
+        </dd>
+        <dt>Vercel</dt>
+        <dd>
+          {t(
+            'If you used Sign in with Vercel, disconnect that connection in Aides and check the receipt for Vercel’s revocation result. If the result is unclear, ask your team administrator or ',
+            '若曾使用 Vercel 登录，请在 Aides 中断开相应连接，并查看回执中的 Vercel 撤权结果。结果不明确时，请联系团队管理员或 ',
+          )}
+          <a href="https://vercel.com/help">{t('Vercel Support ↗', 'Vercel 支持 ↗')}</a>
+          {t(
+            ' to revoke any remaining access and confirm it has ended. Retrying local cleanup cannot replace revocation at either provider.',
+            ' 撤销剩余授权并确认访问已终止。重试本地清理无法代替在这两家服务商处撤权。',
+          )}
+        </dd>
+      </dl>
+    </section>
+    <section>
+      <h2 id="workspace">{t('Remove saved data', '移除已保存的数据')}</h2>
+      <p>
+        {t(
+          'Independent workspace data and redacted receipts can remain after disconnection. Uninstalling a component can leave its datasets. Under Area Settings → Configure components → Workspace data, check the collection and any other uses before deleting. Export first if you need a copy. Deleting a dataset permanently removes its records and imported copies.',
+          '断开后仍可能保留独立工作区资料和脱敏回执。卸载组件也可能保留数据集。在「领域设置 → 配置组件 → 工作区数据」核对集合和其他使用方。需要保留副本时先导出。删除数据集会永久移除其中的记录和导入副本。',
+        )}
+      </p>
+      <p>
+        {t(
+          'Use Remove copy for an imported document you no longer need. The external original remains. Archiving keeps a chat. Check saved files, exports, paired devices and backups individually. A restored backup may bring old data back.',
+          '不再需要已导入的文档时，选择「移除副本」，外部原件仍会保留。归档会保留聊天。请逐一检查另存的文件、导出内容、配对设备和备份。恢复备份可能重新带回旧数据。',
+        )}
+      </p>
+      <p>
+        {t(
+          'Disconnecting cannot delete a provider account, recall a sent message or remove a file already uploaded. Use the service’s controls for cloud originals, provider history and content sent to model providers. Ask the provider or your administrator about retained copies.',
+          '断开连接无法删除服务商账户、撤回已发送的消息或移除已上传的文件。云端原件、服务历史和发送给模型服务商的内容需在相应服务中管理。有关保留的副本，请联系服务商或管理员。',
+        )}
+      </p>
+    </section>
+    <section>
+      <h2 id="pending">{t('Check for incomplete cleanup', '检查未完成的清理')}</h2>
+      <p>
+        {t(
+          'If the host was offline or the result is unknown, reconnect and reload the account before trying again. If you see Retry credential cleanup, access is blocked but credentials may remain. Retry and check the new receipt. If revocation is pending, unsupported or unconfirmed, check directly with the provider.',
+          '若主机离线或结果未知，请重新连接并刷新账户，再决定是否重试。出现「重试清理凭据」时，访问已被阻止，但凭据可能尚未清除。请重试并核对新回执。若撤权仍待处理、不受支持或未经确认，请直接向服务商核实。',
+        )}
+      </p>
+      <p>
+        {t(
+          'For website data or a failed deletion, check the private contact status below. A verified private channel is not yet listed. Never post personal data or a deletion request in a public issue.',
+          '涉及网站数据或删除失败时，请查看下方私密联系渠道的状态。目前尚未列出经验证的渠道。请勿在公开问题中发布个人资料或删除请求。',
+        )}
+      </p>
+      <div class="actions">
+        <a class="textlink" href={local('/support', locale) + '#private'}>
+          {t('Private contact status →', '私密联系渠道状态 →')}
+        </a>
+        <a class="textlink" href={local('/privacy', locale)}>
+          {t('Privacy notice →', '隐私说明 →')}
+        </a>
+      </div>
+    </section>
+  </article>
+</Page>
