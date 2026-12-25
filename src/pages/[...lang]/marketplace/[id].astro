@@ -49,6 +49,12 @@ const link = preview ? undefined : installLink(item.id, { catalog: registry, ins
 const repo = 'https://github.com/' + item.repository;
 const copy = presentation(item, locale);
 const description = copy.description || copy.name;
+const illustration = story?.illustration;
+// Structured guides already contain the text projected into the native usage field.
+const usage =
+  !copy.sections.length && story?.usage !== description && story?.usage !== item.description
+    ? story?.usage
+    : undefined;
 const blob = repo + '/blob/' + item.commit + '/';
 const v2 = registry?.schemaVersion === 2;
 const hostOperations = item.capabilities.some((op) => op.adapter === 'host');
@@ -134,7 +140,11 @@ const hostOperations = item.capabilities.some((op) => op.adapter === 'host');
     )}
     {story && <ComponentExample story={story} locale={locale} />}
     <section id="readme">
+      {illustration && (
+        <span class="guide-art" aria-hidden="true" style={{ backgroundImage: illustration }} />
+      )}
       <h2>{t('Guide', '使用说明')}</h2>
+      {usage && <p class="usage">{usage}</p>}
       <p class="fine">
         <a href={blob + 'README.md'}>
           README · v{item.version} {t('on GitHub ↗', '（英文）↗')}
@@ -282,6 +292,24 @@ const hostOperations = item.capabilities.some((op) => op.adapter === 'host');
   </article>
 </Page>
 <style>
+  #readme {
+    display: flow-root;
+  }
+  .guide-art {
+    float: right;
+    width: clamp(5rem, 18vw, 8rem);
+    aspect-ratio: 1;
+    margin: 0 0 0.5rem 1.5rem;
+    background: center / contain no-repeat;
+  }
+  .usage {
+    white-space: pre-line;
+  }
+  @media (max-width: 32rem) {
+    .guide-art {
+      margin-left: 0.75rem;
+    }
+  }
   .chapter-copy h3 {
     margin: 1.6rem 0 0.65rem;
     font-size: 1.2rem;

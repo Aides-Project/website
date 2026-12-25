@@ -33,33 +33,29 @@ function text(value: unknown) {
 }
 
 // Only content-addressed files from the same build may enter page markup.
-function resource(read: Read, ref: Fields, kind: 'details' | 'assets') {
+function resource(read: Read, ref: Fields, kind: 'details' | 'assets', max: number) {
   const { sha256, path, bytes } = ref;
   if (typeof sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(sha256)) return;
   const suffix = kind === 'details' ? '.json' : '.png';
   if (path !== root + kind + '/' + sha256 + suffix) return;
-  const max = kind === 'details' ? 512 * 1024 : 4 * 1024 * 1024;
+  if (typeof bytes !== 'number' || !Number.isSafeInteger(bytes) || bytes <= 0 || bytes > max) return;
   try {
     const buffer = read(path, max);
-    if (
-      buffer.length === bytes &&
-      bytes <= max &&
-      createHash('sha256').update(buffer).digest('hex') === sha256
-    )
+    if (buffer.length === bytes && createHash('sha256').update(buffer).digest('hex') === sha256)
       return buffer;
   } catch {
     // A missing variant must not suppress another scale or the text.
   }
 }
 
-function image(read: Read, refs: unknown, width: number, height: number) {
+function image(read: Read, refs: unknown, width: number, height: number, maxKiB: number) {
   if (!Array.isArray(refs)) return;
   const paths = [1, 2].map((scale) => {
     const candidates = refs.filter((ref) => record(ref) && ref.scale === scale);
     const ref = candidates[0];
     if (candidates.length !== 1 || !record(ref) || typeof ref.path !== 'string') return;
     if (ref.width !== width * scale || ref.height !== height * scale) return;
-    const buffer = resource(read, ref, 'assets');
+    const buffer = resource(read, ref, 'assets', maxKiB * 1024);
     if (
       buffer &&
       buffer.length >= 24 &&
@@ -76,16 +72,16 @@ function image(read: Read, refs: unknown, width: number, height: number) {
   if (standard || retina) return `url("${standard ?? retina}")`;
 }
 
-function example(read: Read, ref: unknown, locale: Locale, item: Component) {
+function readDetail(read: Read, ref: unknown, locale: Locale, item: Component) {
   if (!record(ref)) return;
-  const data = resource(read, ref, 'details');
+  const data = resource(read, ref, 'details', 512 * 1024);
   if (!data) return;
   try {
     const detail: unknown = JSON.parse(data.toString('utf8'));
     if (!localized(detail, locale) || !matches(detail, item)) return;
     const question = text(detail.question);
     const result = text(detail.result);
-    if (!question || !result) return;
+    const usage = text(detail.usage);
     const samples = Array.isArray(detail.samples)
       ? detail.samples
           .slice(0, 3)
@@ -95,7 +91,7 @@ function example(read: Read, ref: unknown, locale: Locale, item: Component) {
               : [],
           )
       : [];
-    return { question, result, samples };
+    return { usage, example: question && result ? { question, result, samples } : undefined };
   } catch {
     // Old or malformed detail. Keep the signed summary and published guide.
   }
@@ -121,12 +117,19 @@ export function centerFor(locale: Locale, read: Read = readPublic) {
     const keywords = Array.isArray(entry.keywords)
       ? entry.keywords.slice(0, 64).map(text).filter(Boolean)
       : [];
+    const detail = readDetail(read, entry.detail, locale, item);
     return {
-      icon: image(read, assets.color, 72, 72),
-      get banner() {
-        return image(read, assets.banner, 896, 256);
+      get icon() {
+        return image(read, assets.color, 72, 72, 128);
       },
-      example: example(read, entry.detail, locale, item),
+      get illustration() {
+        return image(read, assets.illustration, 128, 128, 384);
+      },
+      get banner() {
+        return image(read, assets.banner, 896, 256, 3072);
+      },
+      example: detail?.example,
+      usage: detail?.usage,
       keywords,
     };
   };

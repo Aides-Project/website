@@ -46,6 +46,7 @@ async function fixture() {
           locale: 'en',
           question: 'What changed?',
           result: 'Two items.',
+          usage: 'Select the list and check access.',
           ...changes,
         }),
       ),
@@ -53,7 +54,8 @@ async function fixture() {
     );
   const color = [await variant(72, 72), await variant(144, 144, 2)];
   const banner = [await variant(896, 256)];
-  const entry = { ...item, assets: { color, banner }, detail: details(), keywords: ['search'] };
+  const illustration = [await variant(128, 128), await variant(256, 256, 2)];
+  const entry = { ...item, assets: { color, banner, illustration }, detail: details(), keywords: ['search'] };
   const index = { schemaVersion: 1, locale: 'en', entries: [entry] };
   const read = (path: string) => {
     if (path === root + 'en/index.json') return Buffer.from(JSON.stringify(index));
@@ -61,18 +63,28 @@ async function fixture() {
     if (!data) throw new Error('unavailable');
     return data;
   };
-  return { files, attach, entry, color, banner, index, details, read };
+  return { files, attach, entry, color, banner, illustration, index, details, read };
 }
 
 it('projects only static illustrations, examples and keywords for the signed recommendation', async () => {
-  const { read, color, banner } = await fixture();
+  const { read, color, banner, illustration } = await fixture();
   const story = centerFor('en', read)(item)!;
   expect(story.icon).toContain(color[0].path);
   expect(story.icon).toContain(color[1].path);
   expect(story.banner).toContain(banner[0].path);
+  expect(story.illustration).toContain(illustration[0].path);
+  expect(story.illustration).toContain(illustration[1].path);
+  expect(story.usage).toBe('Select the list and check access.');
   expect(story.example?.question).toBe('What changed?');
   expect(story.keywords).toEqual(['search']);
-  expect(Object.keys(story).sort()).toEqual(['banner', 'example', 'icon', 'keywords']);
+  expect(Object.keys(story).sort()).toEqual([
+    'banner',
+    'example',
+    'icon',
+    'illustration',
+    'keywords',
+    'usage',
+  ]);
 });
 
 it('rejects a fork, a changed release, ambiguous IDs and stale locales', async () => {
@@ -107,6 +119,7 @@ it('isolates stale or broken details and ignores external and mismatched images'
   for (const change of [{ digest: 'f'.repeat(64) }, { locale: 'zh' }, { repositoryID: 2 }]) {
     entry.detail = details(change);
     expect(story().example).toBeUndefined();
+    expect(story().usage).toBeUndefined();
     expect(story().icon).toContain(color[0].path);
   }
   entry.detail = details();
@@ -124,4 +137,19 @@ it('isolates stale or broken details and ignores external and mismatched images'
   expect(story().icon).toBeUndefined();
   files.set(entry.detail.path, Buffer.alloc(entry.detail.bytes));
   expect(story().example).toBeUndefined();
+});
+
+it('keeps guide text independent of the example and failed or oversized illustrations', async () => {
+  const { read, files, illustration, entry, details, attach } = await fixture();
+  const story = () => centerFor('en', read)(item)!;
+  entry.detail = details({ question: '' });
+  expect(story().example).toBeUndefined();
+  expect(story().usage).toBe('Select the list and check access.');
+  files.delete(illustration[0].path);
+  expect(story().illustration).toContain(illustration[1].path);
+  const oversized = Buffer.concat([read(illustration[1].path), Buffer.alloc(384 * 1024)]);
+  Object.assign(illustration[1], attach(oversized));
+  expect(story().illustration).toBeUndefined();
+  expect(story().banner).toBeDefined();
+  expect(story().usage).toBe('Select the list and check access.');
 });

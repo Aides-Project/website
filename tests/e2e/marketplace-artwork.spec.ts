@@ -53,11 +53,35 @@ for (const locale of ['en', 'zh'] as const) {
       'background-image',
       /component-center/,
     );
+    if (sample.illustration) {
+      const art = page.locator('#readme .guide-art');
+      for (const match of sample.illustration.matchAll(/"(.*?)"/g))
+        await expect(art).toHaveAttribute('style', new RegExp(match[1]));
+    }
+    if (sample.usage && !(await page.locator('#readme .chapter-copy').count()))
+      await expect(page.locator('article')).toContainText(sample.usage);
     for (const width of [320, 390, 768, 1440]) {
       await page.setViewportSize({ width, height: 780 });
       await page.emulateMedia({ colorScheme: width === 390 || width === 768 ? 'dark' : 'light' });
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     }
+  });
+
+  test('mixed scripts, keyboard and back navigation ' + locale, async ({ page }) => {
+    const pdf = items.find((item) => item.id === 'pdf');
+    if (!pdf || !project(pdf)?.keywords.some((word) => word.includes('合并'))) return;
+    await page.goto(path);
+    await page.fill('#query', '合并ＰＤＦ');
+    await page.selectOption('#category', pdf.category);
+    const row = page.locator('a.entry[href="' + path + '/pdf"]');
+    await expect(row).toBeVisible();
+    await row.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#readme')).toBeVisible();
+    await page.goBack();
+    await expect(page.locator('#query')).toHaveValue('合并ＰＤＦ');
+    await expect(page.locator('#category')).toHaveValue(pdf.category);
+    await expect(row).toBeVisible();
   });
 
   test(

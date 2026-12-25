@@ -17,7 +17,7 @@ const { locale } = Astro.props;
 const t = translate(locale);
 const items = registry?.entries || [];
 const hasPreview = items.some((item) => requiresPreview(item.minAidesVersion));
-const center = centerFor(locale);
+const center = { en: centerFor('en'), zh: centerFor('zh') };
 const categories = [...new Set(items.map((x) => x.category))];
 const description = hasPreview
   ? t(
@@ -97,7 +97,7 @@ const description = hasPreview
         </div>
         <div class="results">
           {items.map((item) => {
-            const story = center(item);
+            const story = center[locale](item);
             const copy = presentation(item, locale);
             const kinds = [...new Set(item.entries.map((x) => x.kind))];
             const searchable = [
@@ -106,14 +106,16 @@ const description = hasPreview
               item.description,
               item.category,
               ...kinds,
-              ...(story?.keywords ?? []),
-              story?.example?.question || '',
-              story?.example?.result || '',
               ...copy.history.map(({ version }) => 'v' + version),
             ];
             for (const language of ['en', 'zh'] as const) {
               const translated = presentation(item, language);
+              const guide = language === locale ? story : center[language](item);
               searchable.push(
+                ...(guide?.keywords ?? []),
+                guide?.example?.question || '',
+                guide?.example?.result || '',
+                guide?.usage || '',
                 translated.name,
                 translated.description,
                 translated.accountNote,
@@ -201,7 +203,13 @@ const description = hasPreview
     category.value = url.searchParams.get('category') || '';
     if (category.selectedIndex === -1) category.value = '';
     function update() {
-      const terms = query!.value.normalize('NFKC').toLowerCase().trim().split(/\s+/);
+      // A mixed-script query such as 合并ＰＤＦ should also match 合并 PDF.
+      const terms =
+        query!.value
+          .normalize('NFKC')
+          .toLowerCase()
+          .trim()
+          .match(/\p{Script=Han}+|[^\s\p{Script=Han}]+/gu) ?? [];
       for (const row of rows) {
         const text = row.dataset.searchable!.normalize('NFKC').toLowerCase();
         row.hidden =
@@ -284,8 +292,8 @@ const description = hasPreview
   }
   .entry {
     display: grid;
-    grid-template-columns: 2.75rem minmax(0, 1fr) 1.25rem;
-    grid-template-rows: 1fr auto;
+    grid-template-columns: 3.25rem minmax(0, 1fr) 1.25rem;
+    grid-template-rows: auto 1fr;
     overflow-wrap: anywhere;
     gap: 0.35rem 1rem;
     align-items: start;
@@ -321,7 +329,7 @@ const description = hasPreview
   }
   @media (max-width: 45rem) {
     .entry {
-      grid-template-columns: 2.6rem 1fr;
+      grid-template-columns: 2.75rem minmax(0, 1fr);
       gap: 0.35rem 0.7rem;
       align-items: start;
       padding-inline: 0;
