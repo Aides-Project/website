@@ -7,7 +7,7 @@ Install Git and Node.js 24.12 or later. You can build and verify the Writing Ski
 
 ## Start from the template
 
-Choose **Use this template** on [template-comp-repo](https://github.com/Aides-Project/template-comp-repo) and clone your repository. To practice locally, check out the reviewed example revision in a fresh directory.
+In a fresh directory, check out this reviewed example from [template-comp-repo](https://github.com/Aides-Project/template-comp-repo). This exercise uses an earlier workflow for reproducible tests. Use the updated template with publication checks for a new project.
 
 ```sh
 git clone https://github.com/Aides-Project/template-comp-repo.git writing-demo
@@ -53,7 +53,7 @@ node "$AIDES_COMPONENT_CLI" verify dist/exercise/writing-1.0.0.zip dist/exercise
 
 Compare the two SHA-256 digests. They should differ. Review the edited Skill with the paragraph in `test/fixtures/edit.json` and add an abbreviation. Check that the instructions still protect names and numbers. These checks run without a model.
 
-Use `exercise/` only for practice. For a new project, edit `component/`, choose a new ID and replace the starter tests, sample and documentation before [publishing](/developers/publishing).
+Use Keep `exercise/` for practice. For a new repository, choose **Use this template** on a reviewed, updated template or generate a local project with the commands below.
 
 ## Isolated checks (development preview)
 
@@ -64,3 +64,19 @@ node .aides-tools/cli/isolated.mts dist/exercise/writing-1.0.0.zip
 ```
 
 Look for `"verified":true` and `"uninstalled":true`. The helper creates a temporary workspace, pairs a disposable client, installs and binds the Skill, then removes it and cleans up. It never opens your installed app. If import fails, check the debug build and checksum. Production Aides accepts only the signed official catalog.
+
+## Create a new repository
+
+Use separate reviewed checkouts of [components](https://github.com/Aides-Project/components) and the template in sibling directories. Start at the tools root. Confirm that `--help` lists `create` and `publication`. Choose an unused destination. These commands write local files only.
+
+```sh
+export AIDES_COMPONENT_CLI="$PWD/cli/index.mts"
+node "$AIDES_COMPONENT_CLI" --help
+node "$AIDES_COMPONENT_CLI" create ../comp-minute-notes minute-notes \
+  --template ../template-comp-repo \
+  --description "Condense meeting notes into action items."
+cd ../comp-minute-notes
+node "$AIDES_COMPONENT_CLI" publication check
+```
+
+The generated project includes a starter Skill, a test, a README and an empty `Unreleased` section. Replace the sample and review the manifest’s short ID, name and English description. When copying on GitHub, follow the template’s `CONTRIBUTING.md` to remove template-only examples, tests and sample history. Preserve existing projects’ real history. Follow [Publish a component](/developers/publishing) to check About, workflows, documents and version before testing the final ZIP.
