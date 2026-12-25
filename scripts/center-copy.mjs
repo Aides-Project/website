@@ -3,6 +3,17 @@
 // requirement and both numeric identities. Never enumerate these as listings.
 import { sha } from './upstream/mac.mjs';
 const reviewed = {
+  // dictionary 1.0.0
+  ca92fce755799f045d5a519c9c1a33842b58b45114946ffab2472d861534174b: [
+    'Look up a word and save your own examples',
+    '查词并整理自己的例句',
+    'How can I remember the word “scoop”?',
+    '怎么记住 scoop 这个词？',
+    'Add “I ordered one scoop of ice cream” to your personal entry and mark it as a favorite.',
+    '在个人词条中写下例句“I ordered one scoop of ice cream.”，再收藏这个词条。',
+    'Choose an unlocked Mac for system lookup. Use My Dictionary to write your own definitions and examples. Saving lookup history is optional.',
+    '选择一台已解锁的 Mac 查词。在「我的词典」写下自己的释义和例句，按需保存查词历史。',
+  ],
   // calendar 1.3.0
   '6a55d4722001223699aa851e2363de2457422ae01507b5b69afc4e6292aa39a8': [
     'Show the week ahead',
