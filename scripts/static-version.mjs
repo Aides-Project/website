@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, lstatSync } from 'node:fs';
 import { extname } from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { checkPublication } from './check-publication.mjs';
 
 const root = '.cloudflare/output/v1/workers/default/';
 const json = (file) => JSON.parse(readFileSync(file, 'utf8'));
@@ -67,7 +68,7 @@ export function bundle(folder) {
 
 // Stage an immutable asset version. This never PUTs a script, rewrites
 // account settings, creates routes, or alters a binding.
-export async function publishStatic(account, token) {
+export async function publishStatic(account, token, expectedDigest) {
   const env = process.env;
   assert.equal(env.GITHUB_REPOSITORY_ID, '1500348409');
   assert.equal(env.GITHUB_REF, 'refs/heads/main');
@@ -81,11 +82,13 @@ export async function publishStatic(account, token) {
     previewUrls: false,
   });
   const previous = json('.previous.json'),
-    next = json(root + 'assets/publication.json');
-  assert.equal(next.commit, env.GITHUB_SHA);
-  for (const record of [previous, next]) {
-    const { digest, ...content } = record;
-    assert.equal(digest, sha(JSON.stringify(content)));
+    next = checkPublication(root + 'assets');
+  assert.equal(next.digest, expectedDigest, 'Staged publication differs');
+  const { digest, ...content } = previous;
+  assert.equal(digest, sha(JSON.stringify(content)));
+  if (next.digest === digest) {
+    console.log('Publication is unchanged');
+    return;
   }
   async function request(path, body, auth = token) {
     const headers = { Authorization: 'Bearer ' + auth };

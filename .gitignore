@@ -10,3 +10,4 @@ coverage/
 .cloudflare/
 .previous.json
 public/publication.json
+public/publication-content.json
