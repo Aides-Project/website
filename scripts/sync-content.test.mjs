@@ -273,3 +273,157 @@ test('candidate must match the app and never advances a release or its notes wat
   await run(null,published)
   assert.deepEqual(read().notes,published)
 })
+
+test('presentation uses both signed channels, retains proven history and never gates withdrawals',async t=>{
+  const cwd=process.cwd()
+  const root=mkdtempSync(join(tmpdir(),'website-content-'))
+  process.chdir(root)
+  t.after(()=>{process.chdir(cwd);rmSync(root,{recursive:true,force:true})})
+  mkdirSync('public')
+  mkdirSync('src/data',{recursive:true})
+  const save=(file,value)=>writeFileSync(file,JSON.stringify(value))
+  const read=file=>JSON.parse(readFileSync(file,'utf8'))
+  const now=Date.now()
+  const timestamp=offset=>new Date(now+offset).toISOString().slice(0,19)+'Z'
+  const {privateKey,publicKey}=generateKeyPairSync('ed25519')
+  const keys={local:publicKey.export({type:'spki',format:'der'}).subarray(-32).toString('base64')}
+  const registry=new Map(), versions=new Map()
+  function publish(channel,revision,version){
+    const sample=channels.cases[channel===1?0:2]
+    const entry=JSON.parse(Buffer.from(JSON.parse(sample.document).payload,'base64')).entries[0]
+    if(version){
+      entry.commit=sha(version)
+      entry.version=version
+      entry.filename=entry.id+'-'+version+'.zip'
+      const zip=pack(new Map([['component.json',Buffer.from(JSON.stringify(entry))]]))
+      Object.assign(entry,{digest:sha(zip),size:zip.length})
+      registry.set(packagePath(entry),zip)
+      versions.set(entry.commit,entry)
+    }
+    const bytes=Buffer.from(JSON.stringify({schemaVersion:channel,revision,issuedAt:timestamp(-120000),
+      expiresAt:timestamp(3600000),entries:version?[entry]:[]}))
+    const document=Buffer.from(JSON.stringify({keyId:'local',payload:bytes.toString('base64'),
+      signature:sign(null,bytes,privateKey).toString('base64')}))
+    registry.set('v'+channel+'/index.json',document)
+    registry.set('v'+channel+'/snapshots/'+revision+'.json',document)
+  }
+  publish(1,1,'1.0.0')
+  publish(2,1,'1.1.0')
+  const title={added:['Changes'],fixed:[],improved:[],upgrade:['Instructions']}
+  const draft={version:'1.0.1',en:title,zh:{...title,added:['更新']}}
+  save('src/data/upcoming.json',draft)
+  save('src/data/specifications.json',{commit:'a'.repeat(40)})
+  const warnings=[]
+  let previous,snapshot,offline=false,about='Approved description',floor,body='First',released=false
+  const load=async url=>{
+    if(url.startsWith('https://registry.aides.dev/')){
+      const response=registry.get(url.slice('https://registry.aides.dev/'.length))
+      if(!response)throw Error('Missing package')
+      return response
+    }
+    if(url==='https://aides.dev/publication-content.json?digest='+previous?.content)return snapshot
+    if(offline)throw Error('Offline')
+    if(url.endsWith('/notes.json'))return Buffer.from(JSON.stringify([{...draft,version:'1.0.0'},draft]))
+    assert(!released && url.endsWith('/upcoming/1.0.1.json'))
+    return Buffer.from(JSON.stringify(draft))
+  }
+  const owner={login:'Aides-Project',id:368857922}
+  const repo={private:false,archived:false,fork:false,owner}
+  const app='/repos/Aides-Project/aides-app'
+  const api={
+    async json(path){
+      if(offline)throw Error('Offline')
+      if(path.endsWith('/git/ref/heads/main'))return {ref:'refs/heads/main',object:{type:'commit',sha:'9'.repeat(40)}}
+      return {...repo,full_name:path.slice(7),id:path===app?1467282281:1497383246}
+    },
+    async list(path){
+      if(offline)throw Error('Offline')
+      if(path.startsWith(app)){
+        return (released?['1.0.0','1.0.1']:['1.0.0']).map((v,i)=>path.endsWith('/tags')?
+          {name:v,commit:{sha:sha(v).slice(0,40)}}:
+          {draft:false,prerelease:false,id:i+1,tag_name:v,published_at:timestamp(i*1000-60000),body,
+            html_url:'https://github.com/Aides-Project/aides-app/releases/tag/'+v})
+      }
+      if(path.startsWith('/orgs/'))return [{...repo,id:123,name:'comp-writing',full_name:'Aides-Project/comp-writing',description:about}]
+      if(path.endsWith('/tags'))return [...versions.values()].map(e=>({name:'v'+e.version,commit:{sha:e.commit}}))
+      return []
+    },
+    async raw(name,commit,file){
+      if(offline)throw Error('Offline')
+      if(name==='components'){
+        assert.equal(file,'registry/entries/writing.json')
+        return JSON.stringify({id:'writing',repositoryID:123,withdrawnThrough:floor})
+      }
+      const entry=versions.get(commit)
+      if(file.includes('.zh-Hans.'))throw Object.assign(Error('Absent'),{status:404})
+      if(file==='component/component.json')return JSON.stringify(entry)
+      if(file==='README.md')return '## Overview\n\nVersion '+entry.version+'\n'
+      return '## '+entry.version+'\n\n### Added\n\n- New features.\n'
+    }
+  }
+  const run=async()=>{
+    save('src/data/releases.json',{latest:null,releases:[],notes:[]})
+    save('src/data/registry.json',{catalog:null,installEnabled:false})
+    if(previous)save('.previous.json',previous)
+    const record=await sync({SYNC_NOTES:'true',SYNC_PRESENTATION:'true',SYNC_REGISTRY_V2:'true'},load,keys,
+      {api,warn:text=>warnings.push(text)})
+    previous=record
+    snapshot=readFileSync('public/publication-content.json')
+    const data=read('src/data/registry.json')
+    assert.equal(record.content,sha(snapshot))
+    assert.equal(record.notes,sha(JSON.stringify(read('src/data/releases.json').notes)))
+    assert.equal(record.presentation,sha(JSON.stringify(data.presentation)))
+    assert.deepEqual(JSON.parse(snapshot).presentation,data.presentation)
+    assert.equal(data.installEnabled,false)
+    assert.equal(sha(JSON.stringify(data.catalog)),record.registryV2.digest)
+    return data.presentation.writing
+  }
+  const first=await run()
+  assert.equal(first.description,about)
+  assert.deepEqual(first.history.map(row=>row.version),['1.1.0','1.0.0'])
+  assert.equal(first.readme.en.sections[0].markdown,'Version 1.1.0')
+  assert.equal(previous.registry,undefined)
+  assert.equal(previous.legacy.revision,1)
+  assert(previous.candidate)
+  assert.deepEqual(JSON.parse(snapshot).notes.map(note=>note.version),['1.0.0'])
+  const initial=previous
+  await run()
+  assert.deepEqual(previous,initial)
+  about='Changed About only'
+  assert.equal((await run()).description,about)
+  assert.notEqual(previous.presentation,initial.presentation)
+  assert.equal(previous.notes,initial.notes)
+  body='Changed body only'
+  await run()
+  assert.notEqual(previous.notes,initial.notes)
+  released=true
+  await run()
+  assert(!previous.candidate)
+  assert.equal(JSON.parse(snapshot).notes.length,2)
+  const complete=previous
+  offline=true
+  await run()
+  assert.deepEqual(previous,complete)
+  assert(warnings.some(text=>text.includes('Retaining previous verified notes')))
+  publish(2,2,'1.2.0')
+  const partial=await run()
+  assert.equal(partial.readme,undefined)
+  assert.deepEqual(partial.history.map(row=>row.version),['1.2.0','1.1.0','1.0.0'])
+  offline=false
+  registry.set('v1/snapshots/1.json',Buffer.from('tamper'))
+  floor='1.0.0'
+  const rebuilt=await run()
+  assert.equal(rebuilt.readme.en.sections[0].markdown,'Version 1.2.0')
+  assert.equal(rebuilt.history.at(-1).withdrawn,true)
+  assert(!rebuilt.history[1].withdrawn)
+  floor=undefined
+  assert.equal((await run()).history.at(-1).withdrawn,true)
+  assert(warnings.some(text=>text.includes('legacy history')))
+  offline=true
+  publish(2,3)
+  assert.equal(await run(),undefined)
+  assert.deepEqual(JSON.parse(snapshot).presentation,{})
+  assert.equal(JSON.parse(snapshot).entries.length,3)
+  assert.equal(previous.registryV2.revision,3)
+  assert.equal(previous.notes,complete.notes)
+})

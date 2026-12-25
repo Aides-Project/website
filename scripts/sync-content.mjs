@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { verify, packagePath, limit } from './upstream/registry.mts'
 import { metadata, feed, verifyDMG, verifyPair, maxDMG, base, compare, sha, version } from './upstream/mac.mjs'
 
+import { contentLimit, fingerprint, lastContent, markWithdrawals, previousCopy, signedHistory } from './sync-history.mjs'
 import { chineseCopy } from './marketplace-copy.mjs'
 import { upcoming } from '../src/lib/upcoming.ts'
 import { supportsCatalog } from '../src/lib/compatibility.ts'
@@ -73,7 +74,9 @@ function releaseNotes(items){
   }
   return items
 }
-export async function stable(previous,notes,download=get) {
+// The download proof never consumes GitHub presentation data. Pair its
+// output with verified notes separately, including for a non-GitHub release.
+async function software(previous,download) {
   const current=await download(base+'latest.json',16384), latest=metadata(current)
   const info=feed(await download(base+'appcast.xml',1024*1024))
   verifyPair(latest,info)
@@ -85,7 +88,7 @@ export async function stable(previous,notes,download=get) {
   // Only previously verified releases and this signed recommendation qualify.
   const pins={...previous?.history,[latest.version]:sha(current)}
   for(const [v,digest] of Object.entries(pins)){
-    assert(version(v)===v && notes.some(n=>n.version===v),'Release notes missing')
+    assert(version(v)===v,'Invalid release pin')
     const raw=await download(base+v+'/release.json',16384)
     assert.equal(sha(raw),digest)
     const record=metadata(raw)
@@ -100,38 +103,137 @@ export async function stable(previous,notes,download=get) {
   return {releases:releases.sort((a,b)=>b.build-a.build),latest:latest.version,
     watermark:{build:latest.build,version:latest.version,digest:sha(current),history:pins}}
 }
+export async function stable(previous,notes,download=get){
+  const verified=await software(previous,download)
+  assert(verified.releases.every(item=>notes.some(note=>note.version===item.version)),'Release notes missing')
+  return verified
+}
 function checkWatermark(value,channel){
   assert(value && (value.schemaVersion===undefined ? 1 : value.schemaVersion)===channel &&
     Number.isSafeInteger(value.revision) && value.revision>0 &&
     typeof value.digest==='string' && /^[a-f0-9]{64}$/.test(value.digest),'Invalid registry watermark')
 }
-export async function sync(env=process.env,download=get,trusted=keys){
+async function checkCandidate(notes,download){
+  const reviewed=readFileSync('src/data/upcoming.json')
+  const draft=upcoming(notes,JSON.parse(reviewed))
+  if(draft){
+    const url=new URL('upcoming/'+draft.version+'.json',project).href
+    assert(reviewed.equals(await download(url,32*1024)),'Candidate differs from the reviewed application notes')
+    return sha(reviewed)
+  }
+}
+
+// Canonicalize optional fields irrespective of the order in which parallel
+// jobs finished or a cache hit populated a partial translation.
+function ordered(value){
+  if(Array.isArray(value))return value.map(ordered)
+  if(value && typeof value==='object'){
+    return Object.fromEntries(Object.keys(value).sort().map(k=>[k,ordered(value[k])]))
+  }
+  return value
+}
+
+async function display({env,download,trusted,prior,record,local,releases,current,api,warn}){
+  const {appHistory}=await import('./app-history.mjs')
+  const {marketHistory}=await import('./market-history.mjs')
+  api??=(await import('./github.mjs')).github(env)
+  let cache
+  try{
+    cache=await lastContent(prior,download)
+  }catch{
+    // Never trust an unverified fallback. A damaged optional content snapshot
+    // must not prevent a newer signed withdrawal from reaching the site.
+    const active=prior.registryV2??prior.registry
+    assert(current && (!current.payload || current.watermark.digest!==active?.digest),
+      'Cannot replace missing presentation archive without a verified catalog change')
+    warn('Previous presentation snapshot unavailable or damaged')
+  }
+  const fallback=cache?.notes??releases.notes
+  try{
+    const notes=env.SYNC_NOTES==='true'?JSON.parse(await download(project,512*1024)):
+      releases.notes.filter(note=>!('original' in note)).map(({version,en,zh})=>({version,en,zh}))
+    releases.notes=await appHistory(notes,api,{stable:releases.releases,previous:fallback})
+  }catch(error){
+    const version=error.message?.match(/\b\d+\.\d+\.\d+\b/)?.[0]
+    warn('Application history incomplete or inconsistent'+(version?' for '+version:'')+'. Retaining previous verified notes.')
+    releases.notes=fallback
+  }
+  for(const item of releases.releases){
+    const copy=releases.notes.find(n=>n.version===item.version)
+    assert(copy && [copy.en,copy.zh].every(lang=>Object.values(lang).some(lines=>lines.length)),
+      'Verified release requires bilingual notes')
+  }
+  if(env.SYNC_NOTES==='true'){
+    try{
+      const digest=await checkCandidate(releases.notes,download)
+      if(digest)record.candidate=digest
+    }catch(error){
+      // A fresh or edited preview must always pass the application comparison.
+      if(!prior.candidate || prior.candidate!==sha(readFileSync('src/data/upcoming.json')))throw error
+      record.candidate=prior.candidate
+      warn('Retaining previously verified candidate')
+    }
+  }
+
+  const catalogs=current?[current]:[]
+  if(current?.payload?.schemaVersion===2){
+    // The older client's channel contributes to history only. Never advance
+    // the frozen v1 installation watermark or use its recommendation for v2.
+    try{
+      const legacy=await catalog(prior.legacy??prior.registry,download,trusted)
+      if(legacy.payload)catalogs.push(legacy)
+      record.legacy=legacy.watermark
+    }catch{
+      warn('Could not verify legacy history. Retaining prior publication facts.')
+      if(prior.legacy)record.legacy=prior.legacy
+    }
+  }
+  const entries=signedHistory(cache,catalogs,warn)
+  try{
+    await markWithdrawals(entries,api,warn)
+  }catch{
+    warn('Could not check registration status. Preserving recorded withdrawals.')
+  }
+  const previous=previousCopy(local.catalog,cache)
+  try{
+    local.presentation=ordered(await marketHistory(local.catalog,api,{entries,previous,warn}))
+  }catch{
+    warn('Could not refresh component copy. Using previously verified presentation.')
+    local.presentation=ordered(previous)
+  }
+  record.presentation=fingerprint(local.presentation)
+  const bytes=Buffer.from(JSON.stringify({notes:releases.notes,presentation:local.presentation,entries:ordered(entries)})+'\n')
+  assert(bytes.length<=contentLimit,'Presentation snapshot exceeds the public size limit')
+  record.content=sha(bytes)
+  return bytes
+}
+
+export async function sync(env=process.env,download=get,trusted=keys,{api,warn=console.warn}={}){
   const prior=existsSync('.previous.json')?read('.previous.json'):{}
   if(env.SITE_LIVE==='true' || existsSync('.previous.json')){
     const {digest,...content}=prior
     assert.equal(digest,sha(JSON.stringify(content)),'Missing or damaged previous publication')
     if(Object.hasOwn(prior,'registry'))checkWatermark(prior.registry,1)
     if(Object.hasOwn(prior,'registryV2'))checkWatermark(prior.registryV2,2)
+    if(Object.hasOwn(prior,'legacy'))checkWatermark(prior.legacy,1)
   }
   const releases=read('src/data/releases.json'), local=read('src/data/registry.json')
-  if(env.SYNC_NOTES==='true'){
+  const presentation=env.SYNC_PRESENTATION==='true'||!!prior.content
+  if(!presentation && env.SYNC_NOTES==='true'){
     releases.notes=releaseNotes(JSON.parse(await download(project,256*1024)))
-    const reviewed=readFileSync('src/data/upcoming.json')
-    const draft=upcoming(releases.notes,JSON.parse(reviewed))
-    if(draft){
-      const url=new URL('upcoming/'+draft.version+'.json',project).href
-      assert(reviewed.equals(await download(url,32*1024)),'Candidate differs from the reviewed application notes')
-    }
+    await checkCandidate(releases.notes,download)
   }
   const record={commit:env.GITHUB_SHA||'local',specifications:read('src/data/specifications.json').commit}
   if(env.SYNC_RELEASES==='true'||prior.software){
-    const result=await stable(prior.software,releases.notes,download)
+    const result=presentation?await software(prior.software,download):await stable(prior.software,releases.notes,download)
     record.software=result.watermark
     releases.latest=result.latest
     releases.releases=result.releases
   }else assert(!releases.latest && !releases.releases.length)
   // Only a protected deployment setting can start v2. Notifications are
   // wake-ups, never a source of versions, URLs, keys or rollback state.
+  let current
+  delete local.presentation
   delete local.chinese
   if(env.SYNC_REGISTRY_V2==='true'||prior.registryV2){
     const result=await catalog(prior.registryV2,download,trusted,Date.now(),2)
@@ -139,21 +241,25 @@ export async function sync(env=process.env,download=get,trusted=keys){
     // channel. Once live, v2 may explicitly withdraw even the final entry.
     assert(prior.registryV2 || !prior.registry || result.payload.entries.length,
       'Will not replace the previous registry with an empty v2 bootstrap')
+    current=result
     local.catalog=result.payload
     local.chinese=result.chinese
     if(prior.registry)record.registry=prior.registry
     record.registryV2=result.watermark
   }else if(env.SYNC_REGISTRY==='true'||prior.registry){
     const result=await catalog(prior.registry,download,trusted)
+    current=result
     local.catalog=result.payload
     record.registry=result.watermark
     if(!result.payload)record.registryExpired=true
   }else assert(!local.catalog)
   local.installEnabled=!!local.catalog && supportsCatalog(local.catalog.schemaVersion,releases.latest)
-  record.notes=sha(JSON.stringify(releases.notes))
+  const bytes=presentation && await display({env,download,trusted,prior,record,local,releases,current,api,warn})
+  record.notes=fingerprint(releases.notes)
   record.digest=sha(JSON.stringify(record))
   write('src/data/registry.json',local)
   write('src/data/releases.json',releases)
+  if(bytes)writeFileSync('public/publication-content.json',bytes)
   write('public/publication.json',record)
   if(env.GITHUB_OUTPUT)writeFileSync(env.GITHUB_OUTPUT,'changed='+(record.digest!==prior.digest)+'\n',{flag:'a'})
   return record
