@@ -287,6 +287,14 @@ for (const file of files.filter((file) => file.endsWith('.pf_fragment'))) {
   const path = fragment.url.replace(/\.html$/, '').replace(/^\/zh$/, '/zh/');
   assert(pages.has(path) && !skipPage(path), 'Unexpected indexed page ' + fragment.url);
   assert(fragment.content && fragment.meta.title, 'Incomplete search record ' + path);
+  if (/^\/(?:zh\/)?marketplace\/[^/]+$/.test(path)) {
+    const headings = [...pages.get(path).querySelectorAll('#readme h3, #changelog h3')];
+    assert.deepEqual(
+      fragment.anchors.filter((anchor) => anchor.element === 'h3').map((anchor) => anchor.id),
+      headings.map((heading) => heading.id),
+      'Marketplace search anchors differ for ' + path,
+    );
+  }
   indexed.add(path);
 }
 assert.deepEqual(indexed, new Set([...pages.keys()].filter((path) => !skipPage(path))));
