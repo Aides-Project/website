@@ -1,15 +1,16 @@
 import assert from 'node:assert/strict';
-import { ownerID, parseRegistryJSON, versionPattern } from './upstream/registry.mts';
+import {
+  ownerID,
+  parseRegistryJSON,
+  versionPattern,
+  verify,
+  packagePath,
+  limit,
+} from './upstream/registry.mts';
 import { sha } from './upstream/mac.mjs';
 
-// Reviewed public readbacks of the first two channels, matched by payload hash.
-// Never infer a publication date from a renewal, Git tag or release backfill.
-const published = new Map([
-  // https://github.com/Aides-Project/components/actions/runs/50009618018
-  ['1:1:b1e97dfc4215eaa49d7ac545e514b874220be3b03c8c64b62103428df3c9dee5', '2026-12-17T08:24:34Z'],
-  // https://github.com/Aides-Project/components/actions/runs/51223623118
-  ['2:1:6666b44e72f24241bbe1991e91eef1884a8b02cc759298cb2fb7d32c819dd186', '2026-12-23T02:02:28Z'],
-]);
+import { activationReceipts } from './upstream/publication-runs.mjs';
+import reviewed from './upstream/publications.json' with { type: 'json' };
 
 export const contentLimit = 16 * 1024 * 1024;
 export const fingerprint = (value) => sha(JSON.stringify(value));
@@ -29,6 +30,83 @@ export async function lastContent(prior, download) {
   return content;
 }
 
+// Only inspect signed snapshots witnessed by the protected publisher. A
+// skipped half-hour may contain a real release, a renewal or an unpublished
+// staging object. Sequence numbers alone cannot distinguish those cases.
+export async function checkpoints(previous, catalogs, api, download, trusted, warn) {
+  const cursors = { ...previous?.cursors };
+  const witnessed = [];
+  const seen = new Set([
+    ...(previous?.entries ?? []).map((entry) => entry.digest),
+    ...catalogs.flatMap(({ payload }) => payload?.entries.map((entry) => entry.digest) ?? []),
+  ]);
+  for (const { payload, watermark } of catalogs) {
+    if (!payload) continue;
+    const channel = payload.schemaVersion;
+    let cursor = cursors[channel];
+    if (cursor?.revision >= payload.revision) continue;
+    const proofs = reviewed.filter(
+      (item) =>
+        item.schemaVersion === channel &&
+        item.revision > (cursor?.revision ?? 0) &&
+        item.revision <= payload.revision,
+    );
+    const last = proofs.at(-1) ?? cursor;
+    if (last && last.revision < payload.revision) {
+      try {
+        const extra = await activationReceipts({
+          get: (path) => api.json(path),
+          after: Date.parse(last.publishedAt),
+        });
+        proofs.push(
+          ...extra.filter(
+            (item) =>
+              item.schemaVersion === channel &&
+              item.revision > last.revision &&
+              item.revision <= payload.revision,
+          ),
+        );
+      } catch {
+        warn('Registry activation evidence unavailable for channel ' + channel);
+      }
+    }
+    for (const receipt of proofs) {
+      const { revision, publishedAt, digest } = receipt;
+      try {
+        if (cursor) {
+          assert(revision === cursor.revision + 1 && publishedAt >= cursor.publishedAt);
+        }
+        const time = Date.parse(publishedAt);
+        assert(time <= Date.now());
+        let signed = payload;
+        if (revision === payload.revision) {
+          assert.equal(watermark.digest, digest);
+        } else {
+          const origin = 'https://registry.aides.dev/';
+          const bytes = await download(origin + 'v' + channel + '/snapshots/' + revision + '.json', limit);
+          const archived = verify(bytes, trusted, undefined, time, channel);
+          assert.equal(archived.digest, digest);
+          assert.equal(archived.payload.revision, revision);
+          signed = archived.payload;
+          for (const item of signed.entries) {
+            if (seen.has(item.digest)) continue;
+            const zip = await download(origin + packagePath(item), item.size);
+            assert(zip.length === item.size && sha(zip) === item.digest);
+            seen.add(item.digest);
+          }
+        }
+        assert(Date.parse(signed.issuedAt) <= time && time < Date.parse(signed.expiresAt));
+        witnessed.push({ payload: signed, publishedAt });
+        cursor = cursors[channel] = receipt;
+      } catch {
+        warn('Could not confirm historical activation v' + channel + ' revision ' + revision);
+        break;
+      }
+    }
+  }
+  return { cursors, witnessed };
+}
+
 // A history item can only attest to display facts. Never persist a package URL,
 // capability, installation decision or download in the fallback archive.
 const key = ({ repositoryID, version }) => repositoryID + ':' + version;
@@ -40,9 +118,8 @@ const same = (x, y) =>
 
 export function signedHistory(previous, catalogs, warn) {
   const facts = new Map((previous?.entries ?? []).map((entry) => [key(entry), { ...entry }]));
-  for (const { payload, watermark } of catalogs) {
+  for (const { payload, publishedAt: date } of catalogs) {
     if (!payload) continue;
-    const date = published.get([payload.schemaVersion, payload.revision, watermark.digest].join(':'));
     for (const item of payload.entries) {
       const { id, repository, ownerID, repositoryID, version, commit, digest, minAidesVersion } = item;
       const entry = { id, repository, ownerID, repositoryID, version, commit, digest, minAidesVersion };

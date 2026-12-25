@@ -427,3 +427,54 @@ test('presentation uses both signed channels, retains proven history and never g
   assert.equal(previous.registryV2.revision,3)
   assert.equal(previous.notes,complete.notes)
 })
+
+test('public history confirms a missed activation, rejects an isolated snapshot and preserves evidence offline',async()=>{
+  const {checkpoints,signedHistory}=await import('./sync-history.mjs')
+  const {privateKey,publicKey}=generateKeyPairSync('ed25519')
+  const keys={local:publicKey.export({type:'spki',format:'der'}).subarray(-32).toString('base64')}
+  const entry=JSON.parse(Buffer.from(JSON.parse(channels.cases[0].document).payload,'base64')).entries[0]
+  const zip=Buffer.from('synthetic')
+  Object.assign(entry,{digest:sha(zip),size:zip.length})
+  const now=Date.now()
+  const date=n=>new Date(now+n*1000).toISOString().slice(0,19)+'Z'
+  const payload={schemaVersion:1,revision:2,issuedAt:date(-600),expiresAt:date(-200),entries:[entry]}
+  const bytes=Buffer.from(JSON.stringify(payload))
+  const document=Buffer.from(JSON.stringify({keyId:'local',payload:bytes.toString('base64'),
+    signature:sign(null,bytes,privateKey).toString('base64')}))
+  const current={payload:{...payload,revision:3,issuedAt:date(-100),expiresAt:date(60),entries:[]},
+    watermark:{revision:3,digest:'3'.repeat(64)}}
+  const previous={cursors:{1:{revision:1,publishedAt:date(-700)}}}
+  const repo={id:1497383246,full_name:'Aides-Project/components',owner:{id:368857922}}
+  const passed={status:'completed',conclusion:'success'}
+  const job={...passed,run_attempt:1,head_branch:'main',head_sha:'a'.repeat(40),workflow_name:'Official registry',run_id:1}
+  const run={...job,id:1,workflow_id:457630060,path:'.github/workflows/registry.yml',repository:repo,head_repository:repo,
+    event:'schedule',updated_at:date(-250),run_started_at:date(-550)}
+  const jobs=[
+    {...job,name:'reconcile',steps:[{...passed,name:'Rebuild from reviewed Git data and publish enabled channels',
+      started_at:date(-540),completed_at:date(-450)}]},
+    {...job,name:'receipts',steps:[{...passed,name:'Collect public read-back evidence',
+      started_at:date(-420),completed_at:date(-400)}]},
+    {...job,name:'Public registry v1/r2/'+sha(bytes)+'/'+date(-500),started_at:date(-350)}
+  ]
+  let downloaded=0,confirmed=false
+  const api={json:async path=>path.includes('/jobs?')?{total_count:3,jobs}:
+    {total_count:confirmed?1:0,workflow_runs:confirmed?[run]:[]}}
+  const load=async url=>{
+    downloaded++
+    return url.endsWith('/v1/snapshots/2.json')?document:zip
+  }
+  const verify=async(read=load)=>checkpoints(previous,[current],api,read,keys,()=>{})
+  assert.deepEqual((await verify()).witnessed,[])
+  assert.equal(downloaded,0)
+  confirmed=true
+  assert.deepEqual((await verify(async url=>url.endsWith('.zip')?Buffer.from('bad'):document)).witnessed,[])
+  const {witnessed,cursors}=await verify()
+  assert.equal(witnessed.length,1)
+  assert.equal(cursors[1].revision,2)
+  const entries=signedHistory(previous,[current,...witnessed],assert.fail)
+  assert.equal(entries[0].publishedAt,date(-500))
+  const cached={cursors,entries}
+  const offline=await checkpoints(cached,[current],{json:async()=>{throw Error('offline')}},load,keys,()=>{})
+  assert.deepEqual(offline.cursors,cursors)
+  assert.deepEqual(signedHistory(cached,[current,...offline.witnessed],assert.fail),entries)
+})

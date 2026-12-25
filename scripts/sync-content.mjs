@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { verify, packagePath, limit } from './upstream/registry.mts'
 import { metadata, feed, verifyDMG, verifyPair, maxDMG, base, compare, sha, version } from './upstream/mac.mjs'
 
-import { contentLimit, fingerprint, lastContent, markWithdrawals, previousCopy, signedHistory } from './sync-history.mjs'
+import { checkpoints, contentLimit, fingerprint, lastContent, markWithdrawals, previousCopy, signedHistory } from './sync-history.mjs'
 import { chineseCopy } from './marketplace-copy.mjs'
 import { upcoming } from '../src/lib/upcoming.ts'
 import { supportsCatalog } from '../src/lib/compatibility.ts'
@@ -188,7 +188,8 @@ async function display({env,download,trusted,prior,record,local,releases,current
       if(prior.legacy)record.legacy=prior.legacy
     }
   }
-  const entries=signedHistory(cache,catalogs,warn)
+  const {cursors,witnessed}=await checkpoints(cache,catalogs,api,download,trusted,warn)
+  const entries=signedHistory(cache,[...catalogs,...witnessed],warn)
   try{
     await markWithdrawals(entries,api,warn)
   }catch{
@@ -202,7 +203,7 @@ async function display({env,download,trusted,prior,record,local,releases,current
     local.presentation=ordered(previous)
   }
   record.presentation=fingerprint(local.presentation)
-  const bytes=Buffer.from(JSON.stringify({notes:releases.notes,presentation:local.presentation,entries:ordered(entries)})+'\n')
+  const bytes=Buffer.from(JSON.stringify({notes:releases.notes,presentation:local.presentation,entries:ordered(entries),cursors:ordered(cursors)})+'\n')
   assert(bytes.length<=contentLimit,'Presentation snapshot exceeds the public size limit')
   record.content=sha(bytes)
   return bytes
