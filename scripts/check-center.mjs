@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, lstatSync } from 'node:fs';
 import { join } from 'node:path';
 import { compare, sha } from './upstream/mac.mjs';
+import { staticPNG } from './check-center-png.mjs';
 
 const identity = ['id', 'ownerID', 'repositoryID', 'version', 'commit', 'digest', 'minAidesVersion'];
 const same = (a, b) => identity.every((field) => a[field] === b[field]);
@@ -90,8 +91,7 @@ export function checkCenter(folder, hashes, facts) {
           const signature = [ref.path, ref.bytes, ref.sha256, ref.width, ref.height].join(' ');
           if (seen.has(signature)) continue;
           const png = object(ref, 'assets');
-          assert.equal(png.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
-          assert(png.readUInt32BE(16) === ref.width && png.readUInt32BE(20) === ref.height);
+          assert(staticPNG(png, ref.width, ref.height, kind !== 'banner'), 'Invalid static Center PNG');
           seen.add(signature);
         }
       }

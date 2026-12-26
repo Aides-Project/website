@@ -2,7 +2,7 @@
 // to enumerate listings, construct an installation URL or infer permissions.
 import { createHash } from 'node:crypto';
 import { readFileSync, lstatSync } from 'node:fs';
-import { crc32, inflateSync } from 'node:zlib';
+import { staticPNG } from '../../scripts/check-center-png.mjs';
 import { artworkKey, checkWebP, manifestLimit, parseArtwork } from '../../scripts/check-artwork.mjs';
 import { publicImage, type ImageVariant } from './public-image';
 import type { Component } from './delivery';
@@ -98,47 +98,6 @@ const specs = {
   illustration: [128, 128, 384],
   banner: [896, 256, 3072],
 } as const;
-
-// Only accept the static RGB/RGBA raster subset emitted by center-art.mjs.
-// Bound inflation by the exact row size before allocating any decoded data.
-function staticPNG(bytes: Buffer, width: number, height: number, alpha: boolean) {
-  const channels = alpha ? 4 : 3;
-  if (
-    bytes.length < 45 ||
-    bytes.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a' ||
-    bytes.readUInt32BE(16) !== width ||
-    bytes.readUInt32BE(20) !== height ||
-    bytes[24] !== 8 ||
-    bytes[25] !== (alpha ? 6 : 2) ||
-    bytes.readUIntBE(26, 3) !== 0
-  )
-    return false;
-  const chunks: Buffer[] = [];
-  for (let offset = 8; offset + 12 <= bytes.length;) {
-    const length = bytes.readUInt32BE(offset);
-    const end = offset + length + 8;
-    if (end + 4 > bytes.length || crc32(bytes.subarray(offset + 4, end)) !== bytes.readUInt32BE(end))
-      return false;
-    const type = bytes.toString('latin1', offset + 4, offset + 8);
-    if (offset === 8) {
-      if (type !== 'IHDR' || length !== 13) return false;
-    } else if (type === 'IDAT') chunks.push(bytes.subarray(offset + 8, end));
-    else if (type === 'IEND') {
-      if (length || end + 4 !== bytes.length || !chunks.length) return false;
-      const row = width * channels + 1;
-      try {
-        const pixels = inflateSync(Buffer.concat(chunks), { maxOutputLength: row * height });
-        if (pixels.length !== row * height) return false;
-        for (let y = 0; y < height; y++) if (pixels[y * row] > 4) return false;
-        return true;
-      } catch {
-        return false;
-      }
-    } else if (type !== 'pHYs' || length !== 9 || chunks.length) return false;
-    offset = end + 4;
-  }
-  return false;
-}
 
 function image(read: Read, refs: unknown, kind: keyof typeof specs, options?: Map<string, Derivative>) {
   if (!Array.isArray(refs)) return;
