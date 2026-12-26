@@ -1,20 +1,11 @@
+import { createHash } from 'node:crypto';
+import { assetHeaders } from './asset-headers.mjs';
 import { createServer } from 'node:http';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { extname, resolve, sep } from 'node:path';
 
 const root = resolve('dist');
-const headers = () =>
-  Object.fromEntries(
-    readFileSync('dist/_headers', 'utf8')
-      .split('/_astro/*')[0]
-      .trim()
-      .split('\n')
-      .slice(1)
-      .map((line) => {
-        const offset = line.indexOf(':');
-        return [line.slice(0, offset).trim(), line.slice(offset + 1).trim()];
-      }),
-  );
+const headers = assetHeaders(readFileSync('dist/_headers', 'utf8'));
 const mime = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript',
@@ -49,10 +40,14 @@ createServer((req, res) => {
     (x) => x.startsWith(root + sep) && existsSync(x) && statSync(x).isFile(),
   );
   const result = match || resolve(root, path.startsWith('/zh/') ? 'zh/404.html' : '404.html');
-  res.writeHead(match ? 200 : 404, {
-    ...headers(),
+  const bytes = readFileSync(result);
+  const etag = '"' + createHash('sha256').update(bytes).digest('hex') + '"';
+  const cached = match && req.headers['if-none-match'] === etag;
+  res.writeHead(cached ? 304 : match ? 200 : 404, {
+    ...Object.fromEntries(headers(match ? path : '/404')),
+    ETag: etag,
     'X-Robots-Tag': 'noindex, nofollow',
     'Content-Type': mime[extname(result)] || 'application/octet-stream',
   });
-  res.end(readFileSync(result));
+  res.end(cached || req.method === 'HEAD' ? undefined : bytes);
 }).listen(port, '127.0.0.1', () => console.log('Preview at http://127.0.0.1:' + port));

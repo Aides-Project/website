@@ -5,6 +5,8 @@ import { parseHTML } from 'linkedom';
 import sharp from 'sharp';
 import { gunzipSync } from 'node:zlib';
 
+import { checkImages } from './check-images.mjs';
+import { checkAssetHeaders } from './asset-headers.mjs';
 import { verifySchemas } from './specification-schemas.mjs';
 import { verifyMarketplace } from './verify-marketplace.mjs';
 import { upcoming } from '../src/lib/upcoming.ts';
@@ -19,6 +21,7 @@ const pages = new Map();
 const files = readdirSync('dist', { recursive: true, withFileTypes: true })
   .filter((f) => f.isFile())
   .map((f) => f.parentPath.replace(/^dist\/?/, '') + (f.parentPath === 'dist' ? '' : '/') + f.name);
+const paths = new Set(files);
 const prohibited =
   /\/Users\/[^/]+\/|(?:^|\/)aides-docs\/|-----BEGIN [A-Z ]*PRIVATE KEY-----|gh[pousr]_[A-Za-z0-9]{25,}|github_pat_[A-Za-z0-9_]{30,}/i;
 // Production and downloadable branch previews must pass the same publication checks.
@@ -100,7 +103,8 @@ for (const [path, doc] of pages) {
       path,
     );
   }
-  for (const el of doc.querySelectorAll('a[href],script[src],img[src],link[href]')) {
+  checkImages(doc, path, paths);
+  for (const el of doc.querySelectorAll('a[href],script[src],link[href]')) {
     const value = el.getAttribute('href') || el.getAttribute('src');
     const url = new URL(value, origin + path);
     if (url.protocol === 'aides:') {
@@ -136,14 +140,6 @@ for (const [path, doc] of pages) {
         pages.get(url.pathname).getElementById(decodeURIComponent(url.hash.slice(1))),
         path + ' links to missing ' + value,
       );
-    if (el.localName === 'img') {
-      assert(
-        el.hasAttribute('width') && el.hasAttribute('height') && el.hasAttribute('alt'),
-        path + ' missing image attributes',
-      );
-      for (const src of el.getAttribute('srcset')?.split(',') || [])
-        assert(local(src.trim().split(' ')[0]), src);
-    }
   }
   if (/^\/(zh\/)?(developers|docs)(\/|$)/.test(path)) {
     const edit = doc.querySelector('a[href*="/website/edit/main/"]');
@@ -271,7 +267,7 @@ if (local('/schemas/v1/host.json')) {
 const langs = JSON.parse(get('pagefind/pagefind-entry.json')).languages;
 assert(langs.en && langs['zh-hans']);
 assert(get('_headers').includes("frame-ancestors 'none'"));
-assert(get('_headers').includes('must-revalidate, no-transform'), 'Preserve the original HTML at the edge');
+checkAssetHeaders(get('_headers'));
 console.log(
   pages.size +
     ' pages in two languages, ' +
