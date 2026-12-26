@@ -71,23 +71,15 @@ async function fixture() {
 it('projects only static illustrations, examples and keywords for the signed recommendation', async () => {
   const { read, color, banner, illustration } = await fixture();
   const story = centerFor('en', read)(item)!;
-  expect(story.icon).toContain(color[0].path);
-  expect(story.icon).toContain(color[1].path);
-  expect(story.banner).toContain(banner[0].path);
-  expect(story.illustration).toContain(illustration[0].path);
-  expect(story.illustration).toContain(illustration[1].path);
+  expect(story.images.icon?.variants.map((v) => v.src)).toContain(color[0].path);
+  expect(story.images.icon?.variants.map((v) => v.src)).toContain(color[1].path);
+  expect(story.images.banner?.variants.map((v) => v.src)).toContain(banner[0].path);
+  expect(story.images.illustration?.variants.map((v) => v.src)).toContain(illustration[0].path);
+  expect(story.images.illustration?.variants.map((v) => v.src)).toContain(illustration[1].path);
   expect(story.usage).toBe('Select the list and check access.');
   expect(story.example?.question).toBe('What changed?');
   expect(story.keywords).toEqual(['search']);
-  expect(Object.keys(story).sort()).toEqual([
-    'banner',
-    'example',
-    'icon',
-    'illustration',
-    'images',
-    'keywords',
-    'usage',
-  ]);
+  expect(Object.keys(story).sort()).toEqual(['example', 'images', 'keywords', 'usage']);
 });
 
 it('rejects a fork, a changed release, ambiguous IDs and stale locales', async () => {
@@ -123,21 +115,21 @@ it('isolates stale or broken details and ignores external and mismatched images'
     entry.detail = details(change);
     expect(story().example).toBeUndefined();
     expect(story().usage).toBeUndefined();
-    expect(story().icon).toContain(color[0].path);
+    expect(story().images.icon?.variants.map((v) => v.src)).toContain(color[0].path);
   }
   entry.detail = details();
   files.delete(color[0].path);
-  expect(story().icon).toContain(color[1].path);
+  expect(story().images.icon?.variants.map((v) => v.src)).toContain(color[1].path);
   color[1].path = 'https://example.org' + color[1].path;
   files.set(banner[0].path, Buffer.alloc(banner[0].bytes));
-  expect(story().icon).toBeUndefined();
-  expect(story().banner).toBeUndefined();
+  expect(story().images.icon).toBeUndefined();
+  expect(story().images.banner).toBeUndefined();
   expect(story().example?.result).toBe('Two items.');
   Object.assign(color[0], attach(Buffer.from('<svg onload="alert(1)"/>')));
-  expect(story().icon).toBeUndefined();
+  expect(story().images.icon).toBeUndefined();
   color[1].path = root + 'assets/' + color[1].sha256 + '.png';
   color[1].width++;
-  expect(story().icon).toBeUndefined();
+  expect(story().images.icon).toBeUndefined();
   files.set(entry.detail.path, Buffer.alloc(entry.detail.bytes));
   expect(story().example).toBeUndefined();
 });
@@ -149,11 +141,11 @@ it('keeps guide text independent of the example and failed or oversized illustra
   expect(story().example).toBeUndefined();
   expect(story().usage).toBe('Select the list and check access.');
   files.delete(illustration[0].path);
-  expect(story().illustration).toContain(illustration[1].path);
+  expect(story().images.illustration?.variants.map((v) => v.src)).toContain(illustration[1].path);
   const oversized = Buffer.concat([read(illustration[1].path), Buffer.alloc(384 * 1024)]);
   Object.assign(illustration[1], attach(oversized));
-  expect(story().illustration).toBeUndefined();
-  expect(story().banner).toBeDefined();
+  expect(story().images.illustration).toBeUndefined();
+  expect(story().images.banner).toBeDefined();
   expect(story().usage).toBe('Select the list and check access.');
 });
 

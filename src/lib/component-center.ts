@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, lstatSync } from 'node:fs';
 import { crc32, inflateSync } from 'node:zlib';
 import { artworkKey, checkWebP, manifestLimit, parseArtwork } from '../../scripts/check-artwork.mjs';
-import { publicImage, type PublicImage, type ImageVariant } from './public-image';
+import { publicImage, type ImageVariant } from './public-image';
 import type { Component } from './delivery';
 import type { Locale } from './i18n';
 
@@ -172,12 +172,6 @@ function image(read: Read, refs: unknown, kind: keyof typeof specs, options?: Ma
   return publicImage({ scope: 'public', cache: 'immutable', kind, width, height, variants });
 }
 
-function background(image?: PublicImage) {
-  if (!image) return;
-  if (image.variants.length === 1) return `url("${image.src}")`;
-  return 'image-set(' + image.variants.map((v) => `url("${v.src}") ${v.scale}x`).join(', ') + ')';
-}
-
 function readDetail(read: Read, ref: unknown, locale: Locale, item: Component) {
   if (!record(ref)) return;
   const data = resource(read, ref, 'details', 512 * 1024);
@@ -240,15 +234,6 @@ export function centerFor(locale: Locale, read: Read = readPublic) {
     };
     return {
       images,
-      get icon() {
-        return background(images.icon);
-      },
-      get illustration() {
-        return background(images.illustration);
-      },
-      get banner() {
-        return background(images.banner);
-      },
       example: detail?.example,
       usage: detail?.usage,
       keywords,
