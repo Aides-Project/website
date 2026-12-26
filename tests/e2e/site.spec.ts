@@ -142,6 +142,7 @@ test('marketplace with and without active releases', async ({ page }) => {
   await expect(page.locator('article code').last()).toHaveText(/^[a-f0-9]{64}$/);
 });
 test('public pages work at multiple widths', async ({ page }) => {
+  const visited = new Set<string>();
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   for (const width of [320, 390, 768, 1440]) {
@@ -161,7 +162,10 @@ test('public pages work at multiple widths', async ({ page }) => {
       '/security',
     ]) {
       const result = await page.goto(route);
-      expect(result?.status()).toBe(200);
+      // WebKit surfaces the conditional response on a warm navigation.
+      expect(visited.has(route) ? [200, 304] : [200], route).toContain(result?.status());
+      visited.add(route);
+      await expect(page.locator('h1')).toBeVisible();
       expect(
         await page.evaluate(
           () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
@@ -172,19 +176,19 @@ test('public pages work at multiple widths', async ({ page }) => {
   }
   expect(errors).toEqual([]);
 });
-test('no JavaScript still exposes source and guides', async ({ browser }) => {
-  const page = await browser.newPage({ javaScriptEnabled: false });
-  await page.goto('http://127.0.0.1:4321/');
+test('no JavaScript still exposes source and guides', async ({ browser, baseURL }) => {
+  const page = await browser.newPage({ baseURL, javaScriptEnabled: false });
+  await page.goto('/');
   await expect(page.locator('.hero [data-download]')).toBeVisible();
   await expect(page.locator('#components-library')).toBeVisible();
-  await page.goto('http://127.0.0.1:4321/developers/getting-started');
+  await page.goto('/developers/getting-started');
   await expect(page.locator('main pre').first()).toBeVisible();
   for (const prefix of ['', '/zh']) {
-    await page.goto('http://127.0.0.1:4321' + prefix + '/developers/reference');
+    await page.goto(prefix + '/developers/reference');
     await expect(page.locator('main')).toContainText('hostCapabilities');
     await expect(page.locator('main')).toContainText('hostRequirements');
     await expect(page.locator('main pre').last()).toContainText('summary');
-    await page.goto('http://127.0.0.1:4321' + prefix + '/marketplace');
+    await page.goto(prefix + '/marketplace');
     await expect(page.locator('#query')).toBeHidden();
     const rows = page.locator('a.entry');
     if (await rows.count()) {
