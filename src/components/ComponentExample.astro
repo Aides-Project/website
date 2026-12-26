@@ -1,4 +1,5 @@
 ---
+import Picture from './PublicImage.astro';
 import type { CenterStory } from '../lib/component-center';
 import { translate, type Locale } from '../lib/i18n';
 
@@ -7,7 +8,10 @@ interface Props {
   locale: Locale;
 }
 const {
-  story: { example, banner },
+  story: {
+    example,
+    images: { banner },
+  },
   locale,
 } = Astro.props;
 const t = translate(locale);
@@ -16,7 +20,17 @@ const t = translate(locale);
 {(example || banner) && (
   <div class="example">
     <div class:list={['paper', { illustrated: !!banner }]}>
-      {banner && <span class="scene-art" aria-hidden="true" style={{ backgroundImage: banner }} />}
+      {banner && (
+        <span class="scene-art" aria-hidden="true">
+          <Picture
+            image={banner}
+            alt=""
+            sizes="min(46rem, 100vw - 2 * clamp(18px, 5vw, 56px))"
+            loading="lazy"
+            preview
+          />
+        </span>
+      )}
       {example && (
         <div class="question">
           <span>{t('Example', '示例')}</span>
@@ -44,6 +58,7 @@ const t = translate(locale);
   }
   .paper {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     align-items: center;
     overflow: hidden;
     border-radius: 1rem;
@@ -56,8 +71,6 @@ const t = translate(locale);
     grid-area: 1 / 1;
     width: 100%;
     aspect-ratio: 7 / 2;
-    background-size: contain;
-    background-repeat: no-repeat;
   }
   .illustrated .question {
     grid-area: 1 / 1;

@@ -115,7 +115,7 @@ const description = hasPreview
           )}
         </div>
         <div class="results">
-          {items.map((item) => {
+          {items.map((item, index) => {
             const story = center[locale](item);
             const copy = presentation(item, locale);
             const kinds = [...new Set(item.entries.map((x) => x.kind))];
@@ -150,7 +150,8 @@ const description = hasPreview
                 data-category={item.category}
                 data-searchable={[...new Set(searchable)].join(' ')}
               >
-                <ComponentGlyph image={story?.icon} />
+                {/* Two columns can expose four icons before the first scroll. */}
+                <ComponentGlyph image={story?.images.icon} eager={index < 2} preview={index < 4} />
                 <div>
                   {requiresPreview(item.minAidesVersion) && (
                     <strong data-preview>{t('Preview', '预览')}</strong>
@@ -249,6 +250,23 @@ const description = hasPreview
       history.replaceState(null, '', url);
       dispatchEvent(new Event('aides-filter'));
     }
+    // Promote only pending icons that a filter brings into the viewport.
+    // Keep the same nodes and selected candidates across searches and clears.
+    let frame = 0;
+    function prioritizeMatches() {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        for (const row of rows) {
+          if (row.hidden) continue;
+          const slot = row.querySelector('.component-glyph')!;
+          const icon = slot.querySelector<HTMLImageElement>('img[loading="lazy"]');
+          if (!icon || icon.complete) continue;
+          const { top, bottom } = slot.getBoundingClientRect();
+          if (top >= innerHeight) break;
+          if (bottom > 0) icon.loading = 'eager';
+        }
+      });
+    }
     query.addEventListener('input', (event) => {
       if (!(event instanceof InputEvent && event.isComposing)) update();
     });
@@ -262,6 +280,8 @@ const description = hasPreview
     };
     update();
     document.documentElement.removeAttribute('data-filter-pending');
+    if (category.value || query.value) prioritizeMatches();
+    addEventListener('aides-filter', prioritizeMatches);
   }
 </script>
 <style>

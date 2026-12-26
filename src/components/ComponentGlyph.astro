@@ -1,17 +1,28 @@
 ---
 import Box from '@lucide/astro/icons/box';
-import type { CenterStory } from '../lib/component-center';
+import Picture from './PublicImage.astro';
+import type { PublicImage } from '../lib/public-image';
 
 interface Props {
-  image?: CenterStory['icon'];
+  image?: PublicImage;
+  eager?: boolean;
   large?: boolean;
+  preview?: boolean;
 }
-const { image, large } = Astro.props;
+const { image, large, eager = large, preview = large } = Astro.props;
+const size = large ? 38 : 25;
 ---
 
 <span class:list={['component-glyph', { large }]} aria-hidden="true">
-  <Box size={large ? 38 : 25} />
-  {image && <span class="artwork" style={{ backgroundImage: image }} />}
+  {image ? (
+    <span class="artwork">
+      <Picture image={image} alt="" loading={eager ? 'eager' : 'lazy'} preview={preview}>
+        <Box slot="fallback" size={size} />
+      </Picture>
+    </span>
+  ) : (
+    <Box size={size} />
+  )}
 </span>
 
 <style>
@@ -21,20 +32,20 @@ const { image, large } = Astro.props;
     position: relative;
     aspect-ratio: 1;
     width: 100%;
-    content-visibility: auto;
     border-radius: 24%;
     background: var(--surface);
     box-shadow: inset 0 0 0 1px var(--line);
   }
+  /* Only defer unpainted offscreen icons. A restored or filtered row must
+     not wait for another visibility pass to show an already decoded icon. */
+  .component-glyph:has(:global(picture:not([data-preview], [data-state='ready']) > img[loading='lazy'])) {
+    content-visibility: auto;
+  }
   .component-glyph.large {
     flex: 0 0 clamp(3.25rem, 10vw, 4.25rem);
   }
-  /* The opaque center of each reviewed icon covers the fallback. A missing
-     image leaves the box in place without needing JavaScript or a retry. */
   .artwork {
     position: absolute;
     inset: 0;
-    background-size: contain;
-    background-repeat: no-repeat;
   }
 </style>
