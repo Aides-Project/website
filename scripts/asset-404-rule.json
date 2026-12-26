@@ -1,0 +1,14 @@
+{
+  "description": "Revalidate missing Aides marketplace assets",
+  "enabled": false,
+  "action": "rewrite",
+  "expression": "(http.host eq \"aides.dev\" and http.response.code eq 404 and (starts_with(http.request.uri.path, \"/component-center/v1/assets/\") or starts_with(http.request.uri.path, \"/component-center/v1/details/\") or starts_with(http.request.uri.path, \"/component-artwork/v1/assets/\") or starts_with(http.request.uri.path, \"/icon-previews/\")))",
+  "action_parameters": {
+    "headers": {
+      "cache-control": {
+        "operation": "set",
+        "value": "public, max-age=0, must-revalidate, no-transform"
+      }
+    }
+  }
+}
