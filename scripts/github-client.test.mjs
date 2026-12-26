@@ -177,3 +177,19 @@ test('only the reviewed v2 proof can supply the GitHub client version, separatel
   );
   assert.throws(() => clientVersion({ ...source, catalog: { schemaVersion: 1 } }, null, publication));
 });
+
+test('matching local and published versions cannot reuse the previous GitHub release proof', () => {
+  const previous = {
+    version: '0.8.1',
+    build: 19,
+    releaseID: 495257697,
+    commit: '56ff4762f82e6a7653235e8e19582ca75119c68b',
+    bytes: 92166591,
+    appcastBytes: 1406,
+    digest: '2efb4fb0980f50420b3bc906476daa7ad69c64552570ff62cd67464d8a4c7b94',
+    appcast: 'e1e60523987d6627c6e1dc762bf267263223a2fb61ba15375e8457a6f214db9a',
+  };
+  const source = { catalog: { schemaVersion: 2 }, githubClient: previous.version };
+  const publication = { registryV2: { schemaVersion: 2 }, githubClient: previous };
+  assert.throws(() => clientVersion(source, null, publication));
+});
