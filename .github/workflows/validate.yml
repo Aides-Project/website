@@ -30,6 +30,7 @@ jobs:
           grep -F 'X-Robots-Tag: noindex' dist/_headers
           grep -Fx 'Disallow: /' dist/robots.txt
           pnpm exec cf deploy dist --dry-run
+          node scripts/check-worker.mjs
       - run: |
           pnpm exec playwright install --with-deps chromium webkit
           pnpm test:e2e
