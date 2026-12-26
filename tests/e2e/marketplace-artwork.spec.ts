@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page, type Request } from '@playwright/test';
 import { centerFor } from '../../src/lib/component-center';
 import { readFileSync } from 'node:fs';
 import type { Component } from '../../src/lib/delivery';
@@ -58,10 +58,10 @@ for (const locale of ['en', 'zh'] as const) {
     // A clean checkout is intentionally empty. A populated replay must never pass vacuously.
     if (process.env.AIDES_ARTWORK_E2E === '1') expect(featured, 'Missing artwork sample').toBeDefined();
     const requests = requestsFor(page);
-    const sheets: string[] = [];
+    const sheets: Request[] = [];
     page.on('request', (req) => {
       const src = new URL(req.url()).pathname;
-      if (src.startsWith('/icon-previews/')) sheets.push(src);
+      if (src.startsWith('/icon-previews/')) sheets.push(req);
     });
     await page.goto(path);
     const rows = page.locator('a.entry');
@@ -99,8 +99,27 @@ for (const locale of ['en', 'zh'] as const) {
     expect(await image.evaluate((el, node) => el === node, original)).toBe(true);
     expect(requests.every((url) => allowed.has(url))).toBe(true);
     expect(requests.filter((url) => url === icon)).toHaveLength(1);
-    // Count real requests here because routing disables browser HTTP caching.
-    expect(sheets).toHaveLength(await page.locator('link[href^="/icon-previews/"]').count());
+    // Chromium can report another request event for the CSS disk-cache hit
+    // after a preload. Await both consumers and count same-origin bytes on
+    // the wire. Even a redundant conditional request has nonzero transferSize.
+    for (const request of sheets) {
+      const response = await request.response();
+      expect(response?.ok()).toBe(true);
+      await response?.finished();
+    }
+    const expected = await page
+      .locator('link[href^="/icon-previews/"]')
+      .evaluateAll((links: HTMLLinkElement[]) => links.map((link) => link.href));
+    const transfers = await page.evaluate(() =>
+      (performance.getEntriesByType('resource') as PerformanceResourceTiming[])
+        .filter(
+          (entry) => new URL(entry.name).pathname.startsWith('/icon-previews/') && entry.transferSize > 0,
+        )
+        .map((entry) => entry.name),
+    );
+    expect(expected.length).toBeLessThanOrEqual(1);
+    expect([...new Set(sheets.map((request) => request.url()))]).toEqual(expected);
+    expect(transfers).toEqual(expected);
     await result.focus();
     await page.keyboard.press('Enter');
     await expect(page.locator('.example h2')).toHaveText(sample.example!.question);
