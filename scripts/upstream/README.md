@@ -40,7 +40,7 @@ commit. Only a verified public release can move it into the archive.
 ## Component publication text
 
 The reviewed text parser, activation receipts and workflow reader are pinned to
-[components 7f572f9](https://github.com/Aides-Project/components/tree/7f572f9af62db0b28d5b83626b24f58c70e2714a).
+[components b570c8d](https://github.com/Aides-Project/components/tree/b570c8d74403b75b8962aed645f58053bfca5efe).
 Compare `registry/publications.json` and `registry/publication-runs.mjs` with the
 same files here. They identify historical publications. The signed catalog
 continues to determine availability.
