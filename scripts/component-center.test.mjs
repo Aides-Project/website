@@ -80,6 +80,40 @@ test('reviewed examples, features and assets never add listings or migrate to a 
   assert.notEqual(hashes.zh, withdrawn.zh);
 });
 
+test('a reviewed bilingual example complements the published guide only for the pinned release', async (t) => {
+  const { index, detail, run } = fixture(t);
+  const item = {
+    ...weather,
+    id: 'dictionary',
+    name: 'Dictionary',
+    repository: 'Aides-Project/comp-dictionary',
+    repositoryID: 1508702439,
+    minAidesVersion: '0.8.1',
+    commit: '3f6619a6a310a7cb018d48e9afb5db5e2aeb11d5a4366104249f085b9d20226c',
+    digest: '343ae82c8f80725a9cb2d846193b25dffd9f8c906655e7d942c50c4fb8dffe73',
+  };
+  const source = {
+    presentation: {
+      dictionary: {
+        readme: {
+          en: { sections: [{ id: 'overview', markdown: 'Published guide' }] },
+          zh: { sections: [{ id: 'overview', markdown: '已发布的使用说明' }] },
+        },
+        history: [{ ...item, en: 'First release', zh: '首次发布' }],
+      },
+    },
+  };
+  await run([item], source);
+  assert.equal(detail().usage, 'Published guide');
+  assert.equal(detail('zh').usage, '已发布的使用说明');
+  assert.match(detail().question, /scoop/);
+  assert.match(detail('zh').result, /个人词条/);
+  assert(index().entries[0].keywords.includes('查词并整理自己的例句'));
+  await run([{ ...item, minAidesVersion: '0.9.0' }], source);
+  assert.equal(detail('zh').question, '');
+  assert.equal(detail().result, '');
+});
+
 test('release guide, localized keywords, mixed history and strictly matched release links', async (t) => {
   const { dir, index, detail, run } = fixture(t);
   const source = {

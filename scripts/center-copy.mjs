@@ -1,6 +1,7 @@
-// Concise display copy and illustrative queries for releases without a
-// structured guide. Each key pins one reviewed release, including the host
-// requirement and both numeric identities. Never enumerate these as listings.
+// Concise display copy and illustrative queries. Published guides take
+// precedence over fallback usage. Each key pins one reviewed release,
+// including the host requirement and both numeric identities.
+// Never enumerate these as listings.
 import { sha } from './upstream/mac.mjs';
 const reviewed = {
   // dictionary 1.0.0
@@ -13,6 +14,61 @@ const reviewed = {
     '在个人词条中写下例句“I ordered one scoop of ice cream.”，再收藏这个词条。',
     'Choose an unlocked Mac for system lookup. Use My Dictionary to write your own definitions and examples. Saving lookup history is optional.',
     '选择一台已解锁的 Mac 查词。在「我的词典」写下自己的释义和例句，按需保存查词历史。',
+  ],
+  // mathematics 1.0.0
+  e6e96578dc66f588c9578e7a49184411e10e9af0ca8829d14e262cd22c062aed: [
+    'Plot curves and estimate integrals offline',
+    '离线绘制曲线，估算定积分',
+    'Where do sin(x) and cos(x) cross between 0 and 2π?',
+    '在 0 到 2π 之间，正弦和余弦曲线在哪里相交？',
+    'The graph shows two crossings near x = 0.785 and x = 3.927.',
+    '图中有两个交点，横坐标约为 0.785 和 3.927。',
+    'Open Functions, enter sin(x) and cos(x), set the interval from 0 to 2*pi and select Calculate.',
+    '打开「函数」，输入 sin(x) 和 cos(x)，把区间设为 0 到 2*pi，点击「计算」。',
+  ],
+  // maps 1.0.0
+  bd3343c6aecfefcb089ac54a25c50ae88b2ebe07b61fed646b9ad208b4f70cf2: [
+    'Find places and preview routes',
+    '查找地点，预览步行或驾车路线',
+    'How long is the walk between the two halls?',
+    '从一个展厅步行到另一个要多久？',
+    'The walking route covers about 1.3 km and takes 16 minutes.',
+    '这条步行路线约 1.3 公里，预计用时 16 分钟。',
+    'Select the Mac that will contact Apple Maps. Check both addresses, choose the start and destination, then preview the walking route.',
+    '选择连接 Apple 地图的 Mac。核对两处地址，选定起点和终点，再预览步行路线。',
+  ],
+  // contacts 1.0.0
+  '883411f72527eb81c8b60734f7d94b8d47b6015c5519a9dd85d0dcc9607809b4': [
+    'Find contacts and check for duplicates',
+    '查找联系人，新建前检查重复项',
+    'Which Alex Moon works at Sky Studio?',
+    '哪位 Alex Moon 在 Sky Studio 工作？',
+    'Two contacts match. Select the one at Sky Studio before requesting an email address.',
+    '找到两个同名联系人。先选中 Sky Studio 的那一条，再查看邮箱。',
+    'Choose a Mac address book, search by name and check the organization. Review any proposed changes before saving.',
+    '选择一本 Mac 通讯录，按姓名搜索并核对组织。保存前逐项确认更改。',
+  ],
+  // photos 1.0.0
+  '3282fe5272513476caaffa8098cc2a190240747086e6686476ce7910d1a6b46e': [
+    'Preview a photo and save a JPEG copy',
+    '预览照片，保存 JPEG 副本',
+    'Can I share a copy without the original location data?',
+    '怎样准备一份不含原始位置数据的照片副本？',
+    'The JPEG copy omits the original metadata, including location. The original photo stays in the library.',
+    'JPEG 副本不含位置等原始元数据。原照片仍保留在图库中。',
+    'Select a still image on the target Mac and preview it. Choose an authorized folder and a new filename, then review the export.',
+    '在目标 Mac 选择并预览一张静态图片，指定已授权的文件夹和新文件名，再复核导出操作。',
+  ],
+  // shortcuts 1.0.0
+  '6926a01a28cefad8cc43a3f5b82640190f0bb92e5b8752330899c013629b8045': [
+    'Review and run one Mac shortcut',
+    '复核并运行指定的快捷指令',
+    'What does the uppercase shortcut do with “Sample”?',
+    '用转大写快捷指令处理 Sample 会得到什么？',
+    'After you approve this run, the shortcut returns “SAMPLE”.',
+    '批准本次运行后，这条快捷指令会返回 SAMPLE。',
+    'Choose one shortcut on the target Mac. Check its steps, purpose and text input and output before approving a single run.',
+    '在目标 Mac 选择一条快捷指令。核对步骤、用途和文本输入输出，再单独批准本次运行。',
   ],
   // calendar 1.3.0
   '6a55d4722001223699aa851e2363de2457422ae01507b5b69afc4e6292aa39a8': [
