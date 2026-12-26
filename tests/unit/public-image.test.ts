@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { publicImage, screenshot, tinyPreview } from '../../src/lib/public-image';
+import { isPublicImage, publicImage, screenshot, tinyPreview } from '../../src/lib/public-image';
 
 const source = 'a'.repeat(64);
 const variant = {
@@ -20,7 +20,11 @@ const cover = {
 } as const;
 
 it('accepts reviewed covers without catalog identity and excludes restricted or temporary inputs', () => {
-  expect(publicImage(cover)?.src).toBe(variant.src);
+  const image = publicImage(cover)!;
+  expect(image.src).toBe(variant.src);
+  expect(isPublicImage(image)).toBe(true);
+  expect(isPublicImage({ ...image, src: 'https://elsewhere.invalid/image.png' })).toBe(false);
+  expect(Object.isFrozen(image.variants[0])).toBe(true);
   for (const scope of ['temporary', 'restricted'] as const)
     expect(publicImage({ ...cover, scope })).toBeUndefined();
   expect(publicImage({ ...cover, variants: [] })).toBeUndefined();

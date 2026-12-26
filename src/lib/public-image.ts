@@ -34,6 +34,12 @@ export type PublicImage = Readonly<
   }
 >;
 
+// Accept only immutable references produced here, including at runtime.
+const approved = new WeakSet<PublicImage>();
+export function isPublicImage(value: unknown): value is PublicImage {
+  return approved.has(value as PublicImage);
+}
+
 const digest = /^[0-9a-f]{64}$/;
 const staticPath = /^\/(?:[a-z0-9_-]+\/)*[a-z0-9_-]+\.(?:png|webp)$/;
 const dimension = (n: number) => Number.isSafeInteger(n) && n > 0 && n <= 8192;
@@ -69,7 +75,7 @@ export function publicImage(source: Source): PublicImage | undefined {
     // A partial <source> overrides the entire PNG set, even at higher DPR.
     checked.push(Object.freeze({ ...variant, webp: complete ? webp : undefined }));
   }
-  return Object.freeze({
+  const image: PublicImage = Object.freeze({
     [reviewed]: true as const,
     scope,
     cache,
@@ -79,6 +85,8 @@ export function publicImage(source: Source): PublicImage | undefined {
     src: fallback.src,
     variants: Object.freeze(checked),
   });
+  approved.add(image);
+  return image;
 }
 
 // Reviewed bilingual captures. scripts/images.mjs produces these smaller files
@@ -116,7 +124,7 @@ export async function screenshot(name: string, development = false): Promise<Pub
 // Build only when a measured above-the-fold benefit warrants the HTML cost.
 // Re-read the reviewed input, never a newly supplied URL or a network resource.
 export async function tinyPreview(image: PublicImage) {
-  if (!image[reviewed] || image.cache !== 'immutable') return;
+  if (!isPublicImage(image) || image.cache !== 'immutable') return;
   const variant = image.variants[0];
   try {
     const path = 'public' + variant.src;
