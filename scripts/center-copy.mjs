@@ -2,7 +2,8 @@
 // precedence over fallback usage. Each key pins one reviewed release,
 // including the host requirement and both numeric identities.
 // Never enumerate these as listings.
-import { sha } from './upstream/mac.mjs';
+import { copyKey, serviceCopy } from './service-copy.mjs';
+export { copyKey };
 const reviewed = {
   // dictionary 1.0.0
   ca92fce755799f045d5a519c9c1a33842b58b45114946ffab2472d861534174b: [
@@ -401,11 +402,9 @@ const reviewed = {
     '使用专用密码连接可信的 HTTPS 服务。选择 WebDAV 文件夹，复制前核对目标位置。',
   ],
 };
-export const copyKey = ({ id, ownerID, repositoryID, version, commit, digest, minAidesVersion }) =>
-  sha(JSON.stringify([id, ownerID, repositoryID, version, commit, digest, minAidesVersion]));
 export function example(item, locale) {
   const row = reviewed[copyKey(item)];
-  if (!row) return;
+  if (!row) return serviceCopy(item, locale);
   const i = locale === 'zh' ? 1 : 0;
   return { summary: row[i], question: row[i + 2], result: row[i + 4], usage: row[i + 6] };
 }

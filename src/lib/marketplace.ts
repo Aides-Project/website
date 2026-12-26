@@ -1,12 +1,17 @@
 import type { Component } from './delivery';
 import { translate, type Locale } from './i18n';
+import { serviceCopy } from '../../scripts/service-copy.mjs';
 import data from '../data/registry.json';
 import { publishedCopy, type MarketplaceCopy } from './publication';
 
 export function presentation(item: Component, locale: Locale, source = data as MarketplaceCopy) {
+  const published = publishedCopy(item, locale, source);
+  const scope = !published.historyConflict && serviceCopy(item, locale)?.scope;
   return {
-    ...publishedCopy(item, locale, source),
-    accountNote: accountNote(item.capabilities, locale, item.id),
+    ...published,
+    accountNote: [scope, accountNote(item.capabilities, locale, item.id)]
+      .filter(Boolean)
+      .join(locale === 'zh' ? '' : ' '),
   };
 }
 
