@@ -19,6 +19,226 @@
   },
   "entries": [
     {
+      "id": "art",
+      "kind": "banner",
+      "scale": 1,
+      "source": "209cc222c8116b79d3c5127e28ef5e60007435d9db41c5f024c6e52d4037a3a1",
+      "png": "095d2bab02c58b7ec41c3ed6e571868d24dd734afe2e3136afbb2e0d6d757f19",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "ff06a47f6ed4b0acf989df46e618b5e0e49badb90a51096050ebd4921e2e56a1",
+      "bytes": 258628
+    },
+    {
+      "id": "art",
+      "kind": "banner",
+      "scale": 2,
+      "source": "209cc222c8116b79d3c5127e28ef5e60007435d9db41c5f024c6e52d4037a3a1",
+      "png": "c5013143449f6107d6a22ed9e78828bfcf57c56ceb015d7164923ae2d0e6c49a",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "fdfa81733508c40594d212c0a59dc7c8e1915fc9d77f51e79cbd5797d6ffed32",
+      "bytes": 1092120
+    },
+    {
+      "id": "art",
+      "kind": "illustration",
+      "scale": 1,
+      "source": "e0f66e50cf52e4f4c82b4d4567c584cea78e566c5a96fc6017b77a9a477d10e8",
+      "png": "b5e1692ead9a845b2f148970931c480a85f6d238e2c63400cbfec9c4d51ef919",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "53facab32f6e787a03308d9eab378b9ff8d91e86ed3d83fc30bec3896ac2c2dc",
+      "bytes": 13200
+    },
+    {
+      "id": "art",
+      "kind": "illustration",
+      "scale": 2,
+      "source": "e0f66e50cf52e4f4c82b4d4567c584cea78e566c5a96fc6017b77a9a477d10e8",
+      "png": "957645228851e36281461832441f7268b69ebe6baf87ee02c4605d05f1ec32b2",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "609de2c8f8d32cf45eea49ac7b8a50fbcc8b1b5f0f438372828a2cd9af26fcce",
+      "bytes": 39942
+    },
+    {
+      "id": "blogger",
+      "kind": "banner",
+      "scale": 1,
+      "source": "c07acdded64b71731fcaca3423013e13c21077ebbbc0083698c96b75415599ad",
+      "png": "0f6bf01ef5b1bc7bd8e1477945b84e4ae3236a1d70976b28c83bd75596a9ce86",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "daec20e3e7075c099f80d7c350dca8e2a3dd50ed0371424d3bd9361ee42e35f3",
+      "bytes": 264548
+    },
+    {
+      "id": "blogger",
+      "kind": "banner",
+      "scale": 2,
+      "source": "c07acdded64b71731fcaca3423013e13c21077ebbbc0083698c96b75415599ad",
+      "png": "7739426f1874665ba529a1cae34f82b5e39265b84fa3d36d55a5cac338412c01",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "f597a33f415129e6ecef0777b2ac658ba06a09a1c13e86531a3be83f73ebad44",
+      "bytes": 1047726
+    },
+    {
+      "id": "blogger",
+      "kind": "illustration",
+      "scale": 1,
+      "source": "f840110fce95346aa9ae9d55adc9cdfb9b0971348c57e2b425c07ecd1f785512",
+      "png": "0298933d479a32903b3fca28c2d9e8267be4455ab64e52bad8dd9eaeb859ce6b",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "327ecd2057f858456683c0152e5ad2ae151a453cf30528a246a598c85bd66bc4",
+      "bytes": 15574
+    },
+    {
+      "id": "blogger",
+      "kind": "illustration",
+      "scale": 2,
+      "source": "f840110fce95346aa9ae9d55adc9cdfb9b0971348c57e2b425c07ecd1f785512",
+      "png": "8c27546f97fae626aac9b61f1f8263972d5a5d2d0cb617d7e620117f0ee31f81",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "39ad8892a8c25d784af03af9f66ce16affbf0f36a09552f7ea6d1868059c980d",
+      "bytes": 48906
+    },
+    {
+      "id": "bookmarks",
+      "kind": "banner",
+      "scale": 1,
+      "source": "9190c432f2541fa9c450c51c8fb9fa28f69a8407a70b60c4ee4ac47de8f88479",
+      "png": "585be978881d167979f2a0e92879aaa980d78f21264dc23265c07b1f44d56377",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "6cb1f474f3cfd3e7e1596437167cbd7378c1a32ce7b5ffcdbd22eab9d23d91eb",
+      "bytes": 236830
+    },
+    {
+      "id": "bookmarks",
+      "kind": "banner",
+      "scale": 2,
+      "source": "9190c432f2541fa9c450c51c8fb9fa28f69a8407a70b60c4ee4ac47de8f88479",
+      "png": "114bf55b280160de5956bb3dc2a02a5a09dce2306939f0bed6fe7002ed86ed05",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "46cbb3eabd1ca6d8100b56cc24850247089d20c3537a09f8f3e92acef9fff38c",
+      "bytes": 979242
+    },
+    {
+      "id": "bookmarks",
+      "kind": "illustration",
+      "scale": 1,
+      "source": "4aac93e4741e31ad65df989b37f3787c15f7b060c0842a6f22338fb7224cbbd7",
+      "png": "418581ee6817cd5b3046ef1b97ea16b54972723e80627cdb4fdfa8ae904bad78",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "9bba3222fe6f1e7f2fb071c16027dfbfb1ecce9c421d3e43889a6c447e9c6456",
+      "bytes": 14920
+    },
+    {
+      "id": "bookmarks",
+      "kind": "illustration",
+      "scale": 2,
+      "source": "4aac93e4741e31ad65df989b37f3787c15f7b060c0842a6f22338fb7224cbbd7",
+      "png": "c68ae6056423a0698129d8ef862921f00def68bba73b294f54c2fed3301192ec",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "137aed0801b7e590eed65250c6d4839dae07a3f213619b23f3a07a870319e1ad",
+      "bytes": 47662
+    },
+    {
+      "id": "books",
+      "kind": "banner",
+      "scale": 1,
+      "source": "25455b0760663d54aa8e9b9c84d789ed6a5d5da0a0360888678b5e219b77ca19",
+      "png": "8590849a4eabb1d4f90846e57410a15b56149afabb81162045612ba690e5c20a",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "e60e8bcbdfccf5464a813347a8a9fe32a5864ad5ea072a1656feaf629b43452f",
+      "bytes": 267134
+    },
+    {
+      "id": "books",
+      "kind": "banner",
+      "scale": 2,
+      "source": "25455b0760663d54aa8e9b9c84d789ed6a5d5da0a0360888678b5e219b77ca19",
+      "png": "c58959db47be830943a4e93417cc57ebf34e3afae9b31c6d56cbc5009d8b756a",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "0dfd8972e7bef11b0dd5cecd3930a8b188117dce5ef93d309283d25fe1860d84",
+      "bytes": 1102470
+    },
+    {
+      "id": "books",
+      "kind": "illustration",
+      "scale": 1,
+      "source": "9b6379f2b7c294335767b88ad15ff9c50975f2e2584a19305b0a6918c0d9f40e",
+      "png": "218e3be9738622ca2c7614c699efdd8425c3167800e65b34303e92ab10338fb6",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "080c842fef33ba27fa21698b3a8cb94bdd435b93ea50ab7d1e8f89ad2b05c754",
+      "bytes": 11396
+    },
+    {
+      "id": "books",
+      "kind": "illustration",
+      "scale": 2,
+      "source": "9b6379f2b7c294335767b88ad15ff9c50975f2e2584a19305b0a6918c0d9f40e",
+      "png": "9728c80573e50aa6d17d977fc0511ce8ad160dfca8dc10a7aea5dab0e4c325fd",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "a04faa67e6ffdf5084f24a6063348ba59ac16da1fbfac033233934beff09a3ec",
+      "bytes": 34892
+    },
+    {
+      "id": "bot-channels",
+      "kind": "banner",
+      "scale": 1,
+      "source": "33a8276345a3b15fa3fe6e5076de579059ba9d97ff708469b9ddc47b89ca9189",
+      "png": "a7264b25e60c3e2e49d00720395c22e1d7b1fb5cbb056b36f7943c0bca6cb0ae",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "8df136fb915d334ea30dc7f03dc10378d422ce1d7d649aa5f16c324779033d35",
+      "bytes": 250906
+    },
+    {
+      "id": "bot-channels",
+      "kind": "banner",
+      "scale": 2,
+      "source": "33a8276345a3b15fa3fe6e5076de579059ba9d97ff708469b9ddc47b89ca9189",
+      "png": "7e0a9e7b281ee4ad04ffc0dd60bd684418953acd8a85ad879ebe4ebf793b866f",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "0820fa57d46ada88175ef4815c8ceb5a0bb07307a84ca4e369984fd49155be2d",
+      "bytes": 1028212
+    },
+    {
+      "id": "bot-channels",
+      "kind": "illustration",
+      "scale": 1,
+      "source": "07b5d3f2653555bca1a2a6f6205fb45d34c47db7fecfa391997830bdc23bf88c",
+      "png": "0a8c70bde59e62f762a60891723615d276a5ef21ad108aefda1300df6290dbd1",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "b7f0cd53b84b40161e5e574637e2f703e028d308d1a1cfd427304b25f78bbf57",
+      "bytes": 12072
+    },
+    {
+      "id": "bot-channels",
+      "kind": "illustration",
+      "scale": 2,
+      "source": "07b5d3f2653555bca1a2a6f6205fb45d34c47db7fecfa391997830bdc23bf88c",
+      "png": "526261daab1e6855c28c6ea23754765b1086379286b2536d8a540f7564313532",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "52899cbe750e9e0cab5733d7107b7061bd44589a5e9298cbafa7a40a2d3bb7f4",
+      "bytes": 39420
+    },
+    {
       "id": "calendar",
       "kind": "banner",
       "scale": 1,
@@ -63,6 +283,50 @@
       "bytes": 41606
     },
     {
+      "id": "canva",
+      "kind": "banner",
+      "scale": 1,
+      "source": "bee9e9b7c1d35001a290259803e64fecd9794c632b655de4a2d2d642932c020b",
+      "png": "32457edfed743f07c6787dd1c5a3c66c16a785bc5724c6ad782b8e82e7d386a7",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "82e891eb0048f8e737a31d40b3e52c1b7eee83ae42cf68f2703ba2fb708555df",
+      "bytes": 216176
+    },
+    {
+      "id": "canva",
+      "kind": "banner",
+      "scale": 2,
+      "source": "bee9e9b7c1d35001a290259803e64fecd9794c632b655de4a2d2d642932c020b",
+      "png": "ee89978ae1bd971ccb4c8cb804d5da9826629fff9728fa6244fdb28db81675f8",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "df4a72e28a28b6bed4dc8b6049f2d23e766346afe9c7e9adc1763c7e6a45d97e",
+      "bytes": 907606
+    },
+    {
+      "id": "canva",
+      "kind": "illustration",
+      "scale": 1,
+      "source": "aa6686004fb405ef91f6d1484414879c6ae65a3c7c08757154503d7497651f59",
+      "png": "fb0aa6cda7da272bbd98d2889d28c8b0de18b6be1ae99ca5fdef4169b66be767",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "7956eaff91e2e80041aae08f0a98f6a4247cea084866aa6cc2628f982602a5ab",
+      "bytes": 14334
+    },
+    {
+      "id": "canva",
+      "kind": "illustration",
+      "scale": 2,
+      "source": "aa6686004fb405ef91f6d1484414879c6ae65a3c7c08757154503d7497651f59",
+      "png": "65ab1f3609b5376df93d9a35ab7b8f7d8ce1dff1dde974df2ece783a80db99eb",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "e288f0fba05c5a7537e5ef317decdaf2493bba7bd95d5802ab31a0b8d68ba42a",
+      "bytes": 44528
+    },
+    {
       "id": "cloudflare",
       "kind": "banner",
       "scale": 1,
@@ -105,6 +369,50 @@
       "format": "webp",
       "sha256": "d931b92938deaec377af1fab3b5f0c2c882158a26c68b0661fe6b8faa12756a1",
       "bytes": 48760
+    },
+    {
+      "id": "company-research",
+      "kind": "banner",
+      "scale": 1,
+      "source": "1f5a8b6243640140a628e20ba46d3b58f90d4cde3adfde37507ff0d46c83c5d2",
+      "png": "4284c2ef8b064c9bb4d128ac2492525ca49d57af8f80c532e54a91e485cce280",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "229ce61ad79bb5b99c116af4d08d4ae86aedd2b65afd707609082919798d1e3a",
+      "bytes": 222816
+    },
+    {
+      "id": "company-research",
+      "kind": "banner",
+      "scale": 2,
+      "source": "1f5a8b6243640140a628e20ba46d3b58f90d4cde3adfde37507ff0d46c83c5d2",
+      "png": "714bf20bebffef00cc7db46f8df1890dd249b108622fdc1f34080efab584da96",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "3418cc34e6875006457faa2375bb0ea50b99980f077a3df48ed64866772a0ba0",
+      "bytes": 914994
+    },
+    {
+      "id": "company-research",
+      "kind": "illustration",
+      "scale": 1,
+      "source": "cfbf7a27f601ce10007af3766b171d4d7257f21feaceeb975264c98dcb87d8bb",
+      "png": "3595f62445f2e3f17c4c3da7955fe8ccde12679a527018b366654dd308885ce1",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "1d8a80a5a5fc97414ca4fd99009345e6e4eb22705579e751706f92e6ee8e1dff",
+      "bytes": 12920
+    },
+    {
+      "id": "company-research",
+      "kind": "illustration",
+      "scale": 2,
+      "source": "cfbf7a27f601ce10007af3766b171d4d7257f21feaceeb975264c98dcb87d8bb",
+      "png": "5a58ffee4f27430dec45f167cd46a3c6451d4110695ee14819cde537bdcf123b",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "8acc645b9fa98e4b6d02b437fb3fd03bdfd213d9adeef97ca52a734cd6fb255c",
+      "bytes": 43950
     },
     {
       "id": "contacts",
@@ -283,6 +591,50 @@
       "bytes": 37760
     },
     {
+      "id": "economics",
+      "kind": "banner",
+      "scale": 1,
+      "source": "b5e13031f26d7a5a59c93e681a3bd9dc44dd37fa082f19ddeb5611f87a5ad318",
+      "png": "94e1c0a4dd871a9f3f341457bfb86796d799f58ba55f5a24c8fc9dd20279743d",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "5f48479edcc4a2c613e1bbe88ed34fa8bd72849193b42fce60d25b168ce154a7",
+      "bytes": 238752
+    },
+    {
+      "id": "economics",
+      "kind": "banner",
+      "scale": 2,
+      "source": "b5e13031f26d7a5a59c93e681a3bd9dc44dd37fa082f19ddeb5611f87a5ad318",
+      "png": "301428acdb7c633a353962b158db0af2fbfdbd035d512bf069b0eb8b68924faf",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "2bc68c3fb61bd9f4d23c1c1b130ba111ce69601912374306ff6edeea1409eeb4",
+      "bytes": 983024
+    },
+    {
+      "id": "economics",
+      "kind": "illustration",
+      "scale": 1,
+      "source": "047d0e69ad487384d6d401f0a3815933b6622d66b8c39a6aae30358fce5003d1",
+      "png": "dea61becb0496fd7796a5310d3396d42b9421f1fe8a505db4445783fb39f5592",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "1ea69f2c2aaea87b4ee40e11885a7ad04026403fb10c5ba8335af59ebbdb0c27",
+      "bytes": 15770
+    },
+    {
+      "id": "economics",
+      "kind": "illustration",
+      "scale": 2,
+      "source": "047d0e69ad487384d6d401f0a3815933b6622d66b8c39a6aae30358fce5003d1",
+      "png": "7e9e56e16e67beef725b80cedb99e9bd2d9ace2e923d11b22a9db30e2685eae4",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "884a141030f3c31fd2140030cc14e8ab9545b4e5f14e6f34cbea2ec7a0401cc6",
+      "bytes": 50000
+    },
+    {
       "id": "email",
       "kind": "banner",
       "scale": 1,
@@ -325,6 +677,50 @@
       "format": "webp",
       "sha256": "61604fd2c4240d29d39b6a4ed3e95ea0ecb651c5fa9e5ee319f639a029121eca",
       "bytes": 37562
+    },
+    {
+      "id": "encyclopedia",
+      "kind": "banner",
+      "scale": 1,
+      "source": "dd0ac1c8ab505cbab22214cfba8907d78a44c8e974f085aebb77fff3c73c17d4",
+      "png": "80c638d76f922a4ea09870b90fafa1b29f3c492da5602ece251ae6a43dbed672",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "5c2047e4cec00db1b425166c1dc2b3dc3e3f165124a5c1b873d4c9685c251a83",
+      "bytes": 245086
+    },
+    {
+      "id": "encyclopedia",
+      "kind": "banner",
+      "scale": 2,
+      "source": "dd0ac1c8ab505cbab22214cfba8907d78a44c8e974f085aebb77fff3c73c17d4",
+      "png": "2fbc30538406c342f6d9f01d52ad9d02afc1859c3165b835d7d3625e7b06d8e1",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "ef9f18eef72176c30e9ee0b95e25d5bcae566d602fe09e47452d3f5a71546ee5",
+      "bytes": 1010690
+    },
+    {
+      "id": "encyclopedia",
+      "kind": "illustration",
+      "scale": 1,
+      "source": "ac4602a3efd3a8ac793849fa836eca004f8727a3db900fbcf8a006a4f8d73c55",
+      "png": "c0c39a5c4657b70de6f45c152c388f90cbec2a325e57db86fa8b85b1d2016be7",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "ca6a1f4f889fbae313a384c8388e9954b1350b07f4eb9b51fb73a2d352f8f2e3",
+      "bytes": 13988
+    },
+    {
+      "id": "encyclopedia",
+      "kind": "illustration",
+      "scale": 2,
+      "source": "ac4602a3efd3a8ac793849fa836eca004f8727a3db900fbcf8a006a4f8d73c55",
+      "png": "2b3f67df4af5a670664f68e7c8dfd2151e7c4a5482e322d5668972c4cf8619e0",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "b38470a303fbda5adf5d7678c99fdca78937152c64aa80974b6802f2788b71e0",
+      "bytes": 45412
     },
     {
       "id": "files",
@@ -635,6 +1031,50 @@
       "bytes": 29162
     },
     {
+      "id": "home-assistant",
+      "kind": "banner",
+      "scale": 1,
+      "source": "b3bc6fdd28e6cfa8c92bab8079e40ad48908b2370b9c54f280b952b6cad76b7c",
+      "png": "b7479549891f0f6370588142f406a4c49ac287d6083cb83fabbec52b36c60427",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "3de0e0581301549fced47cd2e9dbeb1810e42e9a5c6a4c520ac8e246a46f7939",
+      "bytes": 267536
+    },
+    {
+      "id": "home-assistant",
+      "kind": "banner",
+      "scale": 2,
+      "source": "b3bc6fdd28e6cfa8c92bab8079e40ad48908b2370b9c54f280b952b6cad76b7c",
+      "png": "702d03bafbe30f17e47023b8810709f1819eaea13196a52a4bf8fade5dd3a26b",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "cb85b6cc92290eabcac3353cb5519047692495c2128923d110c459f225e9aa3d",
+      "bytes": 1150498
+    },
+    {
+      "id": "home-assistant",
+      "kind": "illustration",
+      "scale": 1,
+      "source": "361d5e0b9e0a994a909ddecef70d8e7cf4552d136e7021a5f0b8413fbad22d97",
+      "png": "62ade944f9ec9539d657d0f05c931f4bbbf02da0143a6523c5259b14f6ff37d0",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "4d36f039fa68df52fd6343afe2649d5d2dad24542be1f5aa9f3d866f133c53bb",
+      "bytes": 11018
+    },
+    {
+      "id": "home-assistant",
+      "kind": "illustration",
+      "scale": 2,
+      "source": "361d5e0b9e0a994a909ddecef70d8e7cf4552d136e7021a5f0b8413fbad22d97",
+      "png": "199f1ee9cf180ea37fd6461e19af86ddf13d75286594913993c42ae1ec6ab76b",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "acd09e830c4cc4cc7a293d84dc95ad88bc6ed8c94007586d18f924ae2e58af64",
+      "bytes": 36604
+    },
+    {
       "id": "journal",
       "kind": "banner",
       "scale": 1,
@@ -809,6 +1249,50 @@
       "format": "webp",
       "sha256": "fc04ea42224893061be080bdb53e612de24920f96ecf930011b09750b0cd2583",
       "bytes": 36542
+    },
+    {
+      "id": "mastodon",
+      "kind": "banner",
+      "scale": 1,
+      "source": "82964f641bbe13e5e3546a1337cfd84b80ee413a995cb5d811a6ff4bb05de7d6",
+      "png": "75ee1e234f11a09d44a13bcfd66517334dfe62dd8824b577b83c151764a92e8d",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "d6b8938212dccdc8f5a543c177475a8888514675757beb72266f4ed06a090c03",
+      "bytes": 255434
+    },
+    {
+      "id": "mastodon",
+      "kind": "banner",
+      "scale": 2,
+      "source": "82964f641bbe13e5e3546a1337cfd84b80ee413a995cb5d811a6ff4bb05de7d6",
+      "png": "eccbfdb7a58a52b3ada640ed615cd115e75ac4958442467b9445d8aef36267e3",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "2ca5f3ce637dc4356855771bc5561d48f427de0237cb573629b1a12e9c29a4f3",
+      "bytes": 1019112
+    },
+    {
+      "id": "mastodon",
+      "kind": "illustration",
+      "scale": 1,
+      "source": "c02704006f619b254e8441b81af039447fb89800a0feb87dfe796908760b340c",
+      "png": "f73866f660afff828b34330a35829171b0091b0d11c43ed0d043a295331df400",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "8288b6b8bb1a939692f57b5f4ea48f4b99f4a4d2043237db87c12371e331c18c",
+      "bytes": 13050
+    },
+    {
+      "id": "mastodon",
+      "kind": "illustration",
+      "scale": 2,
+      "source": "c02704006f619b254e8441b81af039447fb89800a0feb87dfe796908760b340c",
+      "png": "3d81287232038a2d493925756cd250dcdf789d3b6e1329aac2ff0ccfdedb74dc",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "bbeda1afae8f2d9e1a73b04c5b8bc8f659c6d26dc8513f59f910e0471d736643",
+      "bytes": 41850
     },
     {
       "id": "mathematics",
@@ -987,6 +1471,50 @@
       "bytes": 44858
     },
     {
+      "id": "nutrition",
+      "kind": "banner",
+      "scale": 1,
+      "source": "6d67657da10fe90d1823d6290897c4220817e282ad3e7443cd614c4e7a33f820",
+      "png": "3c5464fbc7c4466b497c79311b61c2a79c6fcf4cee45bcb7bd4999876fa5e2a0",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "2e8760ca512f5a9728fe8d467cca6b9f6b2f215fc42f14b949071bcad3123581",
+      "bytes": 216856
+    },
+    {
+      "id": "nutrition",
+      "kind": "banner",
+      "scale": 2,
+      "source": "6d67657da10fe90d1823d6290897c4220817e282ad3e7443cd614c4e7a33f820",
+      "png": "9069f34cdb04fd146f92663aae82d1d929fa602c96be9606e560d48f478bf300",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "e2f5f8014e3d171a75258946363ce726c6ad56476dd0c1b9f20bc0a2232cc0db",
+      "bytes": 925482
+    },
+    {
+      "id": "nutrition",
+      "kind": "illustration",
+      "scale": 1,
+      "source": "e49004c1428d45515b8409c4bfa7883b9d1d4a6b6f5b15fd67d9fa04077161ff",
+      "png": "20746b14ed750368e72076fe8ec02badf2fd3fc1be8c67645e2606bd20db5d86",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "57fe48222e083a190232bde53075d4fc9dc4ea8d2136b4fec68b7572d61ac497",
+      "bytes": 16602
+    },
+    {
+      "id": "nutrition",
+      "kind": "illustration",
+      "scale": 2,
+      "source": "e49004c1428d45515b8409c4bfa7883b9d1d4a6b6f5b15fd67d9fa04077161ff",
+      "png": "dd7a6dd600ac59289d82344f118833a1b739a3d797605cb8fa03fb936e886372",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "37e437a854a42217b5ef095dc36cf09940a1f18a950323df4cfc5971a5e8ac71",
+      "bytes": 52360
+    },
+    {
       "id": "onedrive",
       "kind": "banner",
       "scale": 1,
@@ -1029,6 +1557,50 @@
       "format": "webp",
       "sha256": "0d25774d41645d50ebc963cab423a8200f246a8082774669ba14d61a4536e9ae",
       "bytes": 36680
+    },
+    {
+      "id": "paperless",
+      "kind": "banner",
+      "scale": 1,
+      "source": "057dfac10a01e029f3ac78f8f58c71cbb947896237bc9ce4a1b2a41ffe38fb96",
+      "png": "576917c986bc9332333517eda9f12966d9f70e7a66e50ed65c51a85f6b4e1da0",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "8b9acfcd02cc916548e43df6dd7f9c75f5f39d9a2a1f51b145f39cf557d5634b",
+      "bytes": 204486
+    },
+    {
+      "id": "paperless",
+      "kind": "banner",
+      "scale": 2,
+      "source": "057dfac10a01e029f3ac78f8f58c71cbb947896237bc9ce4a1b2a41ffe38fb96",
+      "png": "3e0cc23dcf1cd742f9e24e7dfa7db9f26285d39843881d17cb9314deb99dfed4",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "291385ececc61612a0d1871a50eace477c0849022ea0e440f7c8dc3c497d9287",
+      "bytes": 874866
+    },
+    {
+      "id": "paperless",
+      "kind": "illustration",
+      "scale": 1,
+      "source": "e2ab35739664627ab4b20e7d021d8487125c061be012de905b249bb3b89a075e",
+      "png": "1ff110aec6ba412e05ce154cc85cbf88e39022cc4d7af873d12ed1be726cc4af",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "bfbda90ee910e4197b3b7b9ad510c3d3957365d27efb96af8685bd44d646223a",
+      "bytes": 12488
+    },
+    {
+      "id": "paperless",
+      "kind": "illustration",
+      "scale": 2,
+      "source": "e2ab35739664627ab4b20e7d021d8487125c061be012de905b249bb3b89a075e",
+      "png": "8d99e5cbb0326d5a1fa2f353ae241dd2172e3cd65fe069904d08f14cec0c0aee",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "e9717d48cef5f8dfa3cac816e4a0165d0b819c4414024f73a1e7c95891cb286a",
+      "bytes": 40174
     },
     {
       "id": "pdf",
@@ -1163,6 +1735,94 @@
       "bytes": 34648
     },
     {
+      "id": "project-management",
+      "kind": "banner",
+      "scale": 1,
+      "source": "1d3fc8d541d3e3765b9a27511d0a475e276dd045c996d90626442d83badc4978",
+      "png": "04d66277bc60b8014cd87f4f178378d19987c82bffd1fa3900b5d3b40bde0fcc",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "4817e2f68926a8cff7747965fe364757418177a9f2f75752538fd35afceabe0a",
+      "bytes": 234922
+    },
+    {
+      "id": "project-management",
+      "kind": "banner",
+      "scale": 2,
+      "source": "1d3fc8d541d3e3765b9a27511d0a475e276dd045c996d90626442d83badc4978",
+      "png": "38ab3b6d2fdd65d494362611080e24ecdeddba29fcd562799595bd296b6d3425",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "7fbbe4854bbfe7b734dcb3a8fcaf0684be399cfab987bf0114698b24621f8d2c",
+      "bytes": 974922
+    },
+    {
+      "id": "project-management",
+      "kind": "illustration",
+      "scale": 1,
+      "source": "6b0bf2f43638e1ae0c67d68b25b72b051bf021516d20cefadc34d66a089e1f4b",
+      "png": "b5ad294a51321e1bfcfc7f8b0512a208d976fab5ed052faf3d9e43da6bae6360",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "d62351cc5811b2316e3e07a7630298dc419288b8cae85d006f0af0704e484a32",
+      "bytes": 13260
+    },
+    {
+      "id": "project-management",
+      "kind": "illustration",
+      "scale": 2,
+      "source": "6b0bf2f43638e1ae0c67d68b25b72b051bf021516d20cefadc34d66a089e1f4b",
+      "png": "1cf9cb83d9540ed8b34d7f8c7e02ac7a819e3520a2ab428718585be0f57ffb0e",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "0064372551edda8e2c51ede5f74a7124be7ee33f3b97f1dfa7458fbbf01ae231",
+      "bytes": 44518
+    },
+    {
+      "id": "readwise",
+      "kind": "banner",
+      "scale": 1,
+      "source": "13e61af2f126ee8dbed350139f0c21f9c64fb27bfdbe59af14878eeae3f06170",
+      "png": "43f051aee6f6dbab7c03be38f3c6477b129a4fac4cd7ade30c7d66e27b749931",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "cd0574af9da2e9c7192f32f16b03beb4eecac38dcf2b384cec83ff1eda922bdb",
+      "bytes": 245050
+    },
+    {
+      "id": "readwise",
+      "kind": "banner",
+      "scale": 2,
+      "source": "13e61af2f126ee8dbed350139f0c21f9c64fb27bfdbe59af14878eeae3f06170",
+      "png": "686af48546b2f76b61b2def11ba77f96341fc2428163c9d4bec698c8effc47b0",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "0a17618fac384b16e1f96bda31c96eea7b148023e3d3d4ca32432dde2e8d3447",
+      "bytes": 1053730
+    },
+    {
+      "id": "readwise",
+      "kind": "illustration",
+      "scale": 1,
+      "source": "1b9ec75d52d20819a862cb8ba253cc47ad931caf3c30dcf3840f5f1c59b2e5b8",
+      "png": "fdb57d3af8019fdd713d8c187402a853bc47b5aa2f508976ff82fbe63fa6a7bf",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "78506f31b024d863597b643dc2304f3fff900bf2ab7e75f4f33546dc41e40681",
+      "bytes": 11322
+    },
+    {
+      "id": "readwise",
+      "kind": "illustration",
+      "scale": 2,
+      "source": "1b9ec75d52d20819a862cb8ba253cc47ad931caf3c30dcf3840f5f1c59b2e5b8",
+      "png": "50ab831ef81694286ba5925d693e2b46e2d95749dbe96a4943135b8a9842b231",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "1400538edb19b253ae89353b5bbb4c0b6809b7609b99720f89a1ed2bccda7137",
+      "bytes": 36622
+    },
+    {
       "id": "reminders",
       "kind": "banner",
       "scale": 1,
@@ -1207,6 +1867,50 @@
       "bytes": 37038
     },
     {
+      "id": "research",
+      "kind": "banner",
+      "scale": 1,
+      "source": "5b417af984642d00ffad944e8ba64bd5a541113e565c6f5f30480bc4ae7b800d",
+      "png": "174ef2df75cd46a6ade7f3f2ace75d26796f2a3c2334cd645031b5c4acd3c4b3",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "d5641f14d7ff2a2d04ba1338430e5c25cb1ba3c561947c1444ce111cdc5fa0bf",
+      "bytes": 231060
+    },
+    {
+      "id": "research",
+      "kind": "banner",
+      "scale": 2,
+      "source": "5b417af984642d00ffad944e8ba64bd5a541113e565c6f5f30480bc4ae7b800d",
+      "png": "a3d276d5b5b575b666e00aba391dab16db0e690079db9cd5ea76ee580b8398c5",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "ee49a660ef2d5c0794f5374623b7e69b03a3088f46ccde3589e53135a2ca904b",
+      "bytes": 953346
+    },
+    {
+      "id": "research",
+      "kind": "illustration",
+      "scale": 1,
+      "source": "c6b0ae61a852f116dd2b7511e886b9179f0235796c64f42dbf4ea9c05820497c",
+      "png": "216588ef4234524e3ac13af907661be4553159015f6ae78b1345f9734185f450",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "112a1fe2d3b0fd86cbc8678af5517142a0da80626d3ef8d02d63f4b51acdfcb3",
+      "bytes": 16450
+    },
+    {
+      "id": "research",
+      "kind": "illustration",
+      "scale": 2,
+      "source": "c6b0ae61a852f116dd2b7511e886b9179f0235796c64f42dbf4ea9c05820497c",
+      "png": "1a53cb428ba2badd849bbd5e526fede461594ffa0a7db0a806728a6ba0251ab9",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "8fce95ae84cb93ba82d7a1069f6089ee337646940cf54b79e555224dde52b5ec",
+      "bytes": 50914
+    },
+    {
       "id": "rss",
       "kind": "banner",
       "scale": 1,
@@ -1249,6 +1953,50 @@
       "format": "webp",
       "sha256": "bba622c90c8f4d786e0db022a9e7f78689925665c6e256177a7959973444d12f",
       "bytes": 42172
+    },
+    {
+      "id": "sentry",
+      "kind": "banner",
+      "scale": 1,
+      "source": "46d63e97b7a1023eb9947db6f0dacf8a84f2df8f52027cf2b0219feece1ff9f5",
+      "png": "961fdbffcd6bb731034e4be11a21133f1a497a3504f6a999ad47d6f7c08d7e5c",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "489bac1e969b64df8aac20b0f37c6a3a44a79150fe3fd473c1d2c654e02ddc6a",
+      "bytes": 220956
+    },
+    {
+      "id": "sentry",
+      "kind": "banner",
+      "scale": 2,
+      "source": "46d63e97b7a1023eb9947db6f0dacf8a84f2df8f52027cf2b0219feece1ff9f5",
+      "png": "a3ea9f9a138630ad370c553040a5572f9b43126f946eafa770a1eade3df10882",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "ce693f0307ff0c9b27d6dda4b75597e8864fff0a487e34420eb56ba5245b2247",
+      "bytes": 921652
+    },
+    {
+      "id": "sentry",
+      "kind": "illustration",
+      "scale": 1,
+      "source": "a259ba948f20fe013456be66476798252d030f8197d25f0e0046839cd9449a44",
+      "png": "b09a5a4233a1ae678fa8dac728d3ddfa96499dcccc7a2345b632388bef616447",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "d66d036b0744cb7aefa57f918ec97cedeb4f8e72f759e630088e930a2509d0dd",
+      "bytes": 15572
+    },
+    {
+      "id": "sentry",
+      "kind": "illustration",
+      "scale": 2,
+      "source": "a259ba948f20fe013456be66476798252d030f8197d25f0e0046839cd9449a44",
+      "png": "60f78297d3d5e301c5f1e9e7ae0f3a81b494a87bd7f3836b62c6a831a9988cc2",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "3494fd96d07e422978d908f252db2404de7011b426fb44d22e511cb621a13483",
+      "bytes": 47736
     },
     {
       "id": "shortcuts",
@@ -1337,6 +2085,50 @@
       "format": "webp",
       "sha256": "cd63b61b1f393c2f59d5daaf72036a1d40d7819c5b29309114b83574d32847b5",
       "bytes": 43342
+    },
+    {
+      "id": "stripe",
+      "kind": "banner",
+      "scale": 1,
+      "source": "a597ba94f2fa58f2761daae18b3929189d3d756c98a866409106e7b23fc8ef8a",
+      "png": "4fd5ff09bd21ea37aebc9d0de0bd54756e53c47e2bd863c113885fa6c651c748",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "6cebc113f0478955cfdd0c29198561939afeafa1aabc9454e39a9bfafbedcf4c",
+      "bytes": 229584
+    },
+    {
+      "id": "stripe",
+      "kind": "banner",
+      "scale": 2,
+      "source": "a597ba94f2fa58f2761daae18b3929189d3d756c98a866409106e7b23fc8ef8a",
+      "png": "3d9f8ad435abd1b4df9b277250b8c48b34511d48d60bd32b896b13197a606ac6",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "c8ee017cc1d4701a4543542b5dc529d85d57d1f258e554fe71e7393386aaac2a",
+      "bytes": 940074
+    },
+    {
+      "id": "stripe",
+      "kind": "illustration",
+      "scale": 1,
+      "source": "98a8d733e9d5b6e519e463cf213c7f0e1a1d6bb725f6171f3b7e6bb07b84eb0b",
+      "png": "3405d9798ccc8031efc3480d50ea8c5581d9059f36b238d0d9383d06ce778270",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "6e9d3d3e2de7b833a5d973fab9fe3df31a5d0b0c14cc66c4145a4b3d74a7a387",
+      "bytes": 13924
+    },
+    {
+      "id": "stripe",
+      "kind": "illustration",
+      "scale": 2,
+      "source": "98a8d733e9d5b6e519e463cf213c7f0e1a1d6bb725f6171f3b7e6bb07b84eb0b",
+      "png": "0be86e95cc28c066c55f14fe412b404c3da5bf5a31595ca7a6eea460fcb06cea",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "eb71f9ffbe49776357542e936091be6fb1025589c95cf3a1fc11e1bcd10bad77",
+      "bytes": 45068
     },
     {
       "id": "system-monitor",
@@ -1559,6 +2351,50 @@
       "bytes": 38812
     },
     {
+      "id": "travel",
+      "kind": "banner",
+      "scale": 1,
+      "source": "1ab668480a907f1806b30b0b6af816900f47e928ca6d7f489199d86b736f51b4",
+      "png": "09deb70077a4b797ab98bea742df1b2324a76c326496ef524c7c075931175a96",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "9bbfd255c246ae186ce5683d74b1116866189b3d91f77608138eb3a9b6662323",
+      "bytes": 217638
+    },
+    {
+      "id": "travel",
+      "kind": "banner",
+      "scale": 2,
+      "source": "1ab668480a907f1806b30b0b6af816900f47e928ca6d7f489199d86b736f51b4",
+      "png": "9d6e36a168249924c253eaa3d5092643885bbd87e144d3c4039565f5948d0a98",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "24a1ccccffef90f81a44e260da9aff627b92d168d7e22aa403773115cbde8b3c",
+      "bytes": 910534
+    },
+    {
+      "id": "travel",
+      "kind": "illustration",
+      "scale": 1,
+      "source": "44448604bb37b97cf8893792e66d89711fc89432a6e3ee82820531b1d852b3b7",
+      "png": "edc80b48dc33a198f9978547f93c9f2a37767deeb72cf0f60d459a523675f065",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "46419706cca15c9a05bcf3ac03fff0de90fb2d7300c664bbd2466a10702c3baa",
+      "bytes": 10968
+    },
+    {
+      "id": "travel",
+      "kind": "illustration",
+      "scale": 2,
+      "source": "44448604bb37b97cf8893792e66d89711fc89432a6e3ee82820531b1d852b3b7",
+      "png": "f903a0855394da33b50cb8b7c999f568502cf77a9221ac23d768be90b96962db",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "ffda815bf307a49e8deeed3626d9463e7e3eb601459bb279d8ecb77f696a2611",
+      "bytes": 33644
+    },
+    {
       "id": "vercel",
       "kind": "banner",
       "scale": 1,
@@ -1689,6 +2525,138 @@
       "format": "webp",
       "sha256": "c43d8bb018f5d17069b608ce105b8be6086414086b209f53600d903e4d02ecbd",
       "bytes": 40810
+    },
+    {
+      "id": "wordpress",
+      "kind": "banner",
+      "scale": 1,
+      "source": "e2cdc05e1d0ab0464731156efce94b84b6de913d166c06187304fd24899e17a4",
+      "png": "ff912ead2951cb460d6a3528b5e5b183f070dec6b9b95e9269eb0735a8ea80de",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "c211e979bc956587df0350c4f0b44388b50fd9d9f4efad6256a5d652f6dc408e",
+      "bytes": 224828
+    },
+    {
+      "id": "wordpress",
+      "kind": "banner",
+      "scale": 2,
+      "source": "e2cdc05e1d0ab0464731156efce94b84b6de913d166c06187304fd24899e17a4",
+      "png": "c82c1e760ebc8403401bc1676ed0c225c761e34318007dbce8d4f310f45ac25f",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "f8322e975bae8d979821487665b4f8215b27079a7e01f0b5ebfc5ae7c2817845",
+      "bytes": 931172
+    },
+    {
+      "id": "wordpress",
+      "kind": "illustration",
+      "scale": 1,
+      "source": "4725140e804de5dac71683cb25b3e3db6da70533cc33ad06f39c1d31ce1b5629",
+      "png": "ff3d2287cf813f2eb1b1d954e68a287c17d1a1e311087b356adcc5111796d8b4",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "4acdff849d904180271ca45825def29f36dd5746e4c6ac2eb0eeba6af4d5454f",
+      "bytes": 13022
+    },
+    {
+      "id": "wordpress",
+      "kind": "illustration",
+      "scale": 2,
+      "source": "4725140e804de5dac71683cb25b3e3db6da70533cc33ad06f39c1d31ce1b5629",
+      "png": "e4e900edd529e2b67dfeff2790f3c3128af7006c50fda360a5ab4d541de0c232",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "f08be34771b43fd8a9a297dc164ef0fd4d2f1df056b9b12878e6e0f8cbba6239",
+      "bytes": 39064
+    },
+    {
+      "id": "youtube",
+      "kind": "banner",
+      "scale": 1,
+      "source": "0aa2ffb444253db29c28373b701a3f0314f3c122866a60153e621d8a9cb596ac",
+      "png": "bababca2b24f4e7727f3ebf9345669cc979f07a7cdd81856145291fd1e9170d6",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "e13420a138405713b7601935da694515a4f120ff8ca6f8799154f606664e77d1",
+      "bytes": 254208
+    },
+    {
+      "id": "youtube",
+      "kind": "banner",
+      "scale": 2,
+      "source": "0aa2ffb444253db29c28373b701a3f0314f3c122866a60153e621d8a9cb596ac",
+      "png": "1839dd3dac9f18eb79815e889c3d90337f1fa1dea8a19a44cd7a4ca211a55bbd",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "61c0b10e87183a5bd87adb1faf67eda70304eec41a6779224c843d6d4cde0a91",
+      "bytes": 1054222
+    },
+    {
+      "id": "youtube",
+      "kind": "illustration",
+      "scale": 1,
+      "source": "f737eb7b3df3e455a14bc6ac661f7538dbe7acd39e7cc649a1b11d48f4284657",
+      "png": "be76e0a511fd5426c4dc0c917795dbcbce90e0b36e5bf208d7af62f35864baf3",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "5e9f93cad1d605434697591c728ff14d7a389a1e89f7aa0489d2be360d805d6f",
+      "bytes": 13534
+    },
+    {
+      "id": "youtube",
+      "kind": "illustration",
+      "scale": 2,
+      "source": "f737eb7b3df3e455a14bc6ac661f7538dbe7acd39e7cc649a1b11d48f4284657",
+      "png": "1f6ccc28d3c1045c107ba695c47a53015656aaba3faa9d79acc7fd79f0617683",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "bd4bd3ba10bef5659db9f00baa9f092553fababa954c8025f39de397529e81c3",
+      "bytes": 43952
+    },
+    {
+      "id": "zotero",
+      "kind": "banner",
+      "scale": 1,
+      "source": "6731a5ae9b16362cd1b945e0183e8850b719be8f1b5a41c0f1e2a4e702cd0e76",
+      "png": "7ba1e68b28c8443f011ccd3894efd0e35ae2283694608d2f43c675f71b9a1416",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "9343de9291904ec8d23750a8c8255e23200373d33a6e3fe63e5d267e3d71b6c8",
+      "bytes": 248196
+    },
+    {
+      "id": "zotero",
+      "kind": "banner",
+      "scale": 2,
+      "source": "6731a5ae9b16362cd1b945e0183e8850b719be8f1b5a41c0f1e2a4e702cd0e76",
+      "png": "4c6193b6761e11d080a0ca9d77271e50ac974bfbf0293175da12ddf38a703d28",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "36de2f3efbddc9bcee01cc206e6e8ab1a98515b5c1aaf5cec547959ca81e328e",
+      "bytes": 1044594
+    },
+    {
+      "id": "zotero",
+      "kind": "illustration",
+      "scale": 1,
+      "source": "53adc5616d4ffe841cf872af89bcecdb406e326365b4ac6e8c0acb265a89ff7a",
+      "png": "53d27cc0f9e14450ca6458cb463cde476f286e33ec15e7b1c52640e319108a57",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "00f649bed2cb655b2ce3b70c78138eef5e12a9fe58020d7edebf25ead6755811",
+      "bytes": 14136
+    },
+    {
+      "id": "zotero",
+      "kind": "illustration",
+      "scale": 2,
+      "source": "53adc5616d4ffe841cf872af89bcecdb406e326365b4ac6e8c0acb265a89ff7a",
+      "png": "640901afb66cb452860102e634971bb76a57fb8f7d96b19b416cb819acda3bd6",
+      "mode": "lossless",
+      "format": "webp",
+      "sha256": "4587891f46250c581382c9f6fed4c18ba10ddccf392061f770d4fe5df2a1e7bd",
+      "bytes": 47766
     }
   ]
 }
