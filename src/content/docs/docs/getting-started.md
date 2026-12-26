@@ -19,4 +19,4 @@ The reply should appear in this chat. If the send button stays inactive, make su
 
 ## Create an Area
 
-Right-click an empty space in the leftmost navigation rail and choose **New Area**. Give it a name such as Reading, pick an icon and confirm. Its dashboard starts empty. Choose **New Chat** here to start a separate conversation. Next, [organize a project](/docs/areas) or [try a component](/docs/components).
+Right-click an empty space in the leftmost navigation rail and choose **New Area**. Give it a name such as Reading, pick an icon and confirm. Its dashboard starts empty. Choose **New Chat** here to start a separate conversation. Next, [organize a project](/docs/areas) or [try a component](/docs/components). When **Add and enable** is available, review the proposed permissions in that Area first. You can also finish setup later.

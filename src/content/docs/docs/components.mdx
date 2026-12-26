@@ -13,15 +13,19 @@ The v2 catalog in the [Marketplace](/marketplace) **requires Aides 0.8.0 or late
 
 1. In the sidebar, open **Components** above the settings gear. Check the workspace and host at the top.
 2. Search **Official catalog** and choose **Review component…**. Where available, **Open in Aides** on the website also opens this review.
-3. Check the source, version, required Aides version and permissions. Choose **Install**, then **Set up in an Area**. To finish later, go to **Components → Installed**.
+3. Check the source, version, required Aides version and permissions. Choose **Install**, then choose an Area when prompted. Installation alone grants no access. You can finish later from **Components → Installed**.
 
 ## Bind one resource
 
-Choose an Area and select **Add to Area**. You can also add an installed component in **Area Settings → Manage components**. Neither step grants access.
+Choose an Area after installation or open **Area Settings → Manage components**. If the app and workspace host offer **Add and enable**, check the proposed sources and open **Adjust permissions**. All applicable actions start selected for a new source. These can include deleting or sending. Turn off actions you do not need before confirming.
+
+For example, Calendar can prepare an empty workspace calendar and its page together. Open the calendar to create your first event. To use Apple Calendar, choose the Mac and calendar separately and grant the required system access. Adding a widget to the [dashboard](/docs/areas) is optional. Setup never approves a future action or starts an automation.
+
+If the connection drops while saving, reconnect and check the saved result before trying again. To complete a partial setup, review the proposed repairs and verify that the original data source is still available.
 
 <Shot name="permissions" alt="Add Components in Area Settings in Aides 0.7.3" />
 
-The screenshot shows the older **Add Components** button. In 0.7.4 and later, use **Configure components** under **Data & access** for permissions. Choose a connector and one resource, such as a calendar dataset. Allow only the operations you need. Select that same binding for the view or widget, then check the [dashboard](/docs/areas).
+The screenshot shows the older **Add Components** button. If the host only supports manual setup, choose **Add to Area**, then **Configure components** where available. Choose a connector, a resource and the operations you need. Use that binding for the view or widget. Update the workspace host and app to a compatible version for combined setup.
 
 For optional system services and file locations in compatible builds, see [Accounts and sources (0.8.1)](/docs/sources).
 
@@ -39,6 +43,6 @@ Choose an update policy for each official component in **Components → Installe
 - **Notify** checks in the background and lets you decide when to install.
 - **Manual** checks when you review the component or choose **Aides → Check for Updates…**. That command checks the app and all installed official components in the connected workspace.
 
-When moving from the five earlier versions to the new catalog, update Aides on the host first. Check again and review each proposed component update, even on Automatic. Open **Update…** in **Installed**, check the changes and review any paused bindings before resuming use. Other catalog entries stay uninstalled.
+When moving from the five earlier versions to the new catalog, update Aides on the host first. Check again and review each proposed component update, even on Automatic. Open **Update…** in **Installed**, check the changes and review any paused bindings before resuming use. Other catalog entries stay uninstalled. Review new permissions separately. Verified updates that change only the version or translations keep your access choices, including actions you turned off.
 
 If a package is damaged, verify the source and version before using **Repair…**. If verification fails, [troubleshoot the update](/docs/troubleshooting). Uninstalling removes bindings but keeps workspace datasets. A new installation gets a new identity. [Export retained data or change its manager](/docs/permissions) separately.
