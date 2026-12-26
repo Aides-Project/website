@@ -1,1 +1,90 @@
-{}
+{
+  "art@1.0.0": {
+    "identity": "f04f81eaab32f528f14a3929811cdca177768e349e59453356c131ae59436d44",
+    "text": "1468896529af1d385754e7779460a404a8a5e23039ca7fbf0b077227d6ce1f4f"
+  },
+  "blogger@1.0.0": {
+    "identity": "58902fec5c6d8233d4ad88ac929302b03a36f7b482bcbe733b16f5edc32c8905",
+    "text": "846c8fab7ed673a927d901a8cc1c4a420316dd6b3d4df39b2526489b65b652f0"
+  },
+  "bookmarks@1.0.0": {
+    "identity": "f8bf3c8975919e9503f5270b7c43d2cd253889656f15e780aeab17c7215cde92",
+    "text": "4c02fed38fa02c5d350bb7c93e3e0d53fb5aaa73259ed562beaaad84f19fc010"
+  },
+  "books@1.0.0": {
+    "identity": "699427ba4a0c46a4b713b4b2f9f068a00479253e986f84d249917cc1eef55a2c",
+    "text": "df69cc90fe970b89ea7915da3aa80a87f7671ca115a6edaba5102842773da675"
+  },
+  "bot-channels@1.0.0": {
+    "identity": "f3c7406706841d5518332f4d6ee5e054db6952c67db4cc3229b33d039882bcc9",
+    "text": "95f14576ffaa7fbc661de595019f9ad0b4ab5148f62e5e5a065207029e8c4327"
+  },
+  "canva@1.0.0": {
+    "identity": "1ff2d8fcf3edb264c06cb36b72b0363dc868effc0b25ad4db14de7f543b8ae04",
+    "text": "397113abfa730594a78489b0016c6f78602090768c7eb1c1766a4fc73a1557f2"
+  },
+  "company-research@1.0.0": {
+    "identity": "53d3af53641973d13ee1c334c267d8c171527ca20409d49883582142d190c133",
+    "text": "58286d6500b535a314bbed0fecec2e8a02345f43e3eca371afd26ae977c25539"
+  },
+  "economics@1.0.0": {
+    "identity": "de5f2a963209d89b3678ee28f4677f128c5b5a8259b2c0b6aeef1dbb942f3a80",
+    "text": "d495ba2e21f8704f29b572440fe563982e36160a99b5a0ccdeca746d17ac248a"
+  },
+  "encyclopedia@1.0.0": {
+    "identity": "e6e6a06e054fac09440e6b8df66132a2be8d9e07bee2f525999ff46a722ca76e",
+    "text": "e4af95d0a77e1cedeb3a2f165b6c841282b901dd57de59aa0ed8ef09d159f698"
+  },
+  "home-assistant@1.1.0": {
+    "identity": "f16187bf0c8259be090cf9367490e8619f988813d85cbdac8877bea52199051f",
+    "text": "4cc56ae402ca469d4e2ae8c5744dc22b3e70d94723e3f82d89845a8b46c76b84"
+  },
+  "mastodon@1.0.0": {
+    "identity": "f86c351d10361432253a5164dfaee2b74a0e4870f9da6771965291ae3db912c9",
+    "text": "8c995a25437956bcbf53228ce8364931cfe0eaedc94df2b562677edee2e3c7f2"
+  },
+  "nutrition@1.0.0": {
+    "identity": "23742deaea6f48099da59f9fc40b4a09a8db425a08bd1f91b4c7916ac436a870",
+    "text": "106aa6d33c367190e3d2c1dd9a56437955d9a49ffe3bd98ffbba1d8dcf0a4377"
+  },
+  "paperless@1.0.0": {
+    "identity": "cf38aa53ce811af2871b9c638a56e0600fb12a2dce2166374e6952ceea9c2f18",
+    "text": "b1a9e979de248a946e95cd5cf139ab0e4c26f9f9304995528851d2b82d7375f2"
+  },
+  "project-management@1.0.0": {
+    "identity": "b1bf92374fc5a99eb1ddc5b1872091090c195f6e4e20453e9cee0800fbfded2f",
+    "text": "96b20dabe5faedb2af58afda830f9b49f26a06f454b912ca1ee22b4051c415ff"
+  },
+  "readwise@1.0.0": {
+    "identity": "a2b5b3b0421a5cfade86150b4e4afa425b0448121c75b40e397c33a7ba57c35f",
+    "text": "3033a1468c2f927edd0c7b666e3e6864b51c7538a110f517cc91d7f4b3d9c9f9"
+  },
+  "research@1.0.0": {
+    "identity": "74162e8a04ddc352ddef9b7a492f5692f95973380e2a0a106925531e8e6634b4",
+    "text": "0b8cf5e6eb37f9da3fa5393e27d0979061c9fa6317cb438be8da47d6e8b66fa4"
+  },
+  "sentry@1.0.0": {
+    "identity": "d1bc28d8de0dd3cee5991d6452098209d371191524d2b65d0c9f0f8524fddb4c",
+    "text": "b48415d29755c749ee5d7e00af7d17f4f4027dcbb487602b59fc2dfc3e4b0d8e"
+  },
+  "stripe@1.0.0": {
+    "identity": "793b53fb01dc1ded9eba7a8630c3e08c3a21503c58867e25a5681f492d2d5a06",
+    "text": "a5fc19cd8468d5b729a291fea63888b9a243511249ac84ee77617f3653c44f92"
+  },
+  "travel@1.0.0": {
+    "identity": "f072626df02cd224758b2095e77b8d58365c179a0dbbae57857a4819c4c5e3d9",
+    "text": "95a170968ee681c86ea078c935d592218ac07802aa4a69b69f93377cdade2a94"
+  },
+  "wordpress@1.0.0": {
+    "identity": "bb3d00d427294f54eb3679dfbb5d5cf2bedfe336ca289975a18ee4bf17d43bc7",
+    "text": "f336a1faa0baaca56b06f47741ce7c73f48457bd5e45a4b7711361b3482eeef2"
+  },
+  "youtube@1.0.0": {
+    "identity": "78959027589cd0b7c645244a2f23b2ea025d3c73ab1dff37e9029be33f50aca2",
+    "text": "1e683b6d04d2bb56b165038e669281c0f7f24c4eb2cbf046a85719f4f42afca6"
+  },
+  "zotero@1.0.0": {
+    "identity": "6abeee4ec01f2bd4a84afee5d6f4dcf7c78111ca78fe71f134eb4b701a7d9e63",
+    "text": "aad20623fb9f4a3b5c60bc8c9a6d3e4b24dec9d23a065ac14fbbbe6d77ca2736"
+  }
+}
