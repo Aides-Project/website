@@ -1,17 +1,9 @@
 // An optional projection of already verified bilingual Center assets. A PNG
 // may occur under several pins. All uses must agree before sharing its WebP.
 import assert from 'node:assert/strict';
-import {
-  lstatSync,
-  mkdirSync,
-  mkdtempSync,
-  readdirSync,
-  readFileSync,
-  renameSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs';
+import { lstatSync, mkdirSync, mkdtempSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { readPublicFile } from './public-files.mjs';
 import { sha } from './upstream/mac.mjs';
 import { artworkKey, checkWebP, manifestLimit, parseArtwork } from './check-artwork.mjs';
 import lock from './center-art-lock.json' with { type: 'json' };
@@ -20,17 +12,15 @@ const codec = await import('./artwork-codec.mjs').catch(() => null);
 const root = 'component-artwork/v1';
 const file = (entry) => 'assets/' + entry.sha256 + '.webp';
 
-function read(path, limit, hash) {
-  const stat = lstatSync(path);
-  assert(stat.isFile() && stat.size > 0 && stat.size <= limit, 'Invalid artwork file');
-  const bytes = readFileSync(path);
+function read(folder, name, limit, hash) {
+  const bytes = readPublicFile(folder, name, limit);
   if (hash !== undefined) assert.equal(sha(bytes), hash, 'Artwork digest differs');
   return bytes;
 }
 
 function inputs(folder, center) {
   // checkCenter has already compared locale identities and asset references.
-  const index = read(join(folder, 'component-center/v1/en/index.json'), 2 * 1024 * 1024, center.en);
+  const index = read(folder, 'component-center/v1/en/index.json', 2 * 1024 * 1024, center.en);
   const groups = new Map();
   for (const row of JSON.parse(index).entries) {
     const pins = lock.components.filter(
@@ -68,7 +58,7 @@ function directory(path) {
 function verify(directoryPath, groups, center, digest) {
   assert.match(digest, /^[0-9a-f]{64}$/);
   assert(directory(directoryPath));
-  const bytes = read(join(directoryPath, 'index.json'), manifestLimit, digest);
+  const bytes = read(directoryPath, 'index.json', manifestLimit, digest);
   const manifest = parseArtwork(bytes, center);
   const assets = join(directoryPath, 'assets');
   const files = new Set();
@@ -80,7 +70,7 @@ function verify(directoryPath, groups, center, digest) {
     assert(approved(group.sources, entry), 'Unapproved artwork');
     const name = file(entry);
     if (files.has(name)) continue;
-    checkWebP(read(join(directoryPath, name), entry.bytes), entry);
+    checkWebP(read(directoryPath, name, entry.bytes), entry);
     files.add(name);
   }
   assert.equal(hasAssets ? readdirSync(assets).length : 0, files.size, 'Unexpected artwork file');
@@ -100,7 +90,7 @@ export function checkArtwork(folder, center, digest) {
 
 async function project(folder, { identity, ref, sources }, options) {
   const { png, kind, scale } = identity;
-  const bytes = read(join(folder, 'component-center/v1/assets', png + '.png'), ref.bytes, png);
+  const bytes = read(folder, 'component-center/v1/assets/' + png + '.png', ref.bytes, png);
   const [source] = sources;
   const data = source && (await codec.deriveArtwork({ png, kind, scale, source, bytes }, options));
   if (!data) return;

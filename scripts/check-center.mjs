@@ -2,8 +2,7 @@
 // The deployment record covers both indexes and, transitively, every
 // referenced byte. Nothing here grants an installation or updates a registry.
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync, lstatSync } from 'node:fs';
-import { join } from 'node:path';
+import { publicFiles, readPublicFile } from './public-files.mjs';
 import { compare, sha } from './upstream/mac.mjs';
 import { staticPNG } from './check-center-png.mjs';
 
@@ -23,11 +22,8 @@ export function checkCenter(folder, hashes, facts) {
   const byVersion = new Map(facts.map((f) => [f.id + '@' + f.version, f]));
   const indexes = [];
   function resource(name, hash, limit, bytes) {
-    const path = join(folder, base, name);
-    const stat = lstatSync(path);
-    assert(stat.isFile() && stat.size > 0 && stat.size <= limit, 'Invalid Center resource size');
-    if (bytes !== undefined) assert.equal(stat.size, bytes, 'Center byte count differs');
-    const buffer = readFileSync(path);
+    const buffer = readPublicFile(folder, base + name, limit);
+    if (bytes !== undefined) assert.equal(buffer.length, bytes, 'Center byte count differs');
     assert.equal(sha(buffer), hash, 'Center digest differs');
     expected.add(name);
     return buffer;
@@ -102,8 +98,6 @@ export function checkCenter(folder, hashes, facts) {
     indexes.push(index.entries.map((item) => [...identity.map((k) => item[k]), item.assets]));
   }
   assert.deepEqual(indexes[0], indexes[1], 'Center locales disagree');
-  for (const name of readdirSync(join(folder, base), { recursive: true })) {
-    const stat = lstatSync(join(folder, base, name));
-    if (!stat.isDirectory()) assert(expected.has(name), 'Unexpected Center file');
-  }
+  for (const name of publicFiles(folder, 'component-center/v1'))
+    assert(expected.has(name), 'Unexpected Center file');
 }

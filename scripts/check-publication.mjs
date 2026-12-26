@@ -3,7 +3,7 @@ import { checkArtwork } from './component-artwork.mjs';
 import { checkCenter } from './check-center.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { publicFiles, readPublicFile } from './public-files.mjs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -13,15 +13,14 @@ const digest = (value) => sha(JSON.stringify(value));
 // Check the public fallback snapshot against the exact publication that
 // describes it. Its contents never supply software or catalog watermarks.
 export function checkPublication(folder, commit = process.env.GITHUB_SHA) {
-  const bytes = readFileSync(resolve(folder, 'publication.json'));
-  assert(bytes.length <= 131072, 'Oversized publication');
+  publicFiles(folder);
+  const bytes = readPublicFile(folder, 'publication.json', 131072);
   const record = JSON.parse(bytes);
   const { digest: expected, ...fields } = record;
   assert.equal(expected, digest(fields), 'Invalid publication digest');
   assert.match(commit, /^[0-9a-f]{40}$/);
   assert.equal(record.commit, commit, 'Wrong publication commit');
-  const snapshot = readFileSync(resolve(folder, 'publication-content.json'));
-  assert(snapshot.length <= 16 * 1024 * 1024, 'Oversized presentation snapshot');
+  const snapshot = readPublicFile(folder, 'publication-content.json', 16 * 1024 * 1024);
   assert.equal(record.content, sha(snapshot), 'Presentation snapshot differs');
   const { notes, presentation, entries } = JSON.parse(snapshot);
   assert(

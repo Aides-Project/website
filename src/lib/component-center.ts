@@ -1,8 +1,8 @@
 // Build-only projection. Call this for an existing signed recommendation, never
 // to enumerate listings, construct an installation URL or infer permissions.
 import { createHash } from 'node:crypto';
-import { readFileSync, lstatSync } from 'node:fs';
 import { staticPNG } from '../../scripts/check-center-png.mjs';
+import { readPublicFile } from '../../scripts/public-files.mjs';
 import { artworkKey, checkWebP, manifestLimit, parseArtwork } from '../../scripts/check-artwork.mjs';
 import { publicImage, type ImageVariant } from './public-image';
 import type { Component } from './delivery';
@@ -14,10 +14,7 @@ const root = '/component-center/v1/';
 const identity = ['id', 'ownerID', 'repositoryID', 'version', 'commit', 'digest', 'minAidesVersion'] as const;
 
 function readPublic(path: string, max: number) {
-  const file = 'public' + path;
-  const stat = lstatSync(file);
-  if (!stat.isFile() || stat.size > max) throw new Error('Component Center file too large');
-  return readFileSync(file);
+  return readPublicFile('public', path.slice(1), max);
 }
 
 function record(value: unknown): value is Fields {

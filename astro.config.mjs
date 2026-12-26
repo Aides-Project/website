@@ -1,5 +1,9 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
+import { publicFiles } from './scripts/public-files.mjs';
+
+// Check even unreferenced files before Astro copies or serves public/.
+publicFiles('public');
 
 export default defineConfig({
   site: 'https://aides.dev',

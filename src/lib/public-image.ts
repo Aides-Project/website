@@ -1,7 +1,7 @@
 // Build only. Source adapters verify access and bytes. The browser owns decoded
 // images, HTTP cache and request selection. Never pass private files to Astro.
 import { createHash } from 'node:crypto';
-import { lstatSync, readFileSync } from 'node:fs';
+import { readPublicFile } from '../../scripts/public-files.mjs';
 import sharp from 'sharp';
 
 export type ImageVariant = Readonly<{
@@ -94,10 +94,12 @@ export function publicImage(source: Source): PublicImage | undefined {
 export async function screenshot(name: string, development = false): Promise<PublicImage | undefined> {
   if (!/^[a-z]+(?:-[a-z]+)*$/.test(name)) return;
   const stem = '/screenshots/' + name;
-  const file = 'public' + stem + '.webp';
-  const stat = lstatSync(file, { throwIfNoEntry: false });
-  if (!stat?.isFile() || stat.size > 8 * 1024 * 1024) return;
-  const data = readFileSync(file);
+  let data: Buffer;
+  try {
+    data = readPublicFile('public', stem.slice(1) + '.webp', 8 * 1024 * 1024);
+  } catch {
+    return;
+  }
   const { width, height, format, pages } = await sharp(data, {
     limitInputPixels: 16 * 1024 * 1024,
   }).metadata();
@@ -127,10 +129,7 @@ export async function tinyPreview(image: PublicImage) {
   if (!isPublicImage(image) || image.cache !== 'immutable') return;
   const variant = image.variants[0];
   try {
-    const path = 'public' + variant.src;
-    const stat = lstatSync(path);
-    if (!stat.isFile() || stat.size > 3 * 1024 * 1024) return;
-    const bytes = readFileSync(path);
+    const bytes = readPublicFile('public', variant.src.slice(1), 3 * 1024 * 1024);
     if (createHash('sha256').update(bytes).digest('hex') !== variant.source) return;
     const preview = await sharp(bytes, {
       limitInputPixels: variant.width * variant.height,
