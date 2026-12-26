@@ -32,7 +32,9 @@ async function fixture() {
     return { path, sha256, bytes: data.length };
   };
   const variant = async (width: number, height: number, scale = 1) => {
-    const png = await sharp({ create: { width, height, channels: 3, background: '#efeee2' } })
+    const png = await sharp({
+      create: { width, height, channels: width === height ? 4 : 3, background: '#efeee2' },
+    })
       .png()
       .toBuffer();
     return { width, height, scale, ...attach(png) };
@@ -82,6 +84,7 @@ it('projects only static illustrations, examples and keywords for the signed rec
     'example',
     'icon',
     'illustration',
+    'images',
     'keywords',
     'usage',
   ]);
@@ -152,4 +155,102 @@ it('keeps guide text independent of the example and failed or oversized illustra
   expect(story().illustration).toBeUndefined();
   expect(story().banner).toBeDefined();
   expect(story().usage).toBe('Select the list and check access.');
+});
+
+const artRoot = '/component-artwork/v1/';
+const sha = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
+const json = (value: unknown) => Buffer.from(JSON.stringify(value) + '\n');
+
+async function optimized() {
+  const base = await fixture();
+  const { illustration, banner, files, read, index } = base;
+  const zh = json({ ...index, locale: 'zh' });
+  files.set(root + 'zh/index.json', zh);
+  const center = { en: sha(read(root + 'en/index.json')), zh: sha(zh) };
+  const variants = await Promise.all(
+    [...illustration, ...banner].map(async (ref) => {
+      const data = await sharp(read(ref.path)).webp({ lossless: true }).toBuffer();
+      const sha256 = sha(data);
+      const path = artRoot + 'assets/' + sha256 + '.webp';
+      files.set(path, data);
+      return {
+        path,
+        entry: {
+          png: ref.sha256,
+          kind: ref.width === ref.height ? 'illustration' : 'banner',
+          scale: ref.scale,
+          role: 'final',
+          format: 'webp',
+          sha256,
+          bytes: data.length,
+          width: ref.width,
+          height: ref.height,
+        },
+      };
+    }),
+  );
+  const entries = variants.map((v) => v.entry).sort((a, b) => a.png.localeCompare(b.png));
+  function publish(changes = {}) {
+    const bytes = json({ schemaVersion: 1, center, entries, ...changes });
+    files.set(artRoot + 'index.json', bytes);
+    files.set('/publication.json', json({ center, artwork: sha(bytes) }));
+  }
+  publish();
+  return { ...base, center, variants, entries, publish };
+}
+
+it('binds shared responsive candidates to both indexes, the publication and the original PNGs', async () => {
+  const { read, files, center, variants, illustration, publish, entries } = await optimized();
+  const images = () => centerFor('en', read)(item)!.images;
+  const urls = () => images().illustration?.variants.map((v) => v.webp);
+  const approved = variants.slice(0, 2).map((v) => v.path);
+  expect(urls()).toEqual(approved);
+  expect(centerFor('zh', read)(item)!.images.illustration).toEqual(images().illustration);
+  expect(images().illustration?.variants.map((v) => v.source)).toEqual(illustration.map((i) => i.sha256));
+  expect(images().icon?.variants.map((v) => v.webp)).toEqual([undefined, undefined]);
+  expect(images().banner?.variants[0].webp).toBe(variants[2].path);
+  for (const invalid of [
+    { schemaVersion: 2 },
+    { center: { ...center, zh: '0'.repeat(64) } },
+    { entries: [...entries, entries[0]] },
+    { entries: entries.toReversed() },
+    { entries: entries.map((e) => ({ ...e, path: 'https://elsewhere.invalid/asset.webp' })) },
+    { entries: entries.map((e) => ({ ...e, role: 'preview' })) },
+    { entries: entries.map((e) => ({ ...e, height: e.height + 1 })) },
+    { entries: entries.filter((e) => e.png !== illustration[0].sha256) },
+    { entries: entries.map((e) => ({ ...e, png: '0'.repeat(64) })) },
+  ]) {
+    publish(invalid);
+    expect(urls()).toEqual([undefined, undefined]);
+  }
+  publish();
+  files.set(artRoot + 'index.json', Buffer.from('\n'));
+  expect(urls()).toEqual([undefined, undefined]);
+  publish();
+  files.set(root + 'zh/index.json', Buffer.from('{}'));
+  expect(urls()).toEqual([undefined, undefined]);
+  files.set('/publication.json', json({ center }));
+  expect(images().illustration?.variants.map((v) => v.src)).toEqual(illustration.map((i) => i.path));
+});
+
+it('rejects tampering, duplicate scales, stale headers and corrupt fallback bytes independently', async () => {
+  const { files, read, variants, illustration, color, attach } = await optimized();
+  const images = () => centerFor('en', read)(item)!.images;
+  files.set(variants[0].path, Buffer.alloc(variants[0].entry.bytes));
+  expect(images().illustration?.variants.map((v) => v.webp)).toEqual([undefined, undefined]);
+  expect(images().banner?.variants[0].webp).toBe(variants[2].path);
+  files.delete(illustration[0].path);
+  expect(images().illustration?.variants.map((v) => v.webp)).toEqual([variants[1].path]);
+  color.push(color[0]);
+  expect(images().icon?.variants.map((v) => v.scale)).toEqual([2]);
+  color.pop();
+  const png = read(color[0].path);
+  const broken = Buffer.from(png);
+  broken[broken.length - 13] ^= 1;
+  for (const bytes of [broken, png.subarray(0, 24), Buffer.concat([png, Buffer.from('trailing')])]) {
+    Object.assign(color[0], attach(bytes));
+    expect(images().icon?.variants.map((v) => v.scale)).toEqual([2]);
+  }
+  Object.assign(color[1], { url: color[1].path });
+  expect(images().icon).toBeUndefined();
 });
