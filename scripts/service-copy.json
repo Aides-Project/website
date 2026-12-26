@@ -1,0 +1,376 @@
+{
+  "art@1.0.0": {
+    "en": {
+      "question": "Can I use this print in a handout?",
+      "result": "Open the museum record and check the rights statement for this image before using it.",
+      "scope": "Only eligible images support previews. A public catalog entry alone does not establish reuse rights.",
+      "summary": "Check museum records and image rights",
+      "usage": "Search The Met collection by keyword and medium. Choose an object ID to inspect the credit line and source."
+    },
+    "minAidesVersion": "0.8.3",
+    "zh": {
+      "question": "这件版画的图片能用于讲义吗？",
+      "result": "先打开馆方记录，核对这张图片的权利声明，再决定是否使用。",
+      "scope": "仅符合条件的图片支持预览。公开的藏品记录本身不授予图片复用权。",
+      "summary": "核对博物馆藏品记录和图片权利",
+      "usage": "按关键词和材质检索大都会艺术博物馆馆藏。选择藏品编号，查看署名及出处。"
+    }
+  },
+  "blogger@1.0.0": {
+    "en": {
+      "question": "Turn my gardening notes into a short post.",
+      "result": "The draft includes a title, a plain-text account of the planting steps and suggested tags.",
+      "scope": "Use your own text only. Keep Blogger content out of Chat. Blogger access, saving and publishing are unavailable.",
+      "summary": "Turn your own notes into a draft in Chat",
+      "usage": "Choose the writing Skill and an authorized model. Share a passage you wrote, review the draft and copy it to keep it."
+    },
+    "minAidesVersion": "0.8.3",
+    "zh": {
+      "question": "把我的园艺笔记整理成一篇短文。",
+      "result": "草稿包含标题、以纯文本呈现的种植步骤和建议标签。",
+      "scope": "仅使用自己的文字，请勿将 Blogger 内容交给模型。无法连接 Blogger、保存或发布博文。",
+      "summary": "在聊天中把自己的笔记整理成博文草稿",
+      "usage": "选择写作技能和获准的模型，提供自己撰写的片段。核对草稿，按需复制留存。"
+    }
+  },
+  "bookmarks@1.0.0": {
+    "en": {
+      "question": "Which copy of a bookmark should I keep?",
+      "result": "Compare the original addresses, folders, notes and tags before merging.",
+      "scope": "Local bookmarks need no cloud account. Only use a personal Raindrop.io token in a trusted private workspace.",
+      "summary": "Organize saved links in your workspace",
+      "usage": "Choose a local library, save a link and give it a tag. Search by title to find related bookmarks."
+    },
+    "minAidesVersion": "0.8.3",
+    "zh": {
+      "question": "同一个书签存了两次，该保留哪个？",
+      "result": "合并前先核对原始地址、文件夹、备注和标签。",
+      "scope": "本地收藏无需云账户。Raindrop.io 个人令牌仅适用于可信的私人工作区。",
+      "summary": "在工作区整理收藏的网址",
+      "usage": "选好本地收藏库，保存链接并添加标签。按标题查找相关书签。"
+    }
+  },
+  "books@1.0.0": {
+    "en": {
+      "question": "Which edition did I start reading?",
+      "result": "Match the ISBN and translator to the copy with your saved page number.",
+      "scope": "Local shelves need no account. Use Open Library for occasional lookups. Google Books is unavailable.",
+      "summary": "Track reading progress by edition",
+      "usage": "Create a local shelf, add an edition and record the last page you read. Check the publisher before saving a lookup result."
+    },
+    "minAidesVersion": "0.8.3",
+    "zh": {
+      "question": "我开始读的是哪一版？",
+      "result": "对照 ISBN 和译者，找到保存了页码的版本。",
+      "scope": "本地书架无需账户。可用 Open Library 做低频查询。暂不支持 Google Books。",
+      "summary": "按版本记录阅读进度",
+      "usage": "创建本地书架，添加版本并记录读到的页码。保存查询结果前核对出版社。"
+    }
+  },
+  "bot-channels@1.0.0": {
+    "en": {
+      "question": "Who will receive this reply?",
+      "result": "Open the original submission and check the platform, bot and recipient before approving.",
+      "scope": "Requires a dedicated Discord or Telegram bot, an exclusive receiver and recipient consent.",
+      "summary": "Review bot messages before replying",
+      "usage": "Choose one authorized bot inbox. Read the incoming text and review the exact reply in the native inbox."
+    },
+    "minAidesVersion": "0.8.3",
+    "zh": {
+      "question": "这条回复会发给谁？",
+      "result": "打开原始消息，核对平台、机器人和接收人，再批准回复。",
+      "scope": "需使用专属 Discord 或 Telegram 机器人，由单一接收程序收取消息，并取得收件人同意。",
+      "summary": "回复前先核对机器人收到的消息",
+      "usage": "选择已授权的机器人收件箱。阅读来信，在原生收件箱中核对回复全文。"
+    }
+  },
+  "canva@1.0.0": {
+    "en": {
+      "question": "Make a two-page brief from my workshop notes.",
+      "result": "Page one introduces the workshop. Page two lists what to bring and flags the missing start time.",
+      "scope": "Text only. Use your own material with an authorized model. Canva access, design generation and export are unavailable.",
+      "summary": "Draft a poster brief in Chat from your text",
+      "usage": "Enable the brief Skill, choose an approved model and provide your own text and page count. Review each headline and layout suggestion."
+    },
+    "minAidesVersion": "0.8.3",
+    "zh": {
+      "question": "把我的工作坊笔记整理成两页海报简报。",
+      "result": "第一页介绍工作坊，第二页列出需携带的物品，并标出待确认的开始时间。",
+      "scope": "仅处理你提供且获准交给模型的文字。无法连接 Canva、生成设计图或导出。",
+      "summary": "在聊天中用自己的文字起草海报简报",
+      "usage": "启用海报简报技能，选择获准的模型，提供自己的文字和页数。逐页核对标题和排版建议。"
+    }
+  },
+  "company-research@1.0.0": {
+    "en": {
+      "question": "Are these two revenue figures for the same period?",
+      "result": "Check the start and end dates, units and filing references before comparing the amounts.",
+      "scope": "Read-only. The server operator must configure a monitored SEC contact and restart the host. Never enter the address in Chat.",
+      "summary": "Trace reported figures to public SEC filings",
+      "usage": "Ask the server operator to enable SEC access. Confirm the issuer, choose the filing and follow the amount back to EDGAR."
+    },
+    "minAidesVersion": "0.8.3",
+    "zh": {
+      "question": "这两个营收数字对应同一期间吗？",
+      "result": "先核对起止日期、单位和申报文件出处，再比较金额。",
+      "scope": "仅可读取。管理员须配置有人值守的 SEC 联系邮箱并重启主机。请勿在聊天中填写该地址。",
+      "summary": "追溯公开财报中的原始数据",
+      "usage": "请服务器管理员配置 SEC 访问。核对申报主体，选择申报文件，再到 EDGAR 核对金额出处。"
+    }
+  },
+  "economics@1.0.0": {
+    "en": {
+      "question": "Which years can I compare across two economies?",
+      "result": "Use years with a reported value for both economies and keep the same price basis.",
+      "scope": "Only selected World Bank indicators are available. Export requires separate permission.",
+      "summary": "Compare annual GDP with source data",
+      "usage": "Choose a World Bank GDP indicator and the economies to compare. Check units, missing years and source details."
+    },
+    "minAidesVersion": "0.8.3",
+    "zh": {
+      "question": "两个经济体有哪些年份可以比较？",
+      "result": "选择两个经济体均有已公布数值的年份，并保持相同的价格口径。",
+      "scope": "仅提供选定的世界银行指标。导出需要单独授权。",
+      "summary": "比较年度 GDP 并查阅数据来源",
+      "usage": "选择世界银行 GDP 指标和经济体，核对单位、缺失年份及来源。"
+    }
+  },
+  "encyclopedia@1.0.0": {
+    "en": {
+      "question": "Which article revision did I cite?",
+      "result": "Check the revision ID in your saved citation and open the matching source.",
+      "scope": "Public lookups send your query to the selected source. Check reuse rights for each item.",
+      "summary": "Check facts across Wikipedia and Wikidata",
+      "usage": "Choose a language edition and open an article. Compare the linked Wikidata ID before saving a citation."
+    },
+    "minAidesVersion": "0.8.3",
+    "zh": {
+      "question": "我引用的是条目的哪次修订？",
+      "result": "查看已保存引文中的修订编号，打开对应来源。",
+      "scope": "公开查询会将检索词发送至所选来源。复用内容前请逐项核对许可。",
+      "summary": "在维基百科和维基数据中交叉核实资料",
+      "usage": "选择语言版本并打开条目。保存引文前，核对关联的维基数据编号。"
+    }
+  },
+  "home-assistant@1.1.0": {
+    "en": {
+      "question": "Why is there a gap in the temperature chart?",
+      "result": "A dash marks a missing sample or an outage. Check the sample times in the table.",
+      "scope": "Requires Recorder and a dedicated history token. Room status, lights and scenes are unavailable.",
+      "summary": "Check one sensor’s recorded history",
+      "usage": "Connect a dedicated non-admin token with history.read over HTTPS. Select one recorded sensor and a time range."
+    },
+    "minAidesVersion": "0.8.3",
+    "zh": {
+      "question": "温度曲线中间为什么有一段空白？",
+      "result": "横线表示缺少采样值或设备离线。可以在表格里核对采样时间。",
+      "scope": "需启用 Recorder 并提供历史记录专用令牌。暂不支持房间状态、灯控或场景。",
+      "summary": "查看单个传感器的历史记录",
+      "usage": "通过 HTTPS 连接实例，使用仅获 history.read 授权的非管理员专用令牌。选择已记录的传感器和时间段。"
+    }
+  },
+  "mastodon@1.0.0": {
+    "en": {
+      "question": "Which account will publish this post?",
+      "result": "Check the instance, account and visibility in the preview before confirming.",
+      "scope": "Sign-in requires an official installation, a compatible HTTPS instance that permits registration and your consent.",
+      "summary": "Draft posts and check their audience",
+      "usage": "Draft your own text locally. To publish, choose an instance and sign in to the intended account."
+    },
+    "minAidesVersion": "0.8.3",
+    "zh": {
+      "question": "这条嘟文会从哪个账户发出？",
+      "result": "确认前先在预览中核对实例、账户和可见范围。",
+      "scope": "登录需要官方安装身份、允许应用注册的兼容 HTTPS 实例以及你的授权。",
+      "summary": "起草嘟文并核对可见范围",
+      "usage": "先在本地起草自己的文字。发布前选择实例，登录准备使用的账户。"
+    }
+  },
+  "nutrition@1.0.0": {
+    "en": {
+      "question": "Why is the weekly change missing?",
+      "result": "One day has no meal entries. Check the diary for missing days before comparing totals.",
+      "scope": "Manual entries work locally. USDA lookup needs a separate key. Totals reflect recorded meals only.",
+      "summary": "Record meals and compare two weeks",
+      "usage": "Choose a diary, enter the weight and label values for each food, then preview your serving before recording it."
+    },
+    "minAidesVersion": "0.8.3",
+    "zh": {
+      "question": "为什么没有显示两周的差值？",
+      "result": "有一天没有饮食记录。比较总量前，请先检查日记中缺失的日期。",
+      "scope": "可在本地手动记录。查询 USDA 数据需要单独的密钥。合计值仅涵盖已记录的饮食。",
+      "summary": "记录饮食，对比两周数据",
+      "usage": "选择日记，填入各食物的重量和标签数值，预览自己的份量后再记录。"
+    }
+  },
+  "paperless@1.0.0": {
+    "en": {
+      "question": "Which invoice belongs in the archive?",
+      "result": "Compare the document date, correspondent and original PDF before choosing a record.",
+      "scope": "Requires a compatible self-hosted server and personal token. Grant writes and uploads separately.",
+      "summary": "Find invoices on your Paperless-ngx server",
+      "usage": "Connect your HTTPS server and choose one category tag. Narrow the search by date or correspondent."
+    },
+    "minAidesVersion": "0.8.3",
+    "zh": {
+      "question": "应该把哪张发票归档？",
+      "result": "先核对文件日期、往来方和原始 PDF，再选择记录。",
+      "scope": "需要兼容的自托管服务器及个人令牌。写入和上传分别授权。",
+      "summary": "在自己的 Paperless-ngx 服务器上查找发票",
+      "usage": "连接自己的 HTTPS 服务器并选择一个分类标签。按日期或往来方缩小搜索范围。"
+    }
+  },
+  "project-management@1.0.0": {
+    "en": {
+      "question": "Where will this card land after the move?",
+      "result": "The preview shows the cards immediately above and below the proposed position.",
+      "scope": "Private Trello boards require an authorized Power-Up key and member token. Asana and Jira are unavailable.",
+      "summary": "Review cards on a private Trello board",
+      "usage": "Select the authorized board, confirm the card ID and check both neighbors before approving a move."
+    },
+    "minAidesVersion": "0.8.3",
+    "zh": {
+      "question": "移动后这张卡片会排在哪里？",
+      "result": "预览会显示目标位置上下相邻的两张卡片。",
+      "scope": "私人 Trello 看板需要获准的 Power-Up 密钥和成员令牌。暂不支持 Asana 或 Jira。",
+      "summary": "在私人 Trello 看板上核对卡片",
+      "usage": "选择已授权的看板，核对卡片编号和目标位置上下的卡片，再批准移动。"
+    }
+  },
+  "readwise@1.0.0": {
+    "en": {
+      "question": "Where did I save that passage on design?",
+      "result": "Filter highlights by tag and date, then expand a match to check the source.",
+      "scope": "Requires an active trial or subscription. Connect each source separately. MCP access is unavailable.",
+      "summary": "Revisit saved highlights and Reader documents",
+      "usage": "Connect your Readwise token and choose a book. Set up Reader separately to organize articles."
+    },
+    "minAidesVersion": "0.8.3",
+    "zh": {
+      "question": "那段关于设计的摘录存在哪本书里？",
+      "result": "按标签和日期筛选划线片段，展开匹配项核对来源。",
+      "scope": "需要有效试用或订阅。两个来源分别授权，暂不支持 MCP 访问。",
+      "summary": "回顾划线片段和 Reader 文档",
+      "usage": "用个人令牌连接 Readwise 并选择书籍。整理文章前需另行连接 Reader。"
+    }
+  },
+  "research@1.0.0": {
+    "en": {
+      "question": "How can I check for corrections before citing a paper?",
+      "result": "Open the DOI in Crossref and inspect notices about this work. A blank list is inconclusive.",
+      "scope": "OpenAlex and Crossref work independently. PubMed search is unavailable.",
+      "summary": "Find papers and check DOI records",
+      "usage": "Search OpenAlex by topic, then check the title, authors and date in Crossref. Compare selected records locally."
+    },
+    "minAidesVersion": "0.8.3",
+    "zh": {
+      "question": "引用论文前，怎么查看更正记录？",
+      "result": "在 Crossref 中按 DOI 查看针对这篇论文的通知。列表为空时，仍需向原刊核实。",
+      "scope": "OpenAlex 和 Crossref 可分别使用。暂不支持 PubMed 检索。",
+      "summary": "检索论文，核对 DOI 记录",
+      "usage": "先在 OpenAlex 按主题检索，再到 Crossref 核对标题、作者和日期。可在本地比较选中的记录。"
+    }
+  },
+  "sentry@1.0.0": {
+    "en": {
+      "question": "Did this issue return in the latest release?",
+      "result": "Compare the issue’s regression status with its release and environment in the selected project.",
+      "scope": "Read-only access requires a Sentry Cloud internal integration. Keep raw logs and stack traces out of Chat.",
+      "summary": "Check recurring issues after a release",
+      "usage": "Select an authorized project and environment. Review redacted issue summaries and open Sentry for details."
+    },
+    "minAidesVersion": "0.8.3",
+    "zh": {
+      "question": "这个问题在最新版本中又出现了吗？",
+      "result": "在选定项目中，核对问题的复发状态、版本和环境。",
+      "scope": "只读访问需配置 Sentry Cloud 内部集成。请勿把原始日志或堆栈信息发到聊天中。",
+      "summary": "检查发布后再次出现的问题",
+      "usage": "选择获准的项目和环境。查看脱敏的问题摘要，再到 Sentry 核对详情。"
+    }
+  },
+  "stripe@1.0.0": {
+    "en": {
+      "question": "Why is this open invoice missing from the overdue total?",
+      "result": "Check the due time, remaining balance and collection method. Automatic collection is excluded.",
+      "scope": "Read-only sandbox access requires a restricted test key. Live payments and refunds are unavailable.",
+      "summary": "Review Stripe sandbox balances by currency",
+      "usage": "Choose a dedicated sandbox with synthetic records. Filter open invoices by currency and check partial payments."
+    },
+    "minAidesVersion": "0.8.3",
+    "zh": {
+      "question": "为什么这张未结发票没计入逾期总额？",
+      "result": "核对到期时间、剩余金额和收款方式。自动收款的发票不计入此项。",
+      "scope": "仅可使用受限测试密钥读取沙箱。无法操作真实付款或退款。",
+      "summary": "按币种核对 Stripe 沙箱余额",
+      "usage": "选择仅含模拟记录的专用沙箱。按币种筛选未结发票，核对部分付款。"
+    }
+  },
+  "travel@1.0.0": {
+    "en": {
+      "question": "Do my train and hotel shuttle times overlap?",
+      "result": "The shuttle leaves ten minutes before the train arrives. Check both reservations and their time zones.",
+      "scope": "Manual planning works locally. Live flight and public transit lookups are unavailable.",
+      "summary": "Keep reservations and packing lists together",
+      "usage": "Create a trip and enter each leg with local dates, times and time zones. Check the timeline for conflicts."
+    },
+    "minAidesVersion": "0.8.3",
+    "zh": {
+      "question": "火车和酒店接驳车的时间冲突吗？",
+      "result": "接驳车比火车到站时间早十分钟发车。请核对两份预订和各自的时区。",
+      "scope": "可在本地手动规划行程。暂不支持实时航班和公共交通查询。",
+      "summary": "把预订和行李清单放在同一份行程里",
+      "usage": "新建行程，逐段填写当地日期、时间和时区，再检查时间线上的冲突。"
+    }
+  },
+  "wordpress@1.0.0": {
+    "en": {
+      "question": "Can I work on a post before connecting my site?",
+      "result": "Save a local draft. Later, choose the text to copy into a new site draft and review the change.",
+      "scope": "Local drafts need no account. Self-hosted sites require an application password. WordPress.com access is unavailable.",
+      "summary": "Prepare drafts for a self-hosted site",
+      "usage": "Open Local drafts and save your text. Before sending a site draft, check the site and author."
+    },
+    "minAidesVersion": "0.8.3",
+    "zh": {
+      "question": "连接站点前可以先写文章吗？",
+      "result": "先保存本地草稿。连接后选择要复制到站点新草稿中的文字，再核对更改。",
+      "scope": "本地草稿无需账户。自托管站点需使用应用密码，暂不支持连接 WordPress.com。",
+      "summary": "为自托管站点准备文章草稿",
+      "usage": "打开本地草稿并保存文字。发送站点草稿前，核对站点和作者。"
+    }
+  },
+  "youtube@1.0.0": {
+    "en": {
+      "question": "Put my three lesson labels in teaching order.",
+      "result": "Start with 02 Basics, then 01 Practice and 03 Review. The original numbers stay visible for checking.",
+      "scope": "Uses only the labels you supply. No YouTube connection, search, video access or playlist changes.",
+      "summary": "Plan a playlist from your lesson titles",
+      "usage": "Choose the playlist Skill in Chat and an authorized model. Provide your own lesson titles or numbers and review the proposed order."
+    },
+    "minAidesVersion": "0.8.3",
+    "zh": {
+      "question": "按教学顺序排列我给出的三个课程标签。",
+      "result": "先看 02 基础，再看 01 练习和 03 复习。保留原编号，方便核对。",
+      "scope": "仅使用你提供的标签。无法连接或搜索 YouTube、读取视频或更改播放列表。",
+      "summary": "用自己的课程标题规划播放顺序",
+      "usage": "在聊天中选择播放列表规划技能和获准的模型。提供自己拟定的课程标题或编号，核对排序草稿。"
+    }
+  },
+  "zotero@1.0.0": {
+    "en": {
+      "question": "Which record should I cite when the titles match?",
+      "result": "Compare the DOI, author and publication date before copying the reference.",
+      "scope": "Public libraries allow anonymous browsing. Limit a private key to the libraries you need and grant writes separately.",
+      "summary": "Find a paper and check its citation",
+      "usage": "Select a library and collection. Find the paper by DOI or title and expand its record."
+    },
+    "minAidesVersion": "0.8.3",
+    "zh": {
+      "question": "两条记录同名，该引用哪一条？",
+      "result": "先比对 DOI、作者及发表日期，再复制引文。",
+      "scope": "公开库可匿名浏览。私有库请使用限定范围的专用密钥，写入需另行授权。",
+      "summary": "查找论文并核对引文",
+      "usage": "选择文献库和分类，按 DOI 或标题搜索，展开记录查看详情。"
+    }
+  }
+}

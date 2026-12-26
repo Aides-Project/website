@@ -22,6 +22,19 @@ For old releases without a structured guide, review both language versions again
 
 Artwork has an independent lifecycle. Verify the numeric owner and repository, inspect the four files under `artwork/` at a full immutable commit and record their byte digests in [the artwork lock](center-art-lock.json). Use release-neutral artwork. A change that depicts a version-specific capability needs an explicit version constraint before inclusion. Keep the lock separate from discovery and eligibility. No lock entry, branch, tag or example can add a recommendation. The [renderer](center-art.mjs) checks every cached or downloaded file and rasterizes only its restricted static icon vocabulary. Public builds need no neighboring repositories.
 
+## Reviewing service examples and access limits
+
+[Service copy](service-copy.json) pairs a short example and fallback instructions for Component Center with an access note for both Marketplace pages. Use a separate `id@version` for each reviewed package. Keep the exact minimum host and both translations together. Check each example against the tagged guide and what the shipping host allows. A text-only Skill must explain what the user provides and which external actions remain unavailable. Preserve the verified package summary, GitHub About and published guide.
+
+An entry in this file alone has no effect. To propose bindings after release, use a current verified v2 pointer and its byte-identical immutable snapshot. Independently review the package ZIP, registration and tag. Prepare a private review JSON object with `registryV2` (the exact schemaVersion, revision and payload digest from the verified publication) and `entries` (only the seven identity fields above for each selected recommendation). Do not include credentials, permission records or unreviewed entries.
+
+```sh
+node scripts/prepare-service-copy.mjs "$SIGNED_V2" "$SNAPSHOT" "$REVIEW" > "$PROPOSED"
+diff -u scripts/service-copy-keys.json "$PROPOSED"
+```
+
+Use a separate output path. The command works offline and never edits a source file. It verifies the signature, freshness, snapshot, publication stamp and selected identities, preserving other bindings. Review the resulting identity and text digests before applying the diff to [the copy bindings](service-copy-keys.json). Recheck both languages after any edit. New package identities or changed copy cannot reuse a stale binding. Removing that binding restores the ordinary publication fallback. Binding text cannot list a package, authorize a service or enable an install link.
+
 ## Approving image changes
 
 1. Review the pinned `icon-color.svg`, `icon-mono.svg`, `illustration.png` and `banner.png` as a set. Check the subject, rights, absence of personal data and both languages. Keep test-only components in isolated proofs. Stage original bytes by SHA-256 outside the public tree. In an isolated checkout, call [renderCenterArt(kind, bytes)](center-art.mjs) for each kind. Preserve the PNG bytes and digest for both scales. Keep both icons as lossless PNGs.
