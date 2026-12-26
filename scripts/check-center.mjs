@@ -9,7 +9,12 @@ import { compare, sha } from './upstream/mac.mjs';
 const identity = ['id', 'ownerID', 'repositoryID', 'version', 'commit', 'digest', 'minAidesVersion'];
 const same = (a, b) => identity.every((field) => a[field] === b[field]);
 const base = 'component-center/v1/';
-const imageSizes = { color: [72, 72], mono: [24, 24], illustration: [128, 128], banner: [896, 256] };
+const imageSizes = {
+  color: [72, 72, 128 * 1024],
+  mono: [24, 24, 128 * 1024],
+  illustration: [128, 128, 384 * 1024],
+  banner: [896, 256, 3 * 1024 * 1024],
+};
 
 export function checkCenter(folder, hashes, facts) {
   const seen = new Set();
@@ -71,9 +76,14 @@ export function checkCenter(folder, hashes, facts) {
           );
       }
       for (const [kind, refs] of Object.entries(row.assets)) {
-        const [width, height] = imageSizes[kind];
+        const [width, height, cap] = imageSizes[kind];
         const scales = new Set();
         for (const ref of refs) {
+          assert.deepEqual(Object.keys(ref).sort(), ['bytes', 'height', 'path', 'scale', 'sha256', 'width']);
+          assert(
+            Number.isSafeInteger(ref.bytes) && ref.bytes > 0 && ref.bytes <= cap,
+            'Invalid PNG byte count',
+          );
           assert([1, 2].includes(ref.scale) && !scales.has(ref.scale));
           scales.add(ref.scale);
           assert(ref.width === width * ref.scale && ref.height === height * ref.scale);

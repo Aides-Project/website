@@ -17,4 +17,5 @@ scripts/upstream/
 cloudflare.config.ts
 tests/release-vectors.json
 public/component-center/
+public/component-artwork/
 .center-art-cache/

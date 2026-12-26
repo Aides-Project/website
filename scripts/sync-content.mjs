@@ -8,6 +8,7 @@ import { metadata, feed, verifyDMG, verifyPair, maxDMG, base, compare, sha, vers
 import { boundedSnapshot, checkpoints, fingerprint, lastContent, markWithdrawals, previousCopy, signedHistory } from './sync-history.mjs'
 import { verifyGitHubClient } from './github-client.mjs'
 import { checkCenter } from './check-center.mjs'
+import { buildArtwork } from './component-artwork.mjs'
 import { buildCenter } from './component-center.mjs'
 import { chineseCopy } from './marketplace-copy.mjs'
 import { upcoming } from '../src/lib/upcoming.ts'
@@ -272,6 +273,8 @@ export async function sync(env=process.env,download=get,trusted=keys,{api,warn=c
     if(!result.payload)record.registryExpired=true
   }else assert(!local.catalog)
   const bytes=presentation && await display({env,download,trusted,prior,record,local,releases,current,api,warn})
+  const artwork=await buildArtwork('public',record.center,{onWarning:warn,disabled:env.AIDES_DISABLE_ARTWORK==='1'})
+  if(artwork)record.artwork=artwork
   // A reviewed, signed GitHub client can open the native review sheet during
   // the GitHub-only period. Recheck each time, never reuse cached permission.
   delete local.githubClient

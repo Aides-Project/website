@@ -1,4 +1,5 @@
 import { reviewedClient } from './github-client.mjs';
+import { checkArtwork } from './component-artwork.mjs';
 import { checkCenter } from './check-center.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -37,6 +38,7 @@ export function checkPublication(folder, commit = process.env.GITHUB_SHA) {
     assert.deepEqual(record.githubClient, reviewedClient, 'Unreviewed GitHub client');
   }
   if (record.center) checkCenter(folder, record.center, entries);
+  checkArtwork(folder, record.center, record.artwork);
   return record;
 }
 
