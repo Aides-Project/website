@@ -49,8 +49,7 @@ const description = hasPreview
         if (!params.get('q') && !params.get('category')) return;
         const root = document.documentElement;
         root.setAttribute('data-filter-pending', '');
-        // Deferred modules have run by this point. Also restore the plain list
-        // if the filter module itself could not be loaded.
+        // Restore the plain list even if filter initialization fails.
         document.addEventListener('DOMContentLoaded', () => root.removeAttribute('data-filter-pending'));
       })();
     </script>
@@ -195,6 +194,72 @@ const description = hasPreview
         </p>
       </section>
     )}
+    <script is:inline>
+      // On history navigation WebKit can paint before deferred modules run.
+      // Apply the URL as soon as all rows are parsed, using the same update
+      // path for restoration, typing, category changes and clearing.
+      (() => {
+        const query = document.querySelector('#query');
+        if (!query) return;
+        const category = document.querySelector('#category');
+        const rows = [...document.querySelectorAll('a[data-searchable]')];
+        const clear = document.querySelector('#clear');
+        const url = new URL(location.href);
+        query.value = (url.searchParams.get('q') || '').slice(0, 120);
+        category.value = url.searchParams.get('category') || '';
+        if (category.selectedIndex === -1) category.value = '';
+        function update() {
+          // A mixed-script query such as 合并ＰＤＦ should also match 合并 PDF.
+          const terms =
+            query.value
+              .normalize('NFKC')
+              .toLowerCase()
+              .trim()
+              .match(/\p{Script=Han}+|[^\s\p{Script=Han}]+/gu) ?? [];
+          for (const row of rows) {
+            const text = row.dataset.searchable.normalize('NFKC').toLowerCase();
+            row.hidden =
+              Boolean(category.value && category.value !== row.dataset.category) ||
+              !terms.every((term) => text.includes(term));
+          }
+          const matches = rows.filter((row) => !row.hidden);
+          document.querySelector('#matched').textContent = String(matches.length);
+          document.querySelector('#no-match').hidden = matches.length > 0;
+          clear.hidden = !(category.value || query.value);
+          for (const [key, value] of [
+            ['q', query.value],
+            ['category', category.value],
+          ]) {
+            if (value) url.searchParams.set(key, value);
+            else url.searchParams.delete(key);
+          }
+          history.replaceState(null, '', url);
+          dispatchEvent(new Event('aides-filter'));
+          return matches;
+        }
+        query.addEventListener('input', (event) => {
+          if (!(event instanceof InputEvent && event.isComposing)) update();
+        });
+        query.addEventListener('compositionend', update);
+        category.onchange = update;
+        clear.onclick = () => {
+          query.value = '';
+          category.value = '';
+          update();
+          query.focus();
+        };
+        const restored = update();
+        // Give the first two restored results the same eager priority as
+        // the original first pair before WebKit considers skipping lazy slots.
+        if (category.value || query.value) {
+          for (const row of restored.slice(0, 2)) {
+            const icon = row.querySelector('.component-glyph img[loading="lazy"]');
+            if (icon) icon.loading = 'eager';
+          }
+        }
+        document.documentElement.removeAttribute('data-filter-pending');
+      })();
+    </script>
     <section>
       <h2>{t('Connect a component to an Area', '将组件连接到领域')}</h2>
       <p>
@@ -222,43 +287,8 @@ const description = hasPreview
   </article>
 </Page>
 <script>
-  const query = document.querySelector<HTMLInputElement>('#query');
-  if (query) {
-    const category = document.querySelector<HTMLSelectElement>('#category')!;
-    const rows = [...document.querySelectorAll<HTMLElement>('a[data-searchable]')];
-    const clear = document.querySelector<HTMLButtonElement>('#clear')!;
-    const url = new URL(location.href);
-    query.value = (url.searchParams.get('q') || '').slice(0, 120);
-    category.value = url.searchParams.get('category') || '';
-    if (category.selectedIndex === -1) category.value = '';
-    function update() {
-      // A mixed-script query such as 合并ＰＤＦ should also match 合并 PDF.
-      const terms =
-        query!.value
-          .normalize('NFKC')
-          .toLowerCase()
-          .trim()
-          .match(/\p{Script=Han}+|[^\s\p{Script=Han}]+/gu) ?? [];
-      for (const row of rows) {
-        const text = row.dataset.searchable!.normalize('NFKC').toLowerCase();
-        row.hidden =
-          Boolean(category.value && category.value !== row.dataset.category) ||
-          !terms.every((term) => text.includes(term));
-      }
-      const count = rows.filter((row) => !row.hidden).length;
-      document.querySelector<HTMLElement>('#matched')!.textContent = String(count);
-      document.querySelector<HTMLElement>('#no-match')!.hidden = count > 0;
-      clear.hidden = !(category.value || query!.value);
-      for (const [key, value] of [
-        ['q', query!.value],
-        ['category', category.value],
-      ]) {
-        if (value) url.searchParams.set(key, value);
-        else url.searchParams.delete(key);
-      }
-      history.replaceState(null, '', url);
-      dispatchEvent(new Event('aides-filter'));
-    }
+  const rows = [...document.querySelectorAll<HTMLElement>('a[data-searchable]')];
+  if (rows.length) {
     // Promote only pending icons that a filter brings into the viewport.
     // Keep the same nodes and selected candidates across searches and clears.
     let frame = 0;
@@ -276,20 +306,7 @@ const description = hasPreview
         }
       });
     }
-    query.addEventListener('input', (event) => {
-      if (!(event instanceof InputEvent && event.isComposing)) update();
-    });
-    query.addEventListener('compositionend', update);
-    category.onchange = update;
-    clear.onclick = () => {
-      query.value = '';
-      category.value = '';
-      update();
-      query.focus();
-    };
-    update();
-    document.documentElement.removeAttribute('data-filter-pending');
-    if (category.value || query.value) prioritizeMatches();
+    if (rows.some((row) => row.hidden)) prioritizeMatches();
     addEventListener('aides-filter', prioritizeMatches);
   }
 </script>
