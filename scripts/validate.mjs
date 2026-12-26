@@ -35,6 +35,12 @@ for (const file of files) {
     assert(!prohibited.test(content), file);
     assert(!unpublished.test(content), 'Unpublished policy or contact in ' + file);
   }
+  if (file.startsWith('icon-previews/')) {
+    const bytes = readFileSync('dist/' + file);
+    const digest = createHash('sha256').update(bytes).digest('hex');
+    assert.equal(file, 'icon-previews/' + digest + '.webp');
+    assert(bytes.length <= 32 * 1024, 'Icon preview sheet exceeded its budget');
+  }
   if (file.endsWith('.webp') || file.endsWith('.png')) {
     const { exif, xmp, iptc } = await sharp('dist/' + file).metadata();
     assert(!exif && !xmp && !iptc, 'Unexpected image metadata in ' + file);

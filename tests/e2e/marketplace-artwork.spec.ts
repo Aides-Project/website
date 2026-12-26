@@ -58,6 +58,11 @@ for (const locale of ['en', 'zh'] as const) {
     // A clean checkout is intentionally empty. A populated replay must never pass vacuously.
     if (process.env.AIDES_ARTWORK_E2E === '1') expect(featured, 'Missing artwork sample').toBeDefined();
     const requests = requestsFor(page);
+    const sheets: string[] = [];
+    page.on('request', (req) => {
+      const src = new URL(req.url()).pathname;
+      if (src.startsWith('/icon-previews/')) sheets.push(src);
+    });
     await page.goto(path);
     const rows = page.locator('a.entry');
     await expect(rows).toHaveCount(items.length);
@@ -94,6 +99,8 @@ for (const locale of ['en', 'zh'] as const) {
     expect(await image.evaluate((el, node) => el === node, original)).toBe(true);
     expect(requests.every((url) => allowed.has(url))).toBe(true);
     expect(requests.filter((url) => url === icon)).toHaveLength(1);
+    // Count real requests here because routing disables browser HTTP caching.
+    expect(sheets).toHaveLength(await page.locator('link[href^="/icon-previews/"]').count());
     await result.focus();
     await page.keyboard.press('Enter');
     await expect(page.locator('.example h2')).toHaveText(sample.example!.question);
@@ -108,6 +115,47 @@ for (const locale of ['en', 'zh'] as const) {
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     }
   });
+
+  const deferred = items.findLast((_, index) => index >= 4 && icons[index]);
+  if (deferred) {
+    test('a filtered lazy icon has a shared preview until its PNG is ready ' + locale, async ({ page }) => {
+      const row = page.locator('a.entry[href="' + path + '/' + deferred.id + '"]');
+      const slot = row.locator('.component-glyph');
+      const gate = Promise.withResolvers<void>();
+      const sheets: string[] = [];
+      page.on('request', (req) => {
+        const src = new URL(req.url()).pathname;
+        if (src.startsWith('/icon-previews/')) sheets.push(src);
+      });
+      const icon = project(deferred)!.images.icon!;
+      const paths = icon.variants.map((v) => v.src);
+      await page.route(
+        (url) => paths.includes(url.pathname),
+        async (route) => {
+          await gate.promise;
+          await route.continue();
+        },
+      );
+      const png = requestsFor(page);
+      try {
+        await page.goto(path, { waitUntil: 'domcontentloaded' });
+        const query = page.locator('#query');
+        await query.fill(deferred.id);
+        await expect(query).toBeFocused();
+        await slot.scrollIntoViewIfNeeded();
+        await expect(slot.locator('picture')).toHaveAttribute('data-state', 'loading');
+        await expect(slot).toHaveCSS('background-image', /\/icon-previews\/[a-f0-9]{64}\.webp/);
+        await expect(slot.locator('svg')).toBeHidden();
+        await expect(slot.locator('img')).toHaveCSS('opacity', '0');
+      } finally {
+        gate.resolve();
+      }
+      await decoded(slot.locator('picture'), icon);
+      await expect(slot).toHaveCSS('background-image', 'none');
+      expect(new Set(sheets).size).toBe(1);
+      expect(png.filter((src) => paths.includes(src))).toHaveLength(1);
+    });
+  }
 
   if (featured && sample) {
     for (const [scale, width] of [

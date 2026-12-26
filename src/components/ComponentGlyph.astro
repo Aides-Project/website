@@ -8,12 +8,18 @@ interface Props {
   eager?: boolean;
   large?: boolean;
   preview?: boolean;
+  sheetOffset?: number;
 }
 const { image, large, eager = large, preview = large } = Astro.props;
+const offset = Astro.props.sheetOffset;
 const size = large ? 38 : 25;
 ---
 
-<span class:list={['component-glyph', { large }]} aria-hidden="true">
+<span
+  class:list={['component-glyph', { large, tile: offset !== undefined }]}
+  style={{ '--tile-y': offset !== undefined ? offset + '%' : undefined }}
+  aria-hidden="true"
+>
   {image ? (
     <span class="artwork">
       <Picture image={image} alt="" loading={eager ? 'eager' : 'lazy'} preview={preview}>
@@ -40,6 +46,12 @@ const size = large ? 38 : 25;
      not wait for another visibility pass to show an already decoded icon. */
   .component-glyph:has(:global(picture:not([data-preview], [data-state='ready']) > img[loading='lazy'])) {
     content-visibility: auto;
+  }
+  /* Paint on the slot itself. WebKit may still skip its lazy children in
+     the first frame after a filter or scroll. The pending image is hidden
+     by PublicImage until it can replace the tile in the same paint. */
+  .component-glyph.tile:has(:global(picture[data-state='loading'])) {
+    background: var(--surface) var(--preview-sheet) center var(--tile-y) / 100% auto no-repeat;
   }
   .component-glyph.large {
     flex: 0 0 clamp(3.25rem, 10vw, 4.25rem);

@@ -35,7 +35,12 @@ test('validate fallback, picture source and preload candidates even without a pr
 test('cache rules detach the global directive and only apply to content-addressed directories', () => {
   const text =
     '/*\n  Cache-Control: public, max-age=0, must-revalidate, no-transform\n  X-Frame-Options: DENY\n' +
-    ['component-center/v1/details', 'component-center/v1/assets', 'component-artwork/v1/assets']
+    [
+      'icon-previews',
+      'component-center/v1/details',
+      'component-center/v1/assets',
+      'component-artwork/v1/assets',
+    ]
       .map(
         (path) =>
           '/' +

@@ -1,4 +1,5 @@
 ---
+import { catalogPreviews, inlineIcons } from '../../../lib/catalog-previews';
 import { centerFor } from '../../../lib/component-center';
 import ComponentGlyph from '../../../components/ComponentGlyph.astro';
 import Page from '../../../layouts/Page.astro';
@@ -19,6 +20,7 @@ const t = translate(locale);
 const items = registry?.entries || [];
 const hasPreview = items.some((item) => requiresPreview(item.minAidesVersion));
 const center = { en: centerFor('en'), zh: centerFor('zh') };
+const sheet = await catalogPreviews(locale);
 const categories = [...new Set(items.map((x) => x.category))];
 const description = hasPreview
   ? t(
@@ -38,6 +40,7 @@ const description = hasPreview
 
 <Page title={t('Marketplace', '组件市场')} description={description}>
   <Fragment slot="head">
+    {sheet && <link rel="preload" as="image" type="image/webp" href={sheet.src} />}
     <script is:inline>
       // A back navigation may paint the unfiltered list before deferred scripts
       // run. Keep its slots until the URL is applied, even on a slow connection.
@@ -114,9 +117,10 @@ const description = hasPreview
             </span>
           )}
         </div>
-        <div class="results">
+        <div class="results" style={{ '--preview-sheet': sheet && 'url(' + sheet.src + ')' }}>
           {items.map((item, index) => {
             const story = center[locale](item);
+            const icon = story?.images.icon;
             const copy = presentation(item, locale);
             const kinds = [...new Set(item.entries.map((x) => x.kind))];
             const searchable = [
@@ -151,7 +155,12 @@ const description = hasPreview
                 data-searchable={[...new Set(searchable)].join(' ')}
               >
                 {/* Two columns can expose four icons before the first scroll. */}
-                <ComponentGlyph image={story?.images.icon} eager={index < 2} preview={index < 4} />
+                <ComponentGlyph
+                  image={icon}
+                  eager={index < 2}
+                  preview={index < inlineIcons}
+                  sheetOffset={index >= inlineIcons ? sheet?.offset(icon) : undefined}
+                />
                 <div>
                   {requiresPreview(item.minAidesVersion) && (
                     <strong data-preview>{t('Preview', '预览')}</strong>

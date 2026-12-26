@@ -47,6 +47,7 @@ export function checkAssetHeaders(text) {
   ])
     assert.equal(headers(path).get('cache-control'), revalidate, path);
   for (const prefix of [
+    'icon-previews',
     'component-center/v1/assets',
     'component-center/v1/details',
     'component-artwork/v1/assets',

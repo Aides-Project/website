@@ -72,6 +72,9 @@ writeFileSync(
 ${process.env.AIDES_PREVIEW === '1' ? '  X-Robots-Tag: noindex, nofollow\n' : ''}/_astro/*
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
+/icon-previews/*
+  ! Cache-Control
+  Cache-Control: ${immutable}
 /component-center/v1/assets/*
   ! Cache-Control
   Cache-Control: ${immutable}
