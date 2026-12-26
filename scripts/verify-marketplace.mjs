@@ -4,6 +4,8 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseHTML } from 'linkedom';
 import { atLeast, supportsCatalog } from '../src/lib/compatibility.ts';
+import { checkResponse } from './verify-artwork.mjs';
+import { revalidate } from './asset-headers.mjs';
 import { get } from './sync-content.mjs';
 import { clientVersion } from './github-client.mjs';
 import { renderMarkdown } from './published-markdown.mjs';
@@ -185,7 +187,9 @@ export async function verifyMarketplace(readPage, source, software, publication)
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const read = (path) => JSON.parse(readFileSync(path, 'utf8'));
   const load = async (path) => {
-    const bytes = await get('https://aides.dev' + path, 8 * 1024 * 1024);
+    const bytes = await get('https://aides.dev' + path, 8 * 1024 * 1024, async (url, init) =>
+      checkResponse(await fetch(url, init), path, 'text/html', revalidate),
+    );
     return parseHTML(bytes.toString('utf8')).document;
   };
   const count = await verifyMarketplace(

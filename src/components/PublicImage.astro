@@ -1,0 +1,99 @@
+---
+import { isPublicImage, tinyPreview, type PublicImage } from '../lib/public-image';
+
+interface Props {
+  image: PublicImage;
+  alt: string;
+  class?: string;
+  /** Use width descriptors when provided, density descriptors otherwise. */
+  sizes?: string;
+  loading?: 'lazy' | 'eager';
+  fetchpriority?: 'auto' | 'high' | 'low';
+  preview?: boolean;
+}
+
+const { alt, sizes, loading = 'lazy', fetchpriority = 'auto', preview = false } = Astro.props;
+const image = Astro.props.image;
+if (!isPublicImage(image)) throw new Error('Expected a reviewed public image');
+const { width, height, variants, src } = image;
+const candidates = (format: 'src' | 'webp') =>
+  variants.map((v) => v[format] + ' ' + (sizes ? v.width + 'w' : v.scale + 'x')).join(', ');
+const placeholder = preview ? await tinyPreview(image) : undefined;
+---
+
+<picture
+  class:list={['public-image', Astro.props.class]}
+  data-image
+  data-preview={placeholder && alt === '' ? '' : undefined}
+  style={{
+    'aspect-ratio': alt === '' ? width + ' / ' + height : undefined,
+    '--image-preview': placeholder && 'url(' + placeholder + ')',
+  }}
+>
+  {variants.every((v) => v.webp) && <source type="image/webp" sizes={sizes} srcset={candidates('webp')} />}
+  <img
+    alt={alt}
+    aria-hidden={alt === '' ? 'true' : undefined}
+    width={width}
+    height={height}
+    loading={loading}
+    fetchpriority={fetchpriority}
+    decoding="async"
+    sizes={sizes}
+    srcset={candidates('src')}
+    src={src}
+  />
+</picture>
+{Astro.slots.has('fallback') && (
+  <span class="image-fallback" aria-hidden="true">
+    <slot name="fallback" />
+  </span>
+)}
+
+<script>
+  import { enhanceImage } from '../lib/enhance-image';
+  document.querySelectorAll<HTMLPictureElement>('picture[data-image]').forEach(enhanceImage);
+</script>
+
+<style>
+  .public-image,
+  .public-image > img {
+    display: block;
+    width: 100%;
+  }
+  .public-image > img {
+    height: auto;
+  }
+  /* Reserve the decorative slot on picture. Without scripts a broken empty-alt
+     image then has zero intrinsic height and cannot paint a broken-image badge. */
+  .public-image > img[alt=''] {
+    aspect-ratio: auto;
+  }
+  /* Before the module arrives, the decorative image takes up space only
+     once it has an intrinsic size. Fill just the unused space, never layer
+     two images with transparent edges or hide an already cached one. */
+  :global(.js) .public-image[data-preview]:not([data-state]) {
+    display: flex;
+    flex-direction: column;
+  }
+  :global(.js) .public-image[data-preview]:not([data-state])::after {
+    content: '';
+    flex: 1;
+    background: var(--image-preview) center / contain no-repeat;
+  }
+  .public-image[data-state='loading'] {
+    background: var(--image-preview, none) center / contain no-repeat;
+  }
+  .public-image:is([data-state='loading'], [data-state='failed']) > img {
+    opacity: 0;
+  }
+  .image-fallback {
+    display: none;
+    position: absolute;
+    inset: 0;
+    place-items: center;
+  }
+  .public-image[data-state='failed'] + .image-fallback {
+    display: grid;
+  }
+</style>

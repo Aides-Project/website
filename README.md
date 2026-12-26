@@ -64,6 +64,10 @@ The production build reads validated public metadata. A clean development checko
 
 [Component Center display files](scripts/component-center.md) share the Marketplace’s verified release copy and reviewed artwork with native clients. The bilingual indexes support local search and link to content-addressed details and images. Only the signed catalog determines which components can appear.
 
+### Public images
+
+Use the [shared image component](CONTRIBUTING.md#adding-public-images) for icons, illustrations, banners, covers, previews and thumbnails. Review [new component artwork](scripts/component-center.md#approving-image-changes) at both display scales before updating the source or encoding approvals. The [optional WebP index](scripts/component-artwork-v1.md) leaves the original PNGs available to older clients.
+
 ### Native review links during GitHub delivery
 
 While the Mac app ships on GitHub, the [client check](scripts/github-client.mjs) confirms a single reviewed build on every live v2 sync. It checks the public repository and tag, the latest stable release, the signed Sparkle feed, the DMG signature and the published checksums. It repeats the tag and release checks after download. An exact match records `githubClient` in `publication.json`. The catalog generation and each package’s minimum version still apply. A link opens a native review for one short ID. Aides checks the workspace and requests confirmation.

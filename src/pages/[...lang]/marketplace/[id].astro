@@ -2,6 +2,7 @@
 import Page from '../../../layouts/Page.astro';
 import ComponentHistory from '../../../components/ComponentHistory.astro';
 import PublishedMarkdown from '../../../components/PublishedMarkdown.astro';
+import Picture from '../../../components/PublicImage.astro';
 import Shot from '../../../components/Shot.astro';
 import { language, local, bothPages, translate, type Locale } from '../../../lib/i18n';
 import { atLeast } from '../../../lib/compatibility';
@@ -49,7 +50,7 @@ const link = preview ? undefined : installLink(item.id, { catalog: registry, ins
 const repo = 'https://github.com/' + item.repository;
 const copy = presentation(item, locale);
 const description = copy.description || copy.name;
-const illustration = story?.illustration;
+const illustration = story?.images.illustration;
 // Structured guides already contain the text projected into the native usage field.
 const usage =
   !copy.sections.length && story?.usage !== description && story?.usage !== item.description
@@ -73,7 +74,7 @@ const hostOperations = item.capabilities.some((op) => op.adapter === 'host');
       {category(item.category, locale)} · {item.version}
     </div>
     <h1>
-      <ComponentGlyph image={story?.icon} large /> {copy.name}
+      <ComponentGlyph image={story?.images.icon} large /> {copy.name}
     </h1>
     <p class="sub" lang={language(copy.descriptionLang)}>
       {description}
@@ -141,7 +142,9 @@ const hostOperations = item.capabilities.some((op) => op.adapter === 'host');
     {story && <ComponentExample story={story} locale={locale} />}
     <section id="readme">
       {illustration && (
-        <span class="guide-art" aria-hidden="true" style={{ backgroundImage: illustration }} />
+        <span class="guide-art" aria-hidden="true">
+          <Picture image={illustration} alt="" sizes="clamp(5rem, 18vw, 8rem)" loading="lazy" preview />
+        </span>
       )}
       <h2>{t('Guide', '使用说明')}</h2>
       {usage && <p class="usage">{usage}</p>}
@@ -300,7 +303,6 @@ const hostOperations = item.capabilities.some((op) => op.adapter === 'host');
     width: clamp(5rem, 18vw, 8rem);
     aspect-ratio: 1;
     margin: 0 0 0.5rem 1.5rem;
-    background: center / contain no-repeat;
   }
   .usage {
     white-space: pre-line;

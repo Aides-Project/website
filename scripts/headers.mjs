@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync, readdirSync, mkdirSync, renameSync } from 'node:fs';
+import { immutable, revalidate } from './asset-headers.mjs';
 import { parseHTML } from 'linkedom';
 import { upcoming } from '../src/lib/upcoming.ts';
 
@@ -67,16 +68,22 @@ writeFileSync(
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
-  Cache-Control: public, max-age=0, must-revalidate, no-transform
+  Cache-Control: ${revalidate}
 ${process.env.AIDES_PREVIEW === '1' ? '  X-Robots-Tag: noindex, nofollow\n' : ''}/_astro/*
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
+/icon-previews/*
+  ! Cache-Control
+  Cache-Control: ${immutable}
 /component-center/v1/assets/*
   ! Cache-Control
-  Cache-Control: public, max-age=31536000, immutable, no-transform
+  Cache-Control: ${immutable}
+/component-artwork/v1/assets/*
+  ! Cache-Control
+  Cache-Control: ${immutable}
 /component-center/v1/details/*
   ! Cache-Control
-  Cache-Control: public, max-age=31536000, immutable, no-transform
+  Cache-Control: ${immutable}
 `,
 );
 if (process.env.AIDES_PREVIEW === '1') writeFileSync('dist/robots.txt', 'User-agent: *\nDisallow: /\n');
