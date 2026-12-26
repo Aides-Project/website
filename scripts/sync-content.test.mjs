@@ -472,13 +472,16 @@ test('public history confirms a missed activation, rejects an isolated snapshot 
   Object.assign(entry,{digest:sha(zip),size:zip.length})
   const now=Date.now()
   const date=n=>new Date(now+n*1000).toISOString().slice(0,19)+'Z'
-  const payload={schemaVersion:1,revision:2,issuedAt:date(-600),expiresAt:date(-200),entries:[entry]}
+  // Keep synthetic activations beyond the mirrored production receipts.
+  const {default:receipts}=await import('./upstream/publications.json',{with:{type:'json'}})
+  const revision=Math.max(...receipts.filter(row=>row.schemaVersion===1).map(row=>row.revision))+1
+  const payload={schemaVersion:1,revision,issuedAt:date(-600),expiresAt:date(-200),entries:[entry]}
   const bytes=Buffer.from(JSON.stringify(payload))
   const document=Buffer.from(JSON.stringify({keyId:'local',payload:bytes.toString('base64'),
     signature:sign(null,bytes,privateKey).toString('base64')}))
-  const current={payload:{...payload,revision:3,issuedAt:date(-100),expiresAt:date(60),entries:[]},
-    watermark:{revision:3,digest:'3'.repeat(64)}}
-  const previous={cursors:{1:{revision:1,publishedAt:date(-700)}}}
+  const current={payload:{...payload,revision:revision+1,issuedAt:date(-100),expiresAt:date(60),entries:[]},
+    watermark:{revision:revision+1,digest:'3'.repeat(64)}}
+  const previous={cursors:{1:{revision:revision-1,publishedAt:date(-700)}}}
   const repo={id:1497383246,full_name:'Aides-Project/components',owner:{id:368857922}}
   const passed={status:'completed',conclusion:'success'}
   const job={...passed,run_attempt:1,head_branch:'main',head_sha:'a'.repeat(40),workflow_name:'Official registry',run_id:1}
@@ -489,14 +492,14 @@ test('public history confirms a missed activation, rejects an isolated snapshot 
       started_at:date(-540),completed_at:date(-450)}]},
     {...job,name:'receipts',steps:[{...passed,name:'Collect public read-back evidence',
       started_at:date(-420),completed_at:date(-400)}]},
-    {...job,name:'Public registry v1/r2/'+sha(bytes)+'/'+date(-500),started_at:date(-350)}
+    {...job,name:'Public registry v1/r'+revision+'/'+sha(bytes)+'/'+date(-500),started_at:date(-350)}
   ]
   let downloaded=0,confirmed=false
   const api={json:async path=>path.includes('/jobs?')?{total_count:3,jobs}:
     {total_count:confirmed?1:0,workflow_runs:confirmed?[run]:[]}}
   const load=async url=>{
     downloaded++
-    return url.endsWith('/v1/snapshots/2.json')?document:zip
+    return url.endsWith('/v1/snapshots/'+revision+'.json')?document:zip
   }
   const verify=async(read=load)=>checkpoints(previous,[current],api,read,keys,()=>{})
   assert.deepEqual((await verify()).witnessed,[])
@@ -505,7 +508,7 @@ test('public history confirms a missed activation, rejects an isolated snapshot 
   assert.deepEqual((await verify(async url=>url.endsWith('.zip')?Buffer.from('bad'):document)).witnessed,[])
   const {witnessed,cursors}=await verify()
   assert.equal(witnessed.length,1)
-  assert.equal(cursors[1].revision,2)
+  assert.equal(cursors[1].revision,revision)
   const entries=signedHistory(previous,[current,...witnessed],assert.fail)
   assert.equal(entries[0].publishedAt,date(-500))
   const cached={cursors,entries}
