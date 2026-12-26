@@ -1,7 +1,7 @@
 ---
 import '../styles/shot.css';
-import { existsSync } from 'node:fs';
-import sharp from 'sharp';
+import Picture from './PublicImage.astro';
+import { screenshot } from '../lib/public-image';
 import { localeOf, translate } from '../lib/i18n';
 import Expand from '@lucide/astro/icons/expand';
 interface Props {
@@ -12,49 +12,50 @@ interface Props {
 const { name: stem, alt, eager = false } = Astro.props;
 const name = localeOf(Astro.url.pathname) === 'zh' ? stem + '-zh' : stem;
 const t = translate(localeOf(Astro.url.pathname));
-const path = '/screenshots/' + name + '.webp';
-const available = existsSync('public' + path);
-const { width, height } = available ? await sharp('public' + path).metadata() : { width: 0, height: 0 };
-const widths = import.meta.env.DEV ? [] : [640, 1160].filter((w) => w < width);
-const srcset = [
-  ...widths.map((w) => '/screenshots/' + name + '-' + w + '.webp ' + w + 'w'),
-  path + ' ' + width + 'w',
-].join(',');
+const image = await screenshot(name, import.meta.env.DEV);
 ---
 
-{available && (
-  <a class="shot" href={path} aria-label={t('Enlarge', '放大') + ' · ' + alt}>
-    <img
-      src={path}
+{image && (
+  <a class="shot" href={image.src} aria-label={t('Enlarge', '放大') + ' · ' + alt}>
+    <Picture
+      image={image}
       alt={alt}
-      width={width}
-      height={height}
       loading={eager ? 'eager' : 'lazy'}
       fetchpriority={eager ? 'high' : 'auto'}
-      srcset={srcset}
       sizes={eager ? '(min-width: 1160px) 1040px, 94vw' : '(min-width: 960px) 760px, 94vw'}
     />
     <span>
       <Expand size={17} />
     </span>
+    <template>
+      <Picture image={image} alt={alt} loading="eager" sizes={image.width + 'px'} />
+    </template>
   </a>
 )}
 <script>
+  import { enhanceImage } from '../lib/enhance-image';
+
   const modal = document.createElement('dialog');
   modal.className = 'zoom';
   const close = document.createElement('button');
-  const image = new Image();
   close.textContent = '×';
   close.setAttribute('aria-label', document.documentElement.lang === 'en' ? 'Close' : '关闭');
-  modal.append(close, image);
+  modal.append(close);
   document.body.append(modal);
   modal.onclick = () => modal.close();
+  let active: HTMLAnchorElement | undefined;
   document.querySelectorAll<HTMLAnchorElement>('a.shot').forEach((a) => {
     a.onclick = (e) => {
       if (e.metaKey || e.ctrlKey || e.shiftKey) return;
       e.preventDefault();
-      image.src = a.href;
-      image.alt = a.querySelector('img')!.alt;
+      // Keep the active image for reopening. A different capture starts with a
+      // fresh node so a late decode cannot reveal the previous selection.
+      if (active !== a) {
+        const template = a.querySelector('template')!;
+        modal.replaceChildren(close, document.importNode(template.content, true));
+        enhanceImage(modal.querySelector('picture')!);
+        active = a;
+      }
       modal.showModal();
     };
   });

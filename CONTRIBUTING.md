@@ -30,6 +30,38 @@ Capture the entire active macOS window in English and Simplified Chinese. Includ
 
 Review every visible label and strip metadata before importing WebP files to `public/screenshots/`. Check the dashboard, window title, folder names, account selectors and status messages. Keep usernames, machine paths, personal information and production data out of the repository. Provide both English and Chinese alt text. Source previews are separate from the catalog. Component detail imagery must match the repository number, component ID and version in `src/lib/examples.ts`.
 
+### Adding public images
+
+Route every new icon, illustration, banner, cover, preview and thumbnail through [PublicImage.astro](src/components/PublicImage.astro). Keep vector controls and the fixed brand mark as vectors. For a zoomable screenshot use [Shot.astro](src/components/Shot.astro), which selects the localized file and loads the full image on demand. For a simple preview in `src/components/`, use the same reviewed source directly.
+
+```astro
+---
+import Picture from './PublicImage.astro';
+import { localeOf, translate } from '../lib/i18n';
+import { screenshot } from '../lib/public-image';
+
+const locale = localeOf(Astro.url.pathname);
+const t = translate(locale);
+const image = await screenshot(locale === 'zh' ? 'chat-zh' : 'chat', import.meta.env.DEV);
+---
+
+{image && (
+  <Picture image={image} sizes="min(46rem, 90vw)" alt={t('A conversation in Aides', 'Aides 中的对话')} />
+)}
+```
+
+For Marketplace entries, take `story?.images.icon`, `.banner` or `.illustration` from [centerFor(locale)(item)](src/lib/component-center.ts) after checking the current signed recommendation. Follow the [artwork review](scripts/component-center.md#approving-image-changes) for source changes. Keep text and actions usable if the reference is absent.
+
+For a new source, add a build-time adapter beside [screenshot](src/lib/public-image.ts). Verify ownership, public visibility, validity period and permitted use **before** reading cached bytes. Validate the path, byte limit, SHA-256, static format and pixel dimensions. Call `publicImage({ scope: 'public', kind, cache, width, height, variants })` with the 1× dimensions and the checked candidates. Each variant supplies `src`, `format`, input digest `source`, pixel dimensions and `scale`. Only attach a verified `webp` alternate to a PNG. Pass the returned reference unchanged. The factory checks shape and paths. The adapter must establish trust.
+
+Keep restricted, expiring and temporary material out of static builds, previews, logs and browser storage. Leave personal attachments in their existing permission-scoped flows with no persistence by default. After expiry, revocation or a change of account or workspace, discard stale results and check access again. Public copies can survive withdrawal in a browser cache.
+
+1. Reuse decoded images and DOM nodes when filtering or changing layout. Reserve the display area. Match `sizes` to the CSS width or omit it for density selection. Localize informative alt text and use `alt=""` for decoration. Show a fallback only for a missing reference or final failure.
+2. Let the browser manage the HTTP cache and eviction. Choose `revalidate` for mutable paths such as screenshots. Reserve `immutable` for content-addressed files and check the actual [header rules](scripts/headers.mjs). The reference alone cannot set HTTP headers. Enable `preview` only for measured first-paint gains on reviewed immutable images.
+3. Let the browser fetch one same-origin candidate when needed. Default to lazy loading. Give high priority only to a measured first-screen bottleneck. Avoid direct requests, CSS image duplicates, service workers and manual image stores.
+
+Run the [site checks](README.md#run-checks). [Source checks](scripts/public-image-routing.test.mjs) report common bypasses by file and line. Extend [adapter tests](tests/unit/public-image.test.ts) with bad paths, expired access and changed digests for each new source. Check cold and repeat visits, offline fallback, delayed decoding, keyboard navigation, reduced motion and disabled scripts in both languages. Verify the chosen URL, transfer count and stable layout in Chromium and WebKit.
+
 ## Delivery changes
 
 Propose changes with focused commits and include the exact checks run. Keep the locked Node, pnpm and dependency versions reproducible. Preview builds use read-only inputs. Never give a pull request access to production credentials. Review token scopes, signing key changes, revocations, malformed inputs and recovery procedures with the responsible publisher before changing a trust decision.

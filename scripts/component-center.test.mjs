@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync, rmSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
+import { crc32, deflateSync } from 'node:zlib';
 import sharp from 'sharp';
 import { buildCenter } from './component-center.mjs';
 import { checkCenter } from './check-center.mjs';
@@ -200,13 +201,9 @@ test('no markup, images, arbitrary link targets, oversized data or malformed tex
   assert.equal(detail().history[0].changes, 'fix');
 });
 
-test('image-only changes refresh the publication, corruption blocks staging and an outage falls back to text', async (t) => {
-  const { dir, index, run } = fixture(t);
-  const image = (background) => async (entries, stage) => {
+function colorArt(png) {
+  return async (entries, stage) => {
     assert.deepEqual(entries, [current]);
-    const png = await sharp({ create: { width: 72, height: 72, channels: 4, background } })
-      .png()
-      .toBuffer();
     const sha256 = sha(png);
     const path = '/component-center/v1/assets/' + sha256 + '.png';
     mkdirSync(join(stage, 'component-center/v1/assets'));
@@ -223,11 +220,64 @@ test('image-only changes refresh the publication, corruption blocks staging and 
       ],
     ]);
   };
-  const before = await run([current], {}, image('#000000'));
+}
+
+const icon = (background) =>
+  sharp({ create: { width: 72, height: 72, channels: 4, background } })
+    .png()
+    .toBuffer();
+
+test('Center publication rejects malformed static PNGs even with matching digests and sizes', async (t) => {
+  const { dir, run } = fixture(t);
+  const publish = async (bytes) => {
+    const hashes = await run([current], {}, colorArt(bytes));
+    checkCenter(dir, hashes, [current]);
+  };
+  const png = await icon('#000000');
+  const header = png.subarray(0, 33);
+  const end = png.subarray(-12);
+  const chunk = (type, data) => {
+    const result = Buffer.alloc(12 + data.length);
+    result.writeUInt32BE(data.length);
+    result.write(type, 4);
+    result.set(data, 8);
+    result.writeUInt32BE(crc32(result.subarray(4, -4)), result.length - 4);
+    return result;
+  };
+  const image = (...chunks) => Buffer.concat([header, ...chunks, end]);
+  const idat = (bytes) => chunk('IDAT', bytes);
+  const stride = 72 * 4 + 1;
+  const pixels = Buffer.alloc(72 * stride);
+  const valid = deflateSync(pixels);
+  await publish(image(idat(valid.subarray(0, 5)), idat(valid.subarray(5))));
+  const badCRC = Buffer.from(png);
+  badCRC[badCRC.length - 1] ^= 1;
+  const badFilter = Buffer.from(pixels);
+  badFilter[71 * stride] = 5;
+  const density = chunk('pHYs', Buffer.alloc(9));
+  for (const [reason, bytes] of Object.entries({
+    truncated: header,
+    badCRC,
+    trailing: Buffer.concat([png, png]),
+    animated: image(chunk('acTL', Buffer.from('0000000200000000', 'hex')), idat(valid)),
+    metadata: image(chunk('zTXt', Buffer.from('a\0\0')), idat(valid)),
+    duplicateDensity: image(density, density, idat(valid)),
+    invalidFilter: image(idat(deflateSync(badFilter))),
+    excessRow: image(idat(deflateSync(Buffer.alloc(73 * stride)))),
+    shortRow: image(idat(deflateSync(pixels.subarray(1)))),
+    secondStream: image(idat(valid), idat(valid)),
+  }))
+    await assert.rejects(publish(bytes), /Invalid static Center PNG/, reason);
+});
+
+test('image-only changes refresh the publication, corruption blocks staging and an outage falls back to text', async (t) => {
+  const { dir, index, run } = fixture(t);
+  const image = async (background) => run([current], {}, colorArt(await icon(background)));
+  const before = await image('#000000');
   checkCenter(dir, before, [current]);
-  assert.deepEqual(await run([current], {}, image('#000000')), before);
+  assert.deepEqual(await image('#000000'), before);
   const path = join(dir, index().entries[0].assets.color[0].path);
-  const next = await run([current], {}, image('#ffffff'));
+  const next = await image('#ffffff');
   assert(!existsSync(path));
   assert.notEqual(before.en, next.en);
   assert.notEqual(before.zh, next.zh);

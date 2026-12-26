@@ -1,5 +1,8 @@
 import { existsSync, readdirSync } from 'node:fs';
 import sharp from 'sharp';
+import { publicFiles } from './public-files.mjs';
+
+publicFiles('dist');
 // OAuth consent screens use a square PNG of the same mark as the website.
 await sharp('dist/brand/mark.svg').resize(512, 512).png().toFile('dist/brand/mark.png');
 

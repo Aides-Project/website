@@ -78,7 +78,7 @@ for (const [index,item] of channels.cases.entries()) test('signed channel vector
 })
 
 import { generateKeyPairSync, sign } from 'node:crypto'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { sync } from './sync-content.mjs'
@@ -368,11 +368,11 @@ test('presentation uses both signed channels, retains proven history and never g
       return '## '+entry.version+'\n\n### Added\n\n- New features.\n'
     }
   }
-  const run=async()=>{
+  const run=async(extra={})=>{
     save('src/data/releases.json',{latest:null,releases:[],notes:[]})
     save('src/data/registry.json',{catalog:null,installEnabled:true,githubClient:reviewedClient.version})
     if(previous)save('.previous.json',previous)
-    const record=await sync({SITE_LIVE:previous?'true':'false',SYNC_NOTES:'true',SYNC_PRESENTATION:'true',SYNC_REGISTRY_V2:'true'},load,keys,
+    const record=await sync({SITE_LIVE:previous?'true':'false',SYNC_NOTES:'true',SYNC_PRESENTATION:'true',SYNC_REGISTRY_V2:'true',...extra},load,keys,
       {api,warn:text=>warnings.push(text)})
     previous=record
     snapshot=readFileSync('public/publication-content.json')
@@ -454,12 +454,53 @@ test('presentation uses both signed channels, retains proven history and never g
   floor=undefined
   assert.equal((await run()).history.at(-1).withdrawn,true)
   assert(warnings.some(text=>text.includes('legacy history')))
+  // Add a process-local artwork pin and a single approved variant. An
+  // optimization-only change must be published exactly once, independently
+  // of the signed catalog. No network request may supply synthetic artwork.
+  const {default:sharp}=await import('sharp')
+  const {default:lock}=await import('./center-art-lock.json',{with:{type:'json'}})
+  const {default:decisions}=await import('./artwork-decisions.json',{with:{type:'json'}})
+  const {encodeArtwork}=await import('./artwork-codec.mjs')
+  const image=await sharp({create:{width:1024,height:1024,channels:4,background:'#90abcdaa'}}).png().toBuffer()
+  const source=sha(image)
+  const pin={id:'writing',repositoryID:123,commit:'a'.repeat(40),sha256:{illustration:source,
+    banner:sha('banner'),color:sha('color'),mono:sha('mono')}}
+  lock.components.push(pin)
+  t.after(()=>assert.equal(lock.components.pop(),pin))
+  mkdirSync('.center-art-cache',{recursive:true})
+  writeFileSync('.center-art-cache/'+source,image)
   offline=true
+  await run()
+  const plain=previous
+  assert.equal(plain.artwork,undefined)
+  const [ref]=read('public/component-center/v1/en/index.json').entries[0].assets.illustration
+  const webp=await encodeArtwork(readFileSync('public'+ref.path),'lossless')
+  const approval={id:'writing',kind:'illustration',source,png:ref.sha256,scale:ref.scale,
+    mode:'lossless',format:'webp',sha256:sha(webp),bytes:webp.length}
+  decisions.entries.push(approval)
+  t.after(()=>assert.equal(decisions.entries.pop(),approval))
+  const output={GITHUB_OUTPUT:'result'}
+  await run(output)
+  const optimized=previous
+  const manifest='public/component-artwork/v1/index.json'
+  assert.equal(optimized.artwork,sha(readFileSync(manifest)))
+  assert.deepEqual(optimized.center,plain.center)
+  assert.notEqual(optimized.digest,plain.digest)
+  await run(output)
+  assert.deepEqual(previous,optimized)
+  await run({...output,AIDES_DISABLE_ARTWORK:'1'})
+  assert.deepEqual(previous,plain)
+  assert(!existsSync(manifest))
+  await run(output)
+  assert.deepEqual(previous,optimized)
+  assert.equal(readFileSync('result','utf8'),'changed=true\nchanged=false\nchanged=true\nchanged=true\n')
   publish(2,3)
   assert.equal(await run(),undefined)
   assert.deepEqual(JSON.parse(snapshot).presentation,{})
   assert.equal(JSON.parse(snapshot).entries.length,3)
   assert.equal(previous.registryV2.revision,3)
+  assert.equal(previous.artwork,undefined)
+  assert(!existsSync(manifest))
   assert.equal(previous.notes,complete.notes)
 })
 

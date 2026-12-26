@@ -18,7 +18,7 @@
   height: auto;
   margin: 0;
 }
-.shot span {
+.shot > span {
   display: grid;
   place-items: center;
   width: 2.3rem;
@@ -33,7 +33,7 @@
   opacity: 0;
   transition: opacity 0.18s;
 }
-.shot:is(:hover, :focus-visible) span {
+.shot:is(:hover, :focus-visible) > span {
   opacity: 1;
 }
 .zoom {
@@ -44,6 +44,10 @@
 }
 .zoom::backdrop {
   background: rgba(10, 10, 12, 0.74);
+}
+.zoom .public-image,
+.zoom .public-image img {
+  width: auto;
 }
 .zoom img {
   display: block;

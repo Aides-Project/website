@@ -1,7 +1,10 @@
 // Build-only projection. Call this for an existing signed recommendation, never
 // to enumerate listings, construct an installation URL or infer permissions.
 import { createHash } from 'node:crypto';
-import { readFileSync, statSync } from 'node:fs';
+import { staticPNG } from '../../scripts/check-center-png.mjs';
+import { readPublicFile } from '../../scripts/public-files.mjs';
+import { artworkKey, checkWebP, manifestLimit, parseArtwork } from '../../scripts/check-artwork.mjs';
+import { publicImage, type ImageVariant } from './public-image';
 import type { Component } from './delivery';
 import type { Locale } from './i18n';
 
@@ -11,9 +14,7 @@ const root = '/component-center/v1/';
 const identity = ['id', 'ownerID', 'repositoryID', 'version', 'commit', 'digest', 'minAidesVersion'] as const;
 
 function readPublic(path: string, max: number) {
-  const file = 'public' + path;
-  if (statSync(file).size > max) throw new Error('Component Center file too large');
-  return readFileSync(file);
+  return readPublicFile('public', path.slice(1), max);
 }
 
 function record(value: unknown): value is Fields {
@@ -41,35 +42,90 @@ function resource(read: Read, ref: Fields, kind: 'details' | 'assets', max: numb
   if (typeof bytes !== 'number' || !Number.isSafeInteger(bytes) || bytes <= 0 || bytes > max) return;
   try {
     const buffer = read(path, max);
-    if (buffer.length === bytes && createHash('sha256').update(buffer).digest('hex') === sha256)
-      return buffer;
+    if (buffer.length === bytes && digest(buffer) === sha256) return buffer;
   } catch {
     // A missing variant must not suppress another scale or the text.
   }
 }
 
-function image(read: Read, refs: unknown, width: number, height: number, maxKiB: number) {
+function digest(bytes: Buffer) {
+  return createHash('sha256').update(bytes).digest('hex');
+}
+
+type Derivative = { sha256: string; bytes: number };
+const artworkRoot = '/component-artwork/v1/';
+const indexLimit = 2 * 1024 * 1024;
+
+// Old publications and a stale optional index both fall back to the v1 PNG.
+// The production publication gate also checks the complete file set and lock.
+function derivatives(read: Read, locale: Locale, index: Buffer) {
+  try {
+    const recordBytes = read('/publication.json', 256 * 1024);
+    const publication: unknown = JSON.parse(recordBytes.toString('utf8'));
+    if (!record(publication) || !record(publication.center) || typeof publication.artwork !== 'string')
+      return;
+    const bytes = read(artworkRoot + 'index.json', manifestLimit);
+    if (digest(bytes) !== publication.artwork) return;
+    const center = {
+      en: digest(locale === 'en' ? index : read(root + 'en/index.json', indexLimit)),
+      zh: digest(locale === 'zh' ? index : read(root + 'zh/index.json', indexLimit)),
+    };
+    if (center.en !== publication.center.en || center.zh !== publication.center.zh) return;
+    const entries = new Map<string, Derivative>();
+    for (const entry of parseArtwork(bytes, center).entries) entries.set(artworkKey(entry), entry);
+    return entries;
+  } catch {
+    // A missing or unbound optional index cannot supply any URLs.
+  }
+}
+
+function webpPath(read: Read, entry?: Derivative) {
+  if (!entry) return;
+  const path = artworkRoot + 'assets/' + entry.sha256 + '.webp';
+  try {
+    checkWebP(read(path, entry.bytes), entry);
+    return path;
+  } catch {
+    // An unavailable alternative never replaces the same-scale fallback.
+  }
+}
+
+const specs = {
+  icon: [72, 72, 128],
+  illustration: [128, 128, 384],
+  banner: [896, 256, 3072],
+} as const;
+
+function image(read: Read, refs: unknown, kind: keyof typeof specs, options?: Map<string, Derivative>) {
   if (!Array.isArray(refs)) return;
-  const paths = [1, 2].map((scale) => {
+  const [width, height, maxKiB] = specs[kind];
+  const variants: ImageVariant[] = [];
+  for (const scale of [1, 2]) {
     const candidates = refs.filter((ref) => record(ref) && ref.scale === scale);
     const ref = candidates[0];
-    if (candidates.length !== 1 || !record(ref) || typeof ref.path !== 'string') return;
-    if (ref.width !== width * scale || ref.height !== height * scale) return;
-    const buffer = resource(read, ref, 'assets', maxKiB * 1024);
     if (
-      buffer &&
-      buffer.length >= 24 &&
-      buffer.subarray(0, 8).toString('hex') === '89504e470d0a1a0a' &&
-      buffer.readUInt32BE(16) === ref.width &&
-      buffer.readUInt32BE(20) === ref.height
+      candidates.length !== 1 ||
+      !record(ref) ||
+      Object.keys(ref).length !== 6 ||
+      typeof ref.path !== 'string' ||
+      typeof ref.sha256 !== 'string'
     )
-      return ref.path;
-  });
-  const [standard, retina] = paths;
-  // These are decorative layers, so missing or blocked images never show
-  // a browser's broken-image badge, even with scripting disabled.
-  if (standard && retina) return `image-set(url("${standard}") 1x, url("${retina}") 2x)`;
-  if (standard || retina) return `url("${standard ?? retina}")`;
+      continue;
+    if (ref.width !== width * scale || ref.height !== height * scale) continue;
+    const buffer = resource(read, ref, 'assets', maxKiB * 1024);
+    if (!buffer || !staticPNG(buffer, ref.width, ref.height, kind !== 'banner')) continue;
+    const key = artworkKey({ png: ref.sha256, kind, scale, role: 'final' });
+    variants.push({
+      width: ref.width,
+      height: ref.height,
+      scale,
+      src: ref.path,
+      source: ref.sha256,
+      format: 'png',
+      webp: webpPath(read, options?.get(key)),
+    });
+  }
+  return publicImage({ scope: 'public', cache: 'immutable', kind, width, height, variants });
 }
 
 function readDetail(read: Read, ref: unknown, locale: Locale, item: Component) {
@@ -99,9 +155,12 @@ function readDetail(read: Read, ref: unknown, locale: Locale, item: Component) {
 
 export function centerFor(locale: Locale, read: Read = readPublic) {
   const entries = new Map<string, Fields | null>();
+  let options: Map<string, Derivative> | undefined;
   try {
-    const index: unknown = JSON.parse(read(root + locale + '/index.json', 2 * 1024 * 1024).toString('utf8'));
+    const bytes = read(root + locale + '/index.json', indexLimit);
+    const index: unknown = JSON.parse(bytes.toString('utf8'));
     if (localized(index, locale) && Array.isArray(index.entries)) {
+      options = derivatives(read, locale, bytes);
       for (const entry of index.entries) {
         if (record(entry) && typeof entry.id === 'string')
           entries.set(entry.id, entries.has(entry.id) ? null : entry);
@@ -118,16 +177,19 @@ export function centerFor(locale: Locale, read: Read = readPublic) {
       ? entry.keywords.slice(0, 64).map(text).filter(Boolean)
       : [];
     const detail = readDetail(read, entry.detail, locale, item);
-    return {
+    const images = {
       get icon() {
-        return image(read, assets.color, 72, 72, 128);
+        return image(read, assets.color, 'icon');
       },
       get illustration() {
-        return image(read, assets.illustration, 128, 128, 384);
+        return image(read, assets.illustration, 'illustration', options);
       },
       get banner() {
-        return image(read, assets.banner, 896, 256, 3072);
+        return image(read, assets.banner, 'banner', options);
       },
+    };
+    return {
+      images,
       example: detail?.example,
       usage: detail?.usage,
       keywords,
