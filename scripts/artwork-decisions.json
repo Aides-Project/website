@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "toolchain": {
+    "sharp": "0.35.6",
+    "vips": "8.18.8",
+    "webp": "1.6.0",
+    "png": "1.6.59",
+    "common": {
+      "effort": 4,
+      "alphaQuality": 100
+    },
+    "lossless": {
+      "lossless": true,
+      "exact": true
+    },
+    "lossy": {
+      "smartSubsample": false
+    }
+  },
+  "entries": []
+}

@@ -47,13 +47,13 @@ jobs:
             fi
           fi
           node --test scripts/*.test.mjs
-      # This cache contains only public source bytes. Every hit still needs
+      # This cache contains only public sources and reviewed derivatives. Every hit still needs
       # a matching repository identity, approved hash and media validation.
       - name: Reuse reviewed component art
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25
         with:
           path: .center-art-cache
-          key: center-art-v1-${{ hashFiles('scripts/center-art-lock.json') }}
+          key: center-art-v1-${{ hashFiles('scripts/center-art-lock.json', 'scripts/artwork-decisions.json') }}
           restore-keys: center-art-v1-
       - name: Reconcile independent public inputs
         id: inputs
