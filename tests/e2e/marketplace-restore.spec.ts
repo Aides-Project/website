@@ -1,9 +1,42 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Route } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 
 const { catalog } = JSON.parse(readFileSync('src/data/registry.json', 'utf8'));
 
+// Keep the head script and CSP, but freeze the page before deferred modules
+// can change the controls. Astro can emit the filter module inline or externally.
+async function withoutModules(route: Route) {
+  const response = await route.fetch();
+  const html = await response.text();
+  expect(html).toContain('<script type="module"');
+  const body = html.replaceAll('<script type="module"', '<script type="text/plain"');
+  await route.fulfill({ response, body });
+}
+
 for (const path of ['/marketplace', '/zh/marketplace']) {
+  test('hide Clear on the first unfiltered mobile paint ' + path, async ({ page }) => {
+    test.skip(!catalog?.entries.length, 'Needs a populated catalog');
+    await page.setViewportSize({ width: 390, height: 900 });
+    await page.emulateMedia({ colorScheme: path.startsWith('/zh') ? 'dark' : 'light' });
+    await page.route(path, withoutModules, { times: 1 });
+    await page.goto(path);
+    const category = page.locator('#category');
+    const clear = page.locator('#clear');
+    await expect(category).toBeVisible();
+    await expect(page.locator('.entry').first()).toBeVisible();
+    await expect(clear).toBeAttached();
+    await expect(clear).toBeHidden();
+
+    await page.reload();
+    await expect(clear).toBeHidden();
+    await category.selectOption({ index: 1 });
+    await expect(clear).toBeVisible();
+    await clear.press('Enter');
+    await expect(clear).toBeHidden();
+    await expect(category).toHaveValue('');
+    await expect(page.locator('#query')).toBeFocused();
+    await expect(page).toHaveURL(path);
+  });
   test('restore filters before exposing catalog rows ' + path, async ({ page }) => {
     test.skip(!catalog?.entries.length, 'Needs a populated catalog');
     const gate = Promise.withResolvers<void>();
@@ -31,13 +64,7 @@ for (const path of ['/marketplace', '/zh/marketplace']) {
     await expect(page).toHaveURL(path);
   });
   test('a failed filter module still leaves a readable catalog ' + path, async ({ page }) => {
-    // Astro can inline the filter module. Keep the head script and CSP, but
-    // suppress module execution whether the production bundle is inline or external.
-    await page.route(/\/marketplace\?/, async (route) => {
-      const response = await route.fetch();
-      const body = (await response.text()).replaceAll('<script type="module"', '<script type="text/plain"');
-      await route.fulfill({ response, body });
-    });
+    await page.route(/\/marketplace\?/, withoutModules);
     await page.goto(path + '?q=weather');
     await expect(page.locator('h1')).toBeVisible();
     if (catalog?.entries.length) {
