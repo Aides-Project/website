@@ -1,63 +1,105 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { centerFor } from '../../src/lib/component-center';
 import { readFileSync } from 'node:fs';
 import type { Component } from '../../src/lib/delivery';
+import type { PublicImage } from '../../src/lib/public-image';
 
 const { catalog } = JSON.parse(readFileSync('src/data/registry.json', 'utf8'));
 const items: Component[] = catalog?.entries ?? [];
+const projection = /^\/component-(center|artwork)\//;
+
+function requestsFor(page: Page) {
+  const requests: string[] = [];
+  page.on('request', (request) => {
+    const { pathname } = new URL(request.url());
+    if (projection.test(pathname)) requests.push(pathname);
+  });
+  return requests;
+}
+
+// Inspect the browser's actual selection after the lazy slot enters view.
+// A responsive width need not select the same scale as a density descriptor.
+async function decoded(picture: Locator, image: PublicImage, fallback = false, enhanced = true) {
+  const img = picture.locator('img');
+  await picture.scrollIntoViewIfNeeded();
+  if (enhanced) await expect(picture).toHaveAttribute('data-state', 'ready');
+  await expect(picture).toHaveCSS('background-image', 'none');
+  await expect(img).toHaveAttribute('alt', '');
+  await expect(img).toHaveAttribute('aria-hidden', 'true');
+  await expect(img).toHaveAttribute('width', String(image.width));
+  await expect(img).toHaveAttribute('height', String(image.height));
+  await expect(img).toHaveCSS('opacity', '1');
+  const path = await img.evaluate(async (el: HTMLImageElement) => {
+    await el.decode();
+    const url = new URL(el.currentSrc);
+    return el.naturalWidth && url.origin === location.origin ? url.pathname : '';
+  });
+  const selected = image.variants.find((v) => path === (fallback ? v.src : (v.webp ?? v.src)));
+  expect(selected, path).toBeDefined();
+  return path;
+}
 
 for (const locale of ['en', 'zh'] as const) {
   const path = (locale === 'zh' ? '/zh' : '') + '/marketplace';
   const project = centerFor(locale);
+  const stories = items.map((item) => project(item));
+  const icons = stories.map((story) => story?.images.icon);
+  const candidates = items.filter((_, i) => {
+    const story = stories[i];
+    return story?.example && icons[i] && story.images.banner && story.images.illustration;
+  });
+  // Prefer an end-of-list lazy icon and exercise the optimized path when present.
+  const featured =
+    candidates.findLast((item) => project(item)?.images.banner?.variants[0].webp) ?? candidates.at(-1);
+  const sample = featured && project(featured);
+  const webp = items.find((_, i) => stories[i]?.images.banner?.variants[0].webp);
 
   test('only signed recommendations receive artwork and examples ' + locale, async ({ page }) => {
-    const requests: string[] = [];
-    page.on('request', (request) => {
-      const url = new URL(request.url());
-      if (url.pathname.startsWith('/component-center/')) requests.push(url.pathname);
-    });
+    // A clean checkout is intentionally empty. A populated replay must never pass vacuously.
+    if (process.env.AIDES_ARTWORK_E2E === '1') expect(featured, 'Missing artwork sample').toBeDefined();
+    const requests = requestsFor(page);
     await page.goto(path);
     const rows = page.locator('a.entry');
     await expect(rows).toHaveCount(items.length);
-    const icons = new Set<string>();
-    for (const [index, item] of items.entries()) {
-      const row = rows.nth(index);
-      const story = project(item);
-      await expect(row).toHaveAttribute('href', path + '/' + item.id);
-      await expect(row.locator('.component-glyph svg')).toHaveCount(1);
-      const icon = row.locator('.artwork');
-      if (!story?.icon) {
-        await expect(icon).toHaveCount(0);
-        continue;
-      }
-      for (const match of story.icon.matchAll(/"(.*?)"/g)) {
-        icons.add(match[1]);
-        await expect(icon).toHaveAttribute('style', new RegExp(match[1]));
-      }
+    const allowed = new Set(icons.flatMap((icon) => icon?.variants.map((v) => v.src) ?? []));
+    const actual = await rows.evaluateAll((rows) =>
+      rows.map((row) => {
+        const img = row.querySelector('.component-glyph picture[data-image] img');
+        return {
+          href: row.getAttribute('href'),
+          srcset: img?.getAttribute('srcset'),
+          box: !!row.querySelector('.component-glyph > svg'),
+        };
+      }),
+    );
+    expect(actual).toEqual(
+      items.map((item, i) => ({
+        href: path + '/' + item.id,
+        srcset: icons[i]?.variants.map((v) => v.src + ' ' + v.scale + 'x').join(', '),
+        box: !icons[i],
+      })),
+    );
+    if (!featured || !sample) {
+      expect(requests.every((url) => allowed.has(url))).toBe(true);
+      return;
     }
-    expect(requests.every((request) => icons.has(request))).toBe(true);
-    if (icons.size) expect(requests.length).toBeGreaterThan(0);
-    const featured = items.find((item) => project(item)?.example && project(item)?.banner);
-    if (!featured) return;
-    const sample = project(featured)!;
     await page.fill('#query', featured.id.toUpperCase() + ' ' + sample.example!.question.split(' ')[0]);
     const result = page.locator('a.entry[href="' + path + '/' + featured.id + '"]');
     await expect(result).toBeVisible();
+    const image = result.locator('picture');
+    const icon = await decoded(image, sample.images.icon!);
+    const original = await image.elementHandle();
+    await page.locator('#clear').click();
+    await page.fill('#query', featured.id);
+    expect(await image.evaluate((el, node) => el === node, original)).toBe(true);
+    expect(requests.every((url) => allowed.has(url))).toBe(true);
+    expect(requests.filter((url) => url === icon)).toHaveLength(1);
     await result.focus();
     await page.keyboard.press('Enter');
     await expect(page.locator('.example h2')).toHaveText(sample.example!.question);
     await expect(page.locator('.example p')).toHaveText(sample.example!.result);
     await expect(page.locator('.example a')).toHaveCount(0);
-    await expect(page.locator('.example .scene-art')).toHaveCSS('background-image', /component-center/);
-    await expect(page.locator('.component-glyph.large .artwork')).toHaveCSS(
-      'background-image',
-      /component-center/,
-    );
-    if (sample.illustration) {
-      const art = page.locator('#readme .guide-art');
-      for (const match of sample.illustration.matchAll(/"(.*?)"/g))
-        await expect(art).toHaveAttribute('style', new RegExp(match[1]));
-    }
+    expect(await decoded(page.locator('h1 picture'), sample.images.icon!)).toBe(icon);
     if (sample.usage && !(await page.locator('#readme .chapter-copy').count()))
       await expect(page.locator('article')).toContainText(sample.usage);
     for (const width of [320, 390, 768, 1440]) {
@@ -66,6 +108,123 @@ for (const locale of ['en', 'zh'] as const) {
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     }
   });
+
+  if (featured && sample) {
+    for (const [scale, width] of [
+      [1, 1440],
+      [2, 390],
+      [2, 768],
+    ]) {
+      test.describe('responsive ' + width + 'px at ' + scale + 'x ' + locale, () => {
+        test.use({
+          viewport: { width, height: 844 },
+          deviceScaleFactor: scale,
+          colorScheme: scale === 1 ? 'light' : 'dark',
+          reducedMotion: scale === 1 ? 'no-preference' : 'reduce',
+        });
+        test('one candidate per slot including direct guide links', async ({ page }) => {
+          const requests = requestsFor(page);
+          await page.goto(path + '/' + featured.id + '#readme');
+          await expect(page.locator('#readme')).toBeInViewport();
+          const { icon, banner, illustration } = sample.images;
+          const guide = await decoded(page.locator('.guide-art picture'), illustration!);
+          const scene = await decoded(page.locator('.scene-art picture'), banner!);
+          const glyph = await decoded(page.locator('h1 picture'), icon!);
+          expect(glyph).toBe((icon!.variants.find((v) => v.scale === scale) ?? icon!.variants[0]).src);
+          // The small banner fits 390px at 2x but not 768px at 2x.
+          const chosen = width === 768 ? banner!.variants.at(-1)! : banner!.variants[0];
+          expect(scene).toBe(chosen.webp ?? chosen.src);
+          expect(requests.sort()).toEqual([glyph, guide, scene].sort());
+        });
+      });
+    }
+
+    test('delayed art reserves its geometry without a generic box ' + locale, async ({ page }) => {
+      const gate = Promise.withResolvers<void>();
+      await page.route(/\/component-(center|artwork)\/v1\/assets\//, async (route) => {
+        await gate.promise;
+        await route.continue();
+      });
+      const pictures = page.locator('article picture[data-image]');
+      const layout = () =>
+        pictures.evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().toJSON()));
+      await page.goto(path + '/' + featured.id, { waitUntil: 'domcontentloaded' });
+      const glyph = page.locator('h1 picture');
+      let before;
+      try {
+        await expect(glyph).toHaveAttribute('data-state', 'loading');
+        await expect(glyph).toHaveCSS('background-image', /data:image\/webp/);
+        await expect(page.locator('h1 .component-glyph svg')).toBeHidden();
+        before = await layout();
+      } finally {
+        gate.resolve();
+      }
+      await expect(glyph).toHaveAttribute('data-state', 'ready');
+      await expect(glyph).toHaveCSS('background-image', 'none');
+      expect(await layout()).toEqual(before);
+    });
+
+    for (const scripts of [false, true]) {
+      test('blocked images keep the guide readable, JS=' + scripts + ' ' + locale, async ({ browser }) => {
+        const page = await browser.newPage({
+          javaScriptEnabled: scripts,
+          viewport: { width: 320, height: 768 },
+        });
+        try {
+          await page.route('**/*', (route) =>
+            route.request().resourceType() === 'image' ? route.abort() : route.continue(),
+          );
+          await page.goto(path);
+          const row = page.locator('a.entry[href="' + path + '/' + featured.id + '"]');
+          await row.scrollIntoViewIfNeeded();
+          await expect(row.locator('.component-glyph svg')).toBeVisible({ visible: scripts });
+          await row.click();
+          await expect(page.locator('h1 .component-glyph svg')).toBeVisible({ visible: scripts });
+          await expect(page.locator('article #readme')).toBeVisible();
+          await expect(page.locator('article #source')).toContainText(featured.digest);
+          await expect(page.locator('.example h2')).toHaveText(sample.example!.question);
+          await expect(page.locator('.scene-art picture')).toBeVisible();
+          await expect(page.locator('.guide-art picture')).toBeVisible();
+        } finally {
+          await page.close();
+        }
+      });
+    }
+
+    test.describe('no script ' + locale, () => {
+      test.use({ javaScriptEnabled: false, viewport: { width: 320, height: 768 } });
+      test('browser selects native artwork and links remain usable', async ({ page }) => {
+        await page.goto(path);
+        const result = page.locator('a.entry[href="' + path + '/' + featured.id + '"]');
+        await decoded(result.locator('picture'), sample.images.icon!, false, false);
+        await result.click();
+        await decoded(page.locator('.scene-art picture'), sample.images.banner!, false, false);
+        await page.locator('a[href="#readme"]').first().click();
+        await expect(page.locator('#readme')).toBeInViewport();
+        await decoded(page.locator('.guide-art picture'), sample.images.illustration!, false, false);
+        await expect(page.locator('h1 .component-glyph svg')).toBeHidden();
+      });
+    });
+  }
+
+  if (webp) {
+    test('bad WebP retries only its matching PNG ' + locale, async ({ page }) => {
+      const requests = requestsFor(page);
+      await page.route('**/component-artwork/v1/assets/*.webp', (route) =>
+        route.fulfill({
+          status: locale === 'en' ? 404 : 200,
+          contentType: 'image/webp',
+          body: 'invalid',
+        }),
+      );
+      await page.goto(path + '/' + webp.id);
+      const banner = project(webp)!.images.banner!;
+      const selected = await decoded(page.locator('.scene-art picture'), banner, true);
+      const alternate = banner.variants.find((v) => v.src === selected)!.webp;
+      const urls = banner.variants.flatMap((v) => [v.src, v.webp]);
+      expect(requests.filter((path) => urls.includes(path))).toEqual([alternate, selected]);
+    });
+  }
 
   test('category arrow leaves room for text and preserves the native control ' + locale, async ({ page }) => {
     if (!items.length) return;
@@ -122,29 +281,4 @@ for (const locale of ['en', 'zh'] as const) {
     await expect(page.locator('#category')).toHaveValue(pdf.category);
     await expect(row).toBeVisible();
   });
-
-  test(
-    'blocked decorative images preserve the box and guide without scripts ' + locale,
-    async ({ browser }) => {
-      const page = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 320, height: 768 } });
-      try {
-        await page.route('**/component-center/**/*.png', (route) => route.abort());
-        await page.goto(path);
-        if (!items.length) {
-          await expect(page.locator('.artwork')).toHaveCount(0);
-          return;
-        }
-        const row = page.locator('a.entry').first();
-        await expect(row.locator('.component-glyph svg')).toBeVisible();
-        await row.click();
-        await expect(page.locator('h1 .component-glyph svg')).toBeVisible();
-        await expect(page.locator('article #readme')).toBeVisible();
-        await expect(page.locator('article #source')).toContainText(items[0].digest);
-        const sample = project(items[0])?.example;
-        if (sample) await expect(page.locator('.example h2')).toHaveText(sample.question);
-      } finally {
-        await page.close();
-      }
-    },
-  );
 }
