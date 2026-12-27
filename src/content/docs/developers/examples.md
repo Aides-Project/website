@@ -14,7 +14,7 @@ node cli/index.mts test examples/observations docs/cases.json
 node --test cli/test/sdk.test.mts
 ```
 
-[Writing](https://github.com/Aides-Project/components/tree/f1d1bbafa0307138d68067121f5e02eb0ff8376d/examples/writing) contains a single Skill. [Observations](https://github.com/Aides-Project/components/tree/f1d1bbafa0307138d68067121f5e02eb0ff8376d/examples/observations) combines a dataset, synthetic HTTP and a script. Contract tests use fixed data. Do not run untrusted scripts in Node.
+[Writing](https://github.com/Aides-Project/components/tree/cf142bb6c7416e5f115cbe1527864da27f04f035/examples/writing) contains a single Skill. [Observations](https://github.com/Aides-Project/components/tree/cf142bb6c7416e5f115cbe1527864da27f04f035/examples/observations) combines a dataset, synthetic HTTP and a script. Contract tests use fixed data. Do not run untrusted scripts in Node.
 
 Set `AIDES_DESKTOP` to the absolute path of a locally built AidesDesktop debug executable. Preview a native page in an isolated session.
 

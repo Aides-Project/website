@@ -2,7 +2,7 @@
   "$schema":"https://json-schema.org/draft/2020-12/schema",
   "$id":"https://raw.githubusercontent.com/Aides-Project/components/main/schemas/v1/connector.json",
   "title":"Connector",
-  "allOf":[{"$ref":"apple.json#/$defs/connector"},{"$ref":"drive.json#/$defs/connector"}],
+  "allOf":[{"$ref":"apple.json#/$defs/connector"},{"$ref":"drive.json#/$defs/connector"},{"$ref":"../oauth/v2/reference.json#/$defs/connector"}],
   "type":"object","additionalProperties":false,
   "properties":{
     "configuration":{"$ref":"shape.json","properties":{"type":{"const":"object"}}},
@@ -24,8 +24,8 @@
       "connections":{"minItems":1,"maxItems":1,"items":{
         "required":["id","origin"],"additionalProperties":false,
         "properties":{
-          "id":{"pattern":"^[a-z][a-z0-9-]{0,57}$"},
-          "origin":{"type":"string","maxLength":261,"pattern":"^https://(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$"}
+          "id":{"$ref":"../oauth/v1/payload.json#/$defs/service"},
+          "origin":{"$ref":"../oauth/v1/payload.json#/$defs/origin"}
         }
       }},
       "resources":{"const":[{"id":"service","type":"resource"}]},
@@ -94,7 +94,11 @@
         "url":{"type":"string","pattern":"^https://"},"query":{"$ref":"component.json#/$defs/strings"},
         "body":{"$ref":"component.json#/$defs/strings"},"select":{"type":"string"},
         "resultKey":{"type":"string"},"ifMatch":{"type":"string"},
-        "script":{"type":"string","pattern":"^connector/scripts/.+\\.js$"},
+        "script":{
+          "description":"Use connectors/scripts/ for new packages. Legacy connector/scripts/ is read-only. All scripts and entries must use the same package directory.",
+          "type":"string","maxLength":240,
+          "pattern":"^connectors?/scripts/(?:[A-Za-z0-9](?:[A-Za-z0-9_.-]*[A-Za-z0-9_-])?/){0,4}[A-Za-z0-9][A-Za-z0-9_.-]*\\.js$"
+        },
         "slot":{"type":"string"},"proposes":{"type":"string"},
         "resourceFields":{"$ref":"component.json#/$defs/strings"},"pagination":{"$ref":"component.json#/$defs/strings"},
         "bind":{"$ref":"component.json#/$defs/strings"},"fixed":{"type":"object","additionalProperties":{"type":"string"}},

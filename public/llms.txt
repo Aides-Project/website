@@ -56,6 +56,11 @@ Install from Components → Official catalog in Aides. Add the component to an A
 - [Native pages](https://aides.dev/schemas/v1/ui.json)
 - [Localization](https://aides.dev/schemas/v1/locale.json)
 - [Host operations](https://aides.dev/schemas/v1/host.json)
+- [Service groups](https://aides.dev/schemas/v1/service-groups.json)
+- [Service routes](https://aides.dev/schemas/v1/service-group-routes.json)
+- [OAuth v1 payload](https://aides.dev/schemas/oauth/v1/payload.json)
+- [OAuth v2 payload](https://aides.dev/schemas/oauth/v2/payload.json)
+- [OAuth v2 references](https://aides.dev/schemas/oauth/v2/reference.json)
 
 ## 0.8.1 host contracts
 
@@ -63,5 +68,5 @@ These contracts do not imply catalog availability, live credentials or device ac
 
 - [Apple operations](https://aides.dev/schemas/v1/apple.json)
 - [Apple operation matrix](https://aides.dev/schemas/v1/apple-matrix.json)
-- [Apple route table](https://github.com/Aides-Project/components/blob/f1d1bbafa0307138d68067121f5e02eb0ff8376d/specifications/v1/apple-routes.json)
+- [Apple route table](https://github.com/Aides-Project/components/blob/cf142bb6c7416e5f115cbe1527864da27f04f035/specifications/v1/apple-routes.json)
 - [Google Drive services](https://aides.dev/schemas/v1/drive.json)
