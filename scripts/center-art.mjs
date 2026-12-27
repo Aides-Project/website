@@ -3,6 +3,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import sharp from 'sharp';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { idPattern, ownerID } from './upstream/registry.mts';
 import lock from './center-art-lock.json' with { type: 'json' };
 
@@ -68,6 +69,59 @@ function eligible(entry, repositories) {
     return pin;
 }
 
+// Only report controlled diagnostics. Never print response bodies, headers or
+// exception messages from the network, filesystem or image decoder.
+class SourceError extends Error {}
+
+async function download(url, { request, deadline, cap, mime }) {
+  for (let attempt = 1; ; attempt++) {
+    deadline.throwIfAborted();
+    let delay = 500 * 2 ** (attempt - 1);
+    let reason = 'transport failure';
+    try {
+      const response = await request(url, {
+        redirect: 'error',
+        credentials: 'omit',
+        signal: AbortSignal.any([deadline, AbortSignal.timeout(15000)]),
+      });
+      const { status, headers } = response;
+      if (response.redirected || status !== 200) {
+        await response.body?.cancel();
+        reason = 'HTTP ' + status;
+        const retry = headers.get('retry-after');
+        if (response.redirected || ![408, 429, 500, 502, 503, 504].includes(status))
+          throw new SourceError(reason);
+        if (retry !== null) {
+          const wait = /^\d+$/.test(retry) ? Number(retry) * 1000 : Date.parse(retry) - Date.now();
+          if (!Number.isFinite(wait) || wait > 10000) throw new SourceError(reason);
+          delay = Math.max(delay, wait);
+        } else if (status === 429) throw new SourceError(reason);
+      } else {
+        if (
+          headers.get('content-type')?.split(';')[0].trim().toLowerCase() !== mime ||
+          !(Number(headers.get('content-length')) <= cap) ||
+          !response.body
+        ) {
+          await response.body?.cancel();
+          throw new SourceError('invalid image response');
+        }
+        let size = 0;
+        const chunks = [];
+        for await (const part of response.body) {
+          size += part.byteLength;
+          if (size > cap) throw new SourceError('oversized image');
+          chunks.push(part);
+        }
+        return Buffer.concat(chunks);
+      }
+    } catch (error) {
+      if (error instanceof SourceError) throw error;
+    }
+    if (attempt === 3) throw new SourceError(reason + ' after 3 attempts');
+    await sleep(delay, undefined, { signal: deadline });
+  }
+}
+
 async function source(pin, kind, { cacheDir, repositories, fetch: request, deadline }) {
   const { file, cap } = specs[kind];
   const hash = pin.sha256[kind];
@@ -81,33 +135,12 @@ async function source(pin, kind, { cacheDir, repositories, fetch: request, deadl
   } catch {
     // Cache contents are optional and never establish trust.
   }
-  assert(repositories && !deadline.aborted);
+  if (!repositories) throw new SourceError('repository listing unavailable and cache miss');
   const url =
     'https://raw.githubusercontent.com/Aides-Project/comp-' + pin.id + '/' + pin.commit + '/artwork/' + file;
-  const response = await request(url, {
-    redirect: 'error',
-    credentials: 'omit',
-    signal: AbortSignal.any([deadline, AbortSignal.timeout(15000)]),
-  });
   const mime = file.endsWith('.svg') ? 'image/svg+xml' : 'image/png';
-  if (
-    response.status !== 200 ||
-    response.redirected ||
-    response.headers.get('content-type')?.split(';')[0].trim().toLowerCase() !== mime ||
-    !(Number(response.headers.get('content-length')) <= cap)
-  ) {
-    await response.body?.cancel();
-    throw Error('Unexpected artwork response');
-  }
-  let size = 0;
-  const chunks = [];
-  for await (const part of response.body) {
-    size += part.byteLength;
-    assert(size <= cap);
-    chunks.push(part);
-  }
-  const bytes = Buffer.concat(chunks);
-  assert.equal(digest(bytes), hash);
+  const bytes = await download(url, { request, deadline, cap, mime });
+  if (digest(bytes) !== hash) throw new SourceError('digest mismatch');
   const temp = path + '.' + randomUUID();
   try {
     await mkdir(cacheDir, { recursive: true });
@@ -252,14 +285,23 @@ export async function buildCenterArt(
   await Promise.all(
     Array.from({ length: Math.min(4, jobs.length) }, async () => {
       for (const { pin, kind, assets } of queue) {
+        let stage = 'source';
         try {
           const bytes = await source(pin, kind, options);
+          stage = 'render';
           const rendered = await renderCenterArt(kind, bytes);
+          stage = 'write';
           await mkdir(join(outputDir, directory), { recursive: true });
           for (const { data, asset } of rendered) await writeFile(join(outputDir, asset.path), data);
           assets[kind] = rendered.map(({ asset }) => asset);
-        } catch {
-          onWarning(pin.id + ': unavailable ' + kind + ' artwork');
+        } catch (error) {
+          const reason =
+            error instanceof SourceError
+              ? error.message
+              : options.deadline.aborted && stage === 'source'
+                ? 'deadline exceeded'
+                : 'failed';
+          onWarning(pin.id + ': unavailable ' + kind + ' artwork (' + stage + ': ' + reason + ')');
         }
       }
     }),

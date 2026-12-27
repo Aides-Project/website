@@ -210,7 +210,8 @@ test('a changed artwork input affects only its derivatives, while transport erro
   ]) {
     const result = await buildCenterArt([entry], out, { ...options, fetch: async () => response });
     assert.deepEqual(result.get(entry.id), { ...next, mono: [] });
-    assert.deepEqual(warnings.splice(0), ['art-test: unavailable mono artwork']);
+    assert.equal(warnings.length, 1);
+    assert.match(warnings.pop(), /^art-test: unavailable mono artwork \(source: /);
   }
 });
 
@@ -249,4 +250,29 @@ test('rejects oversized pixels, wrong channels, incomplete, animated or trailing
   ]) {
     await assert.rejects(renderCenterArt('illustration', bytes));
   }
+});
+
+test('transient source failures recover within the budget and permanent failures stay isolated', async (t) => {
+  const { out, options, warnings } = await fixture(t);
+  const calls = { color: 0, mono: 0, banner: 0, illustration: 0 };
+  const result = await buildCenterArt([entry], out, {
+    ...options,
+    fetch: async (url, init) => {
+      const kind = Object.keys(names).find((k) => url.endsWith('/' + names[k]));
+      const n = ++calls[kind];
+      if (kind === 'mono') return new Response(null, { status: 404 });
+      if (kind === 'banner') return new Response(null, { status: 503 });
+      if (kind === 'color' && n === 1) throw Error('sensitive details');
+      if (kind === 'illustration' && n === 1)
+        return new Response(null, { status: 429, headers: { 'retry-after': '0' } });
+      return options.fetch(url, init);
+    },
+  });
+  assert.deepEqual(calls, { color: 2, mono: 1, banner: 3, illustration: 2 });
+  assert.deepEqual(warnings.sort(), [
+    'art-test: unavailable banner artwork (source: HTTP 503 after 3 attempts)',
+    'art-test: unavailable mono artwork (source: HTTP 404)',
+  ]);
+  assert.equal(result.get(entry.id).color.length, 2);
+  assert.equal(result.get(entry.id).illustration.length, 2);
 });
