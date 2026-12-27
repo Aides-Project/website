@@ -1,9 +1,9 @@
 // Import reviewed documentation as static text only. Never run source checkout code.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { posix } from 'node:path';
-import { optionalSchemas, verifySchemas } from './specification-schemas.mjs';
+import { oauthSchemas, optionalSchemas, verifySchemas } from './specification-schemas.mjs';
 
 const [, , source, commit, mode] = process.argv;
 assert(source && /^[a-f0-9]{40}$/.test(commit), 'provide a components checkout and full reviewed commit');
@@ -18,15 +18,18 @@ const files = git('ls-tree', '-z', '--name-only', commit + ':schemas/v1')
   .filter(Boolean);
 const outputs = new Map();
 verifySchemas(files, (file) => {
-  const raw = read('schemas/v1/' + file);
-  outputs.set('public/schemas/v1/' + file, raw);
+  const path = posix.join('schemas/v1', file);
+  const raw = read(path);
+  outputs.set('public/' + path, raw);
   return raw;
 });
 
 // Links to sibling specifications, the Apple routes and directories must
 // resolve at this exact revision even when read outside the source tree.
 const markdown = read('specifications/v1/README.md');
-assert(!/<\/?[a-zA-Z]|javascript:|data:text|\]\(\/\//i.test(markdown));
+// These literal localization key templates are code spans in the source.
+const prose = markdown.replaceAll(/`(?:op\.<operation>|field\.<leaf>|ui\.<leaf>\.<value>)`/g, '');
+assert(!/<\/?[a-zA-Z]|javascript:|data:text|\]\(\/\//i.test(prose));
 const spec = markdown.replaceAll(/\]\(([^)]+)\)/g, (link, target) => {
   if (target.startsWith('#') || target.startsWith('https://')) return link;
   assert(/^[\w.-][\w./-]*(?:#[\w-]+)?$/.test(target), 'Unexpected Markdown target ' + target);
@@ -48,6 +51,10 @@ outputs.set('src/data/specifications.json', JSON.stringify({ commit }) + '\n');
 
 if (mode === '--check') {
   assert.deepEqual(readdirSync('public/schemas/v1').sort(), files.toSorted());
+  for (const name of oauthSchemas) {
+    const path = posix.join('public/schemas/v1', name);
+    assert.equal(existsSync(path), outputs.has(path), 'Unexpected OAuth mirror: ' + path);
+  }
   // Compare independently reviewed executable mirrors, vectors and keys.
   // This importer must not replace them.
   for (const [file, path] of Object.entries({
@@ -63,10 +70,12 @@ if (mode === '--check') {
   }
 } else {
   // Only replace the snapshot after all schema references and the Markdown pass validation.
-  mkdirSync('public/schemas/v1', { recursive: true });
-  mkdirSync('public/developers/components', { recursive: true });
-  for (const [file, raw] of outputs) writeFileSync(file, raw);
-  for (const name of optionalSchemas) {
-    if (!files.includes(name)) rmSync('public/schemas/v1/' + name, { force: true });
+  for (const [file, raw] of outputs) {
+    mkdirSync(posix.dirname(file), { recursive: true });
+    writeFileSync(file, raw);
+  }
+  for (const name of [...optionalSchemas, ...oauthSchemas]) {
+    const path = posix.join('public/schemas/v1', name);
+    if (!outputs.has(path)) rmSync(path, { force: true });
   }
 }

@@ -9,12 +9,22 @@ description: '将 component.json 中的每个入口对应到宿主读取的文�
 
 | 入口      | 文件                   | 用途                                          |
 | --------- | ---------------------- | --------------------------------------------- |
-| Connector | `connector/*.json`     | 声明有类型的操作、资源和连接                  |
+| Connector | `connectors/*.json`    | 声明有类型的操作、资源和连接                  |
 | Skill     | `skills/<id>/SKILL.md` | 用 Markdown 描述任务，YAML 文件头含名称与说明 |
 | View      | `views/*.json`         | 使用原生控件定义页面                          |
 | Widget    | `widgets/*.json`       | 在仪表板展示精简内容                          |
 
 每类入口使用稳定的 ID。`connector:docs` 等引用只在当前安装实例内解析。请明确声明可选依赖。引用入口不会授予访问权。
+
+## 迁移连接器目录（开发预览）
+
+使用支持新目录的 CLI、客户端和工作区主机。若发布版工具或下方清单参考仍要求单数目录，请使用配套的开发版本做本地验证，暂缓发布。在源码中将整个目录移到 `component/connectors/`。清单与脚本路径以 `component/` 的内容为根，包内不含此前缀。
+
+1. 将每个 `connectors[].entry` 更新为对应的路径，例如 `connectors/station.json`。将每个 `execution.script` 更新为对应的新路径，例如 `connectors/scripts/compare.js`。多个操作可以共用同一个脚本。
+2. 保留 `connector:station` 等依赖、操作 ID、绑定和权限。将 `minAidesVersion` 设为至少 `0.8.6`，保留已有的更高要求。没有连接器的包无需为此次目录变更提高版本要求。
+3. 运行 CLI 的 `validate`、`package` 和 `verify`。遇到目录混用、缺失文件或路径冲突时，先核对大小写及所有引用。不要覆盖文件、创建链接或尝试另一条路径。
+
+旧包按原有的 `connector/` 路径读取和验签。保留已安装副本、原始签名包和旧版本。迁移后的源码通过审核后另发新版本。
 
 ## 选择兼容版本
 
@@ -32,6 +42,6 @@ description: '将 component.json 中的每个入口对应到宿主读取的文�
 
 ## 控制包体积
 
-使用 UTF-8、普通文件和相对路径。凭据、测试与开发说明放在组件包外。脚本须明确引用并放在 `connector/scripts/` 下。技能参考材料放在其独立的 `references/` 目录。
+使用 UTF-8、普通文件和相对路径。凭据、测试与开发说明放在组件包外。脚本须明确引用并放在 `connectors/scripts/` 下。技能参考材料放在其独立的 `references/` 目录。
 
 标准 ZIP 不压缩，最多 128 个文件，单文件 512 KiB，内容合计 4 MiB，压缩包上限 5 MiB。技能文件上限为 32 KiB。使用 CLI 打包以保持文件顺序和头部格式。详见[清单参考](/developers/components/manifest.md)和[示例](/zh/developers/examples)。

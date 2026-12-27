@@ -34,6 +34,8 @@ Install from Components → Official catalog in Aides. Add the component to an A
 ## Component development
 
 - [Build a Skill](https://aides.dev/developers/getting-started)
+- [Package format and connector migration (development preview)](https://aides.dev/developers/components)
+- [组件包格式与连接器迁移（开发预览）](https://aides.dev/zh/developers/components)
 - [Manifest](https://aides.dev/developers/components/manifest.md)
 - [Operation permissions](https://aides.dev/developers/components/permissions.md)
 - [Host reference](https://aides.dev/developers/reference)

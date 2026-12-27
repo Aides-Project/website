@@ -21,7 +21,11 @@ to compare the generated files, executable mirrors, vectors and registry keys
 without writing. Review changes to code or keys separately. The importer
 does not install them. It accepts the original five schemas, the host extension
 and the referenced Apple (`apple.json`, `apple-matrix.json`) and Drive
-(`drive.json`) extensions. Native map, slider, plot and formula controls
+(`drive.json`) extensions. Check the paired service-group schemas
+(`service-groups.json` and `service-group-routes.json`) together. Snapshots
+that reference OAuth also require `schemas/oauth/v1/payload.json`,
+`schemas/oauth/v2/payload.json` and `schemas/oauth/v2/reference.json` from
+the same revision. The importer resolves the entire graph offline. Native map, slider, plot and formula controls
 remain in `ui.json`. These declarations specify a contract. Check actual host
 capabilities and the signed catalog for availability. Keep
 the links in both developer guides and `public/llms.txt` aligned with the

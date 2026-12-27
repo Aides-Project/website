@@ -65,6 +65,43 @@ describe('offline v1 schema references', () => {
     orphan['apple.json'].$ref = 'https://example.invalid/apple-matrix.json';
     expect(() => verify(orphan)).toThrow('Unresolved schema reference');
   });
+  it('keeps service group routes and the dedicated connector schema together', () => {
+    const files = services();
+    files['service-groups.json'] = {
+      $id: base + 'service-groups.json',
+      allOf: [{ $ref: 'connector.json' }, { $ref: 'service-group-routes.json' }],
+    };
+    files['service-group-routes.json'] = {
+      $id: base + 'service-group-routes.json',
+      $ref: 'service-groups.json',
+    };
+    expect(verify(files)).toBe(11);
+    files['service-groups.json'].allOf.shift();
+    expect(() => verify(files)).toThrow('Missing service connector schema');
+    delete files['service-groups.json'];
+    expect(() => verify(files)).toThrow('Unresolved schema reference');
+  });
+  it('resolves only the known OAuth chain and checks every local pointer', () => {
+    const files = extended();
+    const names = Object.keys(files);
+    const v1 = '../oauth/v1/payload.json';
+    const v2 = '../oauth/v2/payload.json';
+    const reference = '../oauth/v2/reference.json';
+    files[v1] = { $id: new URL(v1, base).href, $defs: { service: {} } };
+    files[v2] = { $id: new URL(v2, base).href, $ref: '../v1/payload.json#/$defs/service' };
+    files[reference] = { $id: new URL(reference, base).href, $ref: 'payload.json' };
+    const check = () => verifySchemas(names, (file) => JSON.stringify(files[file]));
+    files['host.json'].description = '../oauth/v1/payload.json';
+    expect(check()).toBe(6);
+    for (const name of ['connector.json', 'host.json']) {
+      files[name].anyOf = [{ $ref: v1 }, { $ref: reference }];
+    }
+    expect(check()).toBe(9);
+    files[v2].$ref = '../v1/payload.json#/$defs/unknown';
+    expect(check).toThrow('Unresolved schema reference');
+    files[v2].$ref = '../v1/unreviewed.json';
+    expect(check).toThrow('Unresolved schema reference');
+  });
   it('requires the host file, its execution definition and internal references together', () => {
     const files = extended();
     delete files['host.json'].$defs.settings;
@@ -137,12 +174,18 @@ it('imports only reviewed Git blobs and preserves the last snapshot if verificat
     writeFileSync(join(repo, 'specifications/v1/apple-routes.json'), '[]');
     writeFileSync(
       join(repo, 'specifications/v1/README.md'),
-      '# Reference\n## Operations\n[Apple](apple-routes.json) [Auth](../oauth/v1/README.md#issuer) [Cases](../../conformance/registry/) [Section](#operations)',
+      '# Reference\n## Operations\n`op.<operation>` `field.<leaf>` `ui.<leaf>.<value>`\n[Apple](apple-routes.json) [Auth](../oauth/v1/README.md#issuer) [Cases](../../conformance/registry/) [Section](#operations)',
     );
     const latest = snapshot(services());
     rmSync(join(repo, 'specifications/v1/apple-routes.json'));
     const stale = snapshot({});
+    writeFileSync(
+      join(repo, 'specifications/v1/README.md'),
+      '# Reference\n## Operations\n<script>alert(1)</script>',
+    );
+    const unsafe = snapshot({});
     sync(latest);
+    expect(() => sync(unsafe)).toThrow();
     sync(latest, '--check');
     const doc = read('public/developers/components/permissions.md');
     expect(doc).toContain('/blob/' + latest + '/specifications/v1/apple-routes.json');
