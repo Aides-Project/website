@@ -11,15 +11,22 @@ it('explains account limits once per service in both languages', () => {
     expect(note).toContain('Outlook');
     expect(note).toContain('Fastmail');
     expect(note).toContain('OAuth');
-    expect(note).toContain(locale === 'zh' ? '暂时无法登录' : 'unavailable');
+    expect(note).toContain(locale === 'zh' ? '暂时无法登录' : 'cannot sign in');
     expect(note).not.toContain('SMTP');
   }
 });
 
-it.each(['onedrive', 'vercel'])('states the OAuth requirement for %s', (connection) => {
-  expect(accountNote([{ connection }], 'en')).toMatch(/unavailable without an approved OAuth configuration/);
-  expect(accountNote([{ connection }], 'zh')).toMatch(/未获准.*OAuth.*暂时无法登录/);
-});
+it.each(['gmail', 'outlook', 'googledrive', 'onedrive', 'vercel'])(
+  'states the OAuth requirement for %s',
+  (connection) => {
+    expect(accountNote([{ connection }], 'en')).toMatch(
+      /cannot sign in.*workspace host.*approved OAuth client.*Installing the component alone/,
+    );
+    expect(accountNote([{ connection }], 'zh')).toMatch(
+      /暂时无法登录.*工作区主机.*获批的 OAuth 客户端.*仅安装组件/,
+    );
+  },
+);
 
 it('distinguishes limited Cloudflare tokens from OAuth-only accounts', () => {
   expect(accountNote([{ connection: 'cloudflare' }], 'en')).toContain('token limited');
@@ -65,7 +72,7 @@ it.each(['en', 'zh'] as const)(
     for (const connection of ['gmailagent', 'googledriveagent']) {
       const notice = accountNote([{ connection }], lang);
       expect(notice).toContain(agent);
-      expect(notice).toContain('0.8.1');
+      expect(notice).not.toMatch(/\b\d+\.\d+\.\d+\b/);
       expect(notice).toContain(en ? 'local MLX model' : '本地 MLX 模型');
       expect(notice).toContain(en ? 'private task' : '私密任务');
     }

@@ -47,8 +47,8 @@ export function accountNote(
     const names = new Intl.ListFormat(locale).format(pending);
     notes.push(
       t(
-        `Aides 0.8.1 lacks sign-in for ${names}. Sign-in is unavailable without an approved OAuth configuration.`,
-        `Aides 0.8.1 不支持登录 ${names}。未获准配置相应的 OAuth 客户端时，暂时无法登录。`,
+        `The public Aides app cannot sign in to ${names} yet. The workspace host needs an approved OAuth client. Installing the component alone does not enable sign-in.`,
+        `公开版 Aides 暂时无法登录 ${names}。工作区主机需要内置获批的 OAuth 客户端。仅安装组件无法开通登录。`,
       ),
     );
   }
