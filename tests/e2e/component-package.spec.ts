@@ -20,6 +20,17 @@ for (const prefix of ['', '/zh']) {
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(new RegExp(prefix + '/developers/reference$'));
     await expect(main.locator('a[href="/schemas/v1/connector.json"]')).toBeVisible();
+    const sample = main.locator('pre').filter({ hasText: '"widgetPresentation"' });
+    const widget = JSON.parse(await sample.innerText());
+    expect(widget.size).toBe('medium');
+    expect(widget.widgetPresentation).toEqual({
+      version: 1,
+      variants: { small: { maxRows: 1 }, medium: { maxRows: 3 }, large: { maxRows: 6 } },
+      sample: { rows: [{ title: widget.title, value: widget.layout[0].text }] },
+    });
+    for (const text of ['1 × 1', '2 × 1', '2 × 2', 'widgetPresentation:1', '--size small', '--size large']) {
+      await expect(main).toContainText(text);
+    }
   });
 }
 

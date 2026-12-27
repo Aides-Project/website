@@ -47,9 +47,59 @@ node "$AIDES_COMPONENT_CLI" preview exercise views/overview.json normal - zh-Han
 node "$AIDES_COMPONENT_CLI" preview exercise widgets/summary.json empty - en
 ```
 
-CLI 会补充英文源文案，并将示例的最低 Aides 版本提高到 0.8.0。检查两个页面的[词典](/schemas/v1/locale.json)覆盖率，分别用两种语言预览 `normal`、`empty`、`error` 和 `denied` 状态。横线表示省略模拟数据文件。预览在离线环境中渲染页面，不会授予访问权。
+前述模板固定版本的 CLI 会补充英文源文案，并将示例的最低 Aides 版本提高到 0.8.0。检查两个页面的[词典](/schemas/v1/locale.json)覆盖率，分别用两种语言预览 `normal`、`empty`、`error` 和 `denied` 状态。横线表示省略模拟数据文件。预览在离线环境中渲染页面，不会授予访问权。
 
 按[调用资格表](/developers/components/permissions.md)逐入口核对。页面自动数据源只能读取。脚本仅可读取同一连接器声明的子操作，变更须由宿主审批。外部读取和发送给云模型分别授权。资料集合保存显式导入的副本，原件访问需要另行授权。多个读取者分别绑定到具名资源槽，查询分页须核对修订号。定时网络读取与记录提醒要单独选择设备、时区和预算。
+
+## Widget 三档尺寸（开发预览）
+
+前面的练习使用固定版本的工具。请另选一套在 `--help` 中列出 `--size` 的开发版 CLI。将 `AIDES_COMPONENT_CLI` 指向该 CLI，将 `AIDES_DESKTOP` 指向配套的隔离调试程序。从空目录开始。
+
+```sh
+node "$AIDES_COMPONENT_CLI" init widget-demo agenda
+node "$AIDES_COMPONENT_CLI" add widget-demo widget summary
+```
+
+清单保留 `schemaVersion` 1，将 `minAidesVersion` 设为稳定版 `0.8.6` 或更高版本。主机和客户端都需要支持 `widgetPresentation:1`。这个标记只表示展示能力，不授予访问权。只有 Widget 可声明 `widgetPresentation`，页面 `presentationVersion` 使用 3 或 4。请对照下例核对生成的 `widget-demo/widgets/summary.json`。
+
+```json
+{
+  "presentationVersion": 4,
+  "title": "@l10n:widget.summary.title",
+  "layout": [{ "type": "text", "text": "@l10n:widget.summary.welcome" }],
+  "size": "medium",
+  "widgetPresentation": {
+    "version": 1,
+    "variants": {
+      "small": { "maxRows": 1 },
+      "medium": { "maxRows": 3 },
+      "large": { "maxRows": 6 }
+    },
+    "sample": {
+      "rows": [{ "title": "@l10n:widget.summary.title", "value": "@l10n:widget.summary.welcome" }]
+    }
+  }
+}
+```
+
+| 尺寸     | 正方形格数 | 最多行数 | 优先展示                   |
+| -------- | ---------- | -------- | -------------------------- |
+| `small`  | 1 × 1      | 1        | 关键值及正负号、单位或时间 |
+| `medium` | 2 × 1      | 3        | 对比或趋势                 |
+| `large`  | 2 × 2      | 6        | 摘要及更多明细             |
+
+三档都要声明。每档只填一个不超过上限的正整数 `maxRows`。宿主决定位置、间距和字体，依次采用已保存的布局尺寸、现有绑定尺寸、推荐的 `size`，最后回退到 `medium`。旧包可以缺省展示声明，原件保持不变。
+
+在 `widget-demo/locales/en.json` 中把生成的标题改为“Design review”，欢迎语改为“09:30–10:00”。在 `zh-Hans.json` 中为相同的键填写“设计评审”和“09:30–10:00”。提供 1–6 行合成数据，每行含 `title`、`value` 和可选的 `detail`。每个字段只接受无参数的 `@l10n:` 引用。每条译文限 256 个 UTF-8 字节的纯文本，紧凑编码的 `sample` 总计不超过 4,096 字节。
+
+```sh
+node "$AIDES_COMPONENT_CLI" validate widget-demo
+node "$AIDES_COMPONENT_CLI" locales widget-demo
+node "$AIDES_COMPONENT_CLI" preview widget-demo widgets/summary.json normal - en --size small
+node "$AIDES_COMPONENT_CLI" preview widget-demo widgets/summary.json denied - zh-Hans --size large
+```
+
+在每档尺寸下分别以中英文检查 `normal`、`empty`、`error` 和 `denied` 四种状态。每次先关闭上一个预览。编辑器用相同的原生布局展示静态样例。样例禁止使用真实记录、缓存、文件引用、URL、脚本和操作。实况读取失败时不得展示样例值。选用其他领域的模板不会转移数据或权限。
 
 ## 宿主操作（开发预览）
 

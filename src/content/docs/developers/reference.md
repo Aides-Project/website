@@ -47,9 +47,59 @@ node "$AIDES_COMPONENT_CLI" preview exercise views/overview.json normal - zh-Han
 node "$AIDES_COMPONENT_CLI" preview exercise widgets/summary.json empty - en
 ```
 
-The CLI adds English messages and raises the example’s minimum Aides version to 0.8.0. Check the [dictionary](/schemas/v1/locale.json) coverage for both pages. Repeat in both languages with `normal`, `empty`, `error` and `denied`. The dash omits the fixture. Preview renders the page offline without granting access.
+The CLI pinned by that template adds English messages and raises the example’s minimum Aides version to 0.8.0. Check the [dictionary](/schemas/v1/locale.json) coverage for both pages. Repeat in both languages with `normal`, `empty`, `error` and `denied`. The dash omits the fixture. Preview renders the page offline without granting access.
 
 Review the [caller matrix](/developers/components/permissions.md). Automatic page sources can only read. Scripts may request declared child reads within their connector and propose changes for host review. Authorize external reads and cloud disclosure separately. Explicitly imported document copies have their own lifetime. Original files require separate access. Bind each reader to named resource slots and check revisions on every page of a query. Authorize scheduled reads and record notifications with their own device, zone and budget.
+
+## Three Widget sizes (development preview)
+
+Use a separate development CLI whose `--help` lists `--size`. Point `AIDES_COMPONENT_CLI` at that CLI and `AIDES_DESKTOP` at a matching isolated debug build. The earlier exercise uses pinned tools. Start in an empty working directory.
+
+```sh
+node "$AIDES_COMPONENT_CLI" init widget-demo agenda
+node "$AIDES_COMPONENT_CLI" add widget-demo widget summary
+```
+
+Keep manifest `schemaVersion` at 1 and set `minAidesVersion` to stable `0.8.6` or later. Both host and client need `widgetPresentation:1` for this display contract. It grants no access. Only Widgets can declare `widgetPresentation`. Use page `presentationVersion` 3 or 4. Check the generated `widget-demo/widgets/summary.json` against this example.
+
+```json
+{
+  "presentationVersion": 4,
+  "title": "@l10n:widget.summary.title",
+  "layout": [{ "type": "text", "text": "@l10n:widget.summary.welcome" }],
+  "size": "medium",
+  "widgetPresentation": {
+    "version": 1,
+    "variants": {
+      "small": { "maxRows": 1 },
+      "medium": { "maxRows": 3 },
+      "large": { "maxRows": 6 }
+    },
+    "sample": {
+      "rows": [{ "title": "@l10n:widget.summary.title", "value": "@l10n:widget.summary.welcome" }]
+    }
+  }
+}
+```
+
+| Size     | Square cells | Maximum rows | Show first                        |
+| -------- | ------------ | ------------ | --------------------------------- |
+| `small`  | 1 × 1        | 1            | Key value with sign, unit or time |
+| `medium` | 2 × 1        | 3            | Comparison or trend               |
+| `large`  | 2 × 2        | 6            | Summary and supporting rows       |
+
+Declare all three variants. Each takes just a positive integer `maxRows` up to the limit above. The host chooses positions, spacing and fonts. It uses the saved layout size first, then the existing binding, the recommended `size` and finally `medium`. Older packages can omit the declaration. Keep the original files intact.
+
+In `widget-demo/locales/en.json`, change the generated title to “Design review” and the welcome value to “09:30–10:00”. Add the same keys to `zh-Hans.json` with “设计评审” and “09:30–10:00”. Use 1–6 synthetic rows with `title`, `value` and optional `detail`. Each field takes a parameter-free `@l10n:` key. Keep each translation within 256 UTF-8 bytes of plain text and the compact `sample` within 4,096 bytes.
+
+```sh
+node "$AIDES_COMPONENT_CLI" validate widget-demo
+node "$AIDES_COMPONENT_CLI" locales widget-demo
+node "$AIDES_COMPONENT_CLI" preview widget-demo widgets/summary.json normal - en --size small
+node "$AIDES_COMPONENT_CLI" preview widget-demo widgets/summary.json denied - zh-Hans --size large
+```
+
+Repeat in both languages at each size with `normal`, `empty`, `error` and `denied`. Close each preview before opening the next. The gallery uses the same native layout with static examples. Exclude real records, caches, file references, URLs, scripts and actions. Never use sample values in place of an unavailable live reading. Choosing a template from another Area transfers no data or permission.
 
 ## Host operations (development preview)
 
