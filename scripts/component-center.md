@@ -22,6 +22,14 @@ For old releases without a structured guide, review both language versions again
 
 Artwork has an independent lifecycle. Verify the numeric owner and repository, inspect the four files under `artwork/` at a full immutable commit and record their byte digests in [the artwork lock](center-art-lock.json). Use release-neutral artwork. A change that depicts a version-specific capability needs an explicit version constraint before inclusion. Keep the lock separate from discovery and eligibility. No lock entry, branch, tag or example can add a recommendation. The [renderer](center-art.mjs) checks every cached or downloaded file and rasterizes only its restricted static icon vocabulary. Public builds need no neighboring repositories.
 
+## Preventing incomplete publications
+
+After the bilingual projection, [the coverage check](require-artwork.mjs) starts from the active signed recommendations and their matching reviewed pins. Each needs color, mono, illustration and banner PNGs at both scales. A current WebP approval also requires the exact approved output unless the operator explicitly selected PNG-only recovery. A missing record, missing scale or failed render stops ordinary reconciliation before it can announce a new publication. [Marketplace verification](verify-marketplace.mjs) compares the rendered PNG candidates with the indexes in both languages before deployment and after activation.
+
+When a check fails, inspect the component, kind, scale and source, render or write stage. Transient downloads have up to three attempts within the shared deadline. The build cache is only a hint. Its key advances with the reviewed inputs and the prior catalog so a newly admitted component can populate the next cache. Never satisfy a missing pin by fetching a branch or substituting an earlier component identity.
+
+A newly restricted release or catalog removal still takes precedence. When the previous membership cannot be recovered during a verified catalog change, allow for a removal as well. Inspect any coverage warning from these transitions and rerun reconciliation once the approved sources are available. Never restore withdrawn records from cached artwork.
+
 ## Reviewing service examples and access limits
 
 [Service copy](service-copy.json) pairs a short example and fallback instructions for Component Center with an access note for both Marketplace pages. Use a separate `id@version` for each reviewed package. Keep the exact minimum host and both translations together. Check each example against the tagged guide and what the shipping host allows. A text-only Skill must explain what the user provides and which external actions remain unavailable. Preserve the verified package summary, GitHub About and published guide.

@@ -10,6 +10,7 @@ import { verifyGitHubClient } from './github-client.mjs'
 import { publicFiles } from './public-files.mjs'
 import { checkCenter } from './check-center.mjs'
 import { buildArtwork } from './component-artwork.mjs'
+import { artworkPolicy, requireArtwork } from './require-artwork.mjs'
 import { buildCenter } from './component-center.mjs'
 import { chineseCopy } from './marketplace-copy.mjs'
 import { upcoming } from '../src/lib/upcoming.ts'
@@ -225,7 +226,9 @@ async function display({env,download,trusted,prior,record,local,releases,current
   }
   record.presentation=fingerprint(local.presentation)
   record.content=sha(bytes)
-  return bytes
+  const active=prior.registryV2??prior.registry
+  const changed=!!active && !!current && current.watermark.digest!==active.digest
+  return {bytes,...artworkPolicy(local.catalog,entries,cache,changed)}
 }
 
 export async function sync(env=process.env,download=get,trusted=keys,{api,warn=console.warn}={}){
@@ -274,8 +277,12 @@ export async function sync(env=process.env,download=get,trusted=keys,{api,warn=c
     record.registry=result.watermark
     if(!result.payload)record.registryExpired=true
   }else assert(!local.catalog)
-  const bytes=presentation && await display({env,download,trusted,prior,record,local,releases,current,api,warn})
-  const artwork=await buildArtwork('public',record.center,{onWarning:warn,disabled:env.AIDES_DISABLE_ARTWORK==='1'})
+  const projection=presentation && await display({env,download,trusted,prior,record,local,releases,current,api,warn})
+  const disabled=env.AIDES_DISABLE_ARTWORK==='1'
+  const artwork=await buildArtwork('public',record.center,{onWarning:warn,disabled})
+  // Outside the optional copy and encoder fallbacks, before recording changed
+  // or publishing any new digest. No failed build may prime a partial cache.
+  if(projection)requireArtwork('public',projection.current,{artwork,disabled,withdrawal:projection.withdrawal,warn})
   if(artwork)record.artwork=artwork
   // A reviewed, signed GitHub client can open the native review sheet during
   // the GitHub-only period. Recheck each time, never reuse cached permission.
@@ -295,7 +302,7 @@ export async function sync(env=process.env,download=get,trusted=keys,{api,warn=c
   record.digest=sha(JSON.stringify(record))
   write('src/data/registry.json',local)
   write('src/data/releases.json',releases)
-  if(bytes)writeFileSync('public/publication-content.json',bytes)
+  if(projection)writeFileSync('public/publication-content.json',projection.bytes)
   write('public/publication.json',record)
   if(env.GITHUB_OUTPUT)writeFileSync(env.GITHUB_OUTPUT,'changed='+(record.digest!==prior.digest)+'\n',{flag:'a'})
   return record

@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { parseHTML } from 'linkedom';
 import { atLeast, supportsCatalog } from '../src/lib/compatibility.ts';
 import { checkResponse } from './verify-artwork.mjs';
+import { readPublicFile } from './public-files.mjs';
 import { revalidate } from './asset-headers.mjs';
 import { get } from './sync-content.mjs';
 import { clientVersion } from './github-client.mjs';
@@ -97,6 +98,30 @@ function verifyCopy(source, entry, row, body, zh, url) {
   }
 }
 
+// A text fallback is legitimate for an unillustrated component. Once an
+// image has been projected, both pages must expose its exact PNG candidates.
+export function verifyPictures(row, detail, assets, url) {
+  for (const [root, selector, kind] of [
+    [row, '.component-glyph', 'color'],
+    [detail, '.component-glyph', 'color'],
+    [detail, '.scene-art', 'banner'],
+    [detail, '.guide-art', 'illustration'],
+  ]) {
+    const refs = assets?.[kind] ?? [];
+    if (!refs.length) continue;
+    const image = root.querySelector(selector + ' picture[data-image] img');
+    const paths = image
+      ?.getAttribute('srcset')
+      ?.split(',')
+      .map((x) => x.trim().split(/\s+/)[0]);
+    assert.deepEqual(
+      paths,
+      refs.map((ref) => ref.path),
+      url + ' ' + kind,
+    );
+  }
+}
+
 // Check the same routes before staging and after traffic changes. Every
 // requested path is derived locally from verified IDs, never from remote HTML.
 export async function verifyMarketplace(readPage, source, software, publication) {
@@ -124,6 +149,17 @@ export async function verifyMarketplace(readPage, source, software, publication)
   for (const prefix of ['', '/zh']) {
     const path = prefix + '/marketplace';
     const lang = prefix ? 'zh-Hans' : 'en';
+    const pictures = new Map();
+    if (publication?.center) {
+      const locale = prefix ? 'zh' : 'en';
+      const bytes = readPublicFile(
+        'public',
+        'component-center/v1/' + locale + '/index.json',
+        2 * 1024 * 1024,
+      );
+      assert.equal(sha(bytes), publication.center[locale]);
+      for (const entry of JSON.parse(bytes).entries) pictures.set(entry.id, entry.assets);
+    }
     const listing = await readPage(path);
     assert.equal(listing.documentElement.lang, lang, path);
     const rows = [...listing.querySelectorAll('a.entry')];
@@ -159,6 +195,7 @@ export async function verifyMarketplace(readPage, source, software, publication)
           );
           const body = detail.querySelector('article');
           assert(body?.textContent.includes(entry.digest), url);
+          verifyPictures(row, body, pictures.get(entry.id), url);
           if (source.presentation) verifyCopy(source, entry, row, body, !!prefix, url);
           assert(body.textContent.includes('Aides ' + entry.minAidesVersion + '+'), url);
           assert.equal(

@@ -470,6 +470,16 @@ test('presentation uses both signed channels, retains proven history and never g
   mkdirSync('.center-art-cache',{recursive:true})
   writeFileSync('.center-art-cache/'+source,image)
   offline=true
+  await assert.rejects(run({GITHUB_OUTPUT:'blocked'}), /Incomplete reviewed artwork .*writing\/color/)
+  assert(!existsSync('blocked'))
+  // Even an explicit WebP rollback must still publish every reviewed PNG.
+  await assert.rejects(run({AIDES_DISABLE_ARTWORK:'1'}), /Incomplete reviewed artwork/)
+  const icon=Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 72 72"><circle cx="36" cy="36" r="15" fill="#000000"/></svg>')
+  const banner=await sharp({create:{width:1792,height:512,channels:3,background:'#89abcd'}}).png().toBuffer()
+  for(const [kind,data] of Object.entries({mono:icon,color:icon,banner})){
+    pin.sha256[kind]=sha(data)
+    writeFileSync('.center-art-cache/'+pin.sha256[kind],data)
+  }
   await run()
   const plain=previous
   assert.equal(plain.artwork,undefined)
