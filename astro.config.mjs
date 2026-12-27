@@ -1,5 +1,6 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
+import { favicon } from './src/lib/favicon.mjs';
 import { publicFiles } from './scripts/public-files.mjs';
 
 // Check even unreferenced files before Astro copies or serves public/.
@@ -56,7 +57,7 @@ export default defineConfig({
       customCss: ['./src/styles/base.css', './src/styles/docs.css'],
       editLink: { baseUrl: 'https://github.com/Aides-Project/website/edit/main/' },
       head: [{ tag: 'meta', attrs: { property: 'og:image', content: 'https://aides.dev/brand/share.png' } }],
-      favicon: '/brand/mark.svg',
+      favicon: favicon.light,
       disable404Route: true,
       pagefind: false,
       credits: false,

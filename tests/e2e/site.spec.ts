@@ -81,7 +81,8 @@ for (const [locale, phrase] of [
     await page.locator('.hero a.shot').click();
     await expect(page.locator('dialog.zoom')).toBeVisible();
     await page.keyboard.press('Escape');
-    await page.selectOption('#theme', 'dark');
+    await page.locator('.mast #theme').click();
+    await page.locator('.mast #theme').click();
     await page.locator('.mast .language').click();
     await expect(page.locator('html')).toHaveAttribute('lang', locale ? 'en' : 'zh-Hans');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');

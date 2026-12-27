@@ -1,26 +1,5 @@
 import { localeOf, translate, local } from './i18n';
 const t = translate(localeOf(location.pathname));
-const theme = document.querySelector<HTMLSelectElement>('#theme')!;
-const os = matchMedia('(prefers-color-scheme:dark)');
-try {
-  theme.value = localStorage.getItem('aides-theme') || 'auto';
-} catch {
-  /* Storage is optional. */
-}
-function applyTheme() {
-  const selected =
-    theme.value === 'dark' || theme.value === 'light' ? theme.value : os.matches ? 'dark' : 'light';
-  document.documentElement.dataset.theme = selected;
-}
-theme.onchange = () => {
-  applyTheme();
-  try {
-    localStorage.setItem('aides-theme', theme.value);
-  } catch {
-    /* The selection lasts for this page. */
-  }
-};
-os.addEventListener('change', applyTheme);
 function alignLocale() {
   document.querySelectorAll<HTMLAnchorElement>('a[data-locale]').forEach((a) => {
     if (

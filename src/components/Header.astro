@@ -1,6 +1,9 @@
 ---
 import { github } from '../lib/delivery';
 import Search from '@lucide/astro/icons/search';
+import Monitor from '@lucide/astro/icons/monitor';
+import Sun from '@lucide/astro/icons/sun';
+import Moon from '@lucide/astro/icons/moon';
 import Languages from '@lucide/astro/icons/languages';
 import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
 import Menu from '@lucide/astro/icons/menu';
@@ -14,8 +17,8 @@ const t = translate(locale);
 ---
 
 <nav class="mast wrap" aria-label={t('Main', '主导航')}>
-  <a class="brand" href={local('/', locale)}>
-    <img src="/brand/mark.svg" alt="" width="34" height="34" /> Aides
+  <a class="brand" aria-label="Aides" href={local('/', locale)}>
+    <img src="/brand/mark.svg" alt="" width="34" height="34" /> <span>Aides</span>
   </a>
   <div class="wide nav-links">
     <NavLinks />
@@ -28,15 +31,30 @@ const t = translate(locale);
       <Search size={18} />
     </button>
     <a
-      class="wide language"
+      class="language"
+      aria-label={t('简体中文', 'English')}
       data-locale
       href={local(path, other)}
       hreflang={language(other)}
       lang={language(other)}
     >
       <Languages size={17} />
-      {t('中文', 'EN')}
+      <span>{t('中文', 'EN')}</span>
     </a>
+    <button id="theme" type="button" class="js-only" aria-live="polite">
+      <span data-mode="auto" data-tip={t('Theme: System. Switch to Light', '外观跟随系统，切换到浅色')}>
+        <Monitor size={17} />
+        <span>{t('System', '系统')}</span>
+      </span>
+      <span data-mode="light" data-tip={t('Theme: Light. Switch to Dark', '浅色外观，切换到深色')}>
+        <Sun size={17} />
+        <span>{t('Light', '浅色')}</span>
+      </span>
+      <span data-mode="dark" data-tip={t('Theme: Dark. Follow the system', '深色外观，切换为跟随系统')}>
+        <Moon size={17} />
+        <span>{t('Dark', '深色')}</span>
+      </span>
+    </button>
     <a
       class="button mini"
       data-download

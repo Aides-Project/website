@@ -59,6 +59,14 @@ for (const file of files) {
       path,
     );
     assert(document.querySelector('meta[property="og:image"]'), path);
+    assert.equal(document.querySelectorAll('.mast .language + button#theme').length, 1, path);
+    assert(!document.querySelector('.footer #theme, select#theme'), path);
+    assert.equal(document.querySelectorAll('.brand img[src="/brand/mark.svg"]').length, 2, path);
+    assert.equal(
+      document.querySelector('head > link[rel~="icon"]')?.getAttribute('href'),
+      '/brand/favicon-light-v2.png',
+      path,
+    );
     pages.set(path, document);
   }
 }

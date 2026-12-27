@@ -104,8 +104,6 @@ button:disabled {
 .brand,
 .tools,
 .nav-links,
-.git,
-.language,
 .button,
 .credits,
 .actions,
@@ -154,9 +152,34 @@ button:disabled {
   gap: 0.95rem;
 }
 .git,
-.language {
+.language,
+#theme [data-mode] {
+  display: flex;
+  align-items: center;
   gap: 4px;
 }
+.language,
+#theme {
+  min-height: 2.2rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+#theme {
+  display: grid;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+#theme [data-mode] {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+[data-appearance='auto'] #theme [data-mode='auto'],
+[data-appearance='light'] #theme [data-mode='light'],
+[data-appearance='dark'] #theme [data-mode='dark'] {
+  visibility: visible;
+}
+#theme:hover,
 .tools > a:hover:not(.button),
 .footer a:hover {
   color: var(--blue);
@@ -277,14 +300,6 @@ button:disabled {
 }
 .credits > span {
   margin-right: auto;
-}
-#theme {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  padding: 0.32rem 0.5rem;
-  border-radius: 0.4rem;
-  color: var(--ink);
-  margin-left: 0.3rem;
 }
 #search {
   width: min(42rem, 100% - 2rem);
@@ -422,15 +437,26 @@ button:disabled {
     gap: 0.8rem;
   }
 }
-@media (max-width: 22rem) {
-  .mast .brand img {
+@media (max-width: 30rem) {
+  .tools {
+    gap: 0.2rem;
+  }
+  .language,
+  #theme {
+    min-width: 2rem;
+    justify-content: center;
+  }
+  .language span,
+  #theme [data-mode] span {
+    display: none;
+  }
+}
+@media (max-width: 23rem) {
+  .mast .brand span {
     display: none;
   }
   .tools {
     gap: 0;
-  }
-  .mast .brand {
-    font-size: 1.1rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -446,12 +472,12 @@ button:disabled {
 .mast {
   container-type: inline-size;
 }
-@container (max-width:56rem) {
+@container (max-width:62rem) {
   .mast .wide.git {
     display: none;
   }
 }
-@container (max-width:48rem) {
+@container (max-width:53rem) {
   .mast .wide {
     display: none;
   }

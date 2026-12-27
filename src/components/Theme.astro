@@ -1,18 +1,62 @@
-<script is:inline>
+---
+import { favicon } from '../lib/favicon.mjs';
+---
+
+<noscript>
+  <link rel="icon" href={favicon.dark} type="image/png" media="(prefers-color-scheme: dark)" />
+</noscript>
+<script define:vars={{ favicon }}>
   (() => {
-    let theme;
-    try {
-      theme = localStorage.getItem('aides-theme');
-    } catch {
-      /* storage blocked */
-    }
+    // Run before the first paint, including in Starlight's documentation head.
     const root = document.documentElement;
+    const icon = document.querySelector('link[rel~="icon"]');
+    const system = matchMedia('(prefers-color-scheme: dark)');
+    const key = 'aides-theme';
     root.classList.add('js');
-    root.dataset.theme =
-      theme === 'dark' || theme === 'light'
-        ? theme
-        : matchMedia('(prefers-color-scheme:dark)').matches
-          ? 'dark'
-          : 'light';
+
+    function read() {
+      try {
+        return localStorage.getItem(key);
+      } catch {
+        return null;
+      }
+    }
+
+    function apply(value) {
+      const mode = value === 'dark' || value === 'light' ? value : 'auto';
+      const scheme = mode === 'auto' ? (system.matches ? 'dark' : 'light') : mode;
+      root.dataset.appearance = mode;
+      root.dataset.theme = scheme;
+      const href = favicon[scheme];
+      if (icon && icon.getAttribute('href') !== href) icon.href = href;
+
+      const button = document.getElementById('theme');
+      const selected = button?.querySelector('[data-mode="' + mode + '"]');
+      if (selected) {
+        button.title = selected.dataset.tip;
+        button.setAttribute('aria-label', button.title);
+      }
+    }
+
+    apply(read());
+    system.addEventListener('change', () => apply(root.dataset.appearance));
+    addEventListener('storage', (event) => {
+      if (event.key === key || event.key === null) apply(read());
+    });
+    addEventListener('pageshow', (event) => {
+      if (event.persisted) apply(read());
+    });
+    document.addEventListener('DOMContentLoaded', () => {
+      apply(root.dataset.appearance);
+      document.getElementById('theme')?.addEventListener('click', () => {
+        const next = { auto: 'light', light: 'dark', dark: 'auto' }[root.dataset.appearance];
+        apply(next);
+        try {
+          localStorage.setItem(key, next);
+        } catch {
+          // The choice still applies for this page when storage is blocked.
+        }
+      });
+    });
   })();
 </script>
