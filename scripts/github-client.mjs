@@ -4,14 +4,14 @@ import assert from 'node:assert/strict';
 import { feed, oldBase, publicKey, repository, sha, verifyDMG } from './upstream/mac.mjs';
 
 export const reviewedClient = Object.freeze({
-  version: '0.8.3',
-  build: 21,
-  releaseID: 498602608,
-  commit: 'b28561f8d4a7a29a0f67caaf9e0411b962b21479',
-  bytes: 193674961,
-  appcastBytes: 1407,
-  digest: 'b06cc9d029c9631a9820a5d11e4d4795f2a9b3dbd088e71bc564810ba4f614ac',
-  appcast: '9811cbbd1bb724d78e0ca8a4c6f246e2018ffa76e1f915b1658426f6db8fd38c',
+  version: '0.8.4',
+  build: 22,
+  releaseID: 499032070,
+  commit: '054aaa5d6fafa3d37c3f7802a31940dd04845be4',
+  bytes: 194934847,
+  appcastBytes: 1489,
+  digest: '435acdc874e32bcf85dadeab20deedc6f72952b0ebd8b2d8c7f740efca04c188',
+  appcast: '66b08d687511f6b62a8820cc37873004b36c348eea3e0e4cbce00822bae00e39',
 });
 const root = '/repos/' + repository;
 const hosts = new Set([
