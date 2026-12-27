@@ -18,6 +18,7 @@ const mime = {
   '.txt': 'text/plain',
   '.webp': 'image/webp',
   '.png': 'image/png',
+  '.ico': 'image/x-icon',
   '.avif': 'image/avif',
 };
 function previewFile(file) {

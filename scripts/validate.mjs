@@ -67,6 +67,22 @@ function local(path) {
 }
 const mark = await sharp('dist/brand/mark.png').metadata();
 assert.deepEqual([mark.format, mark.width, mark.height], ['png', 512, 512], 'Registration logo');
+const lightIcon = readFileSync('dist/brand/favicon-light-v2.png');
+const darkIcon = readFileSync('dist/brand/favicon-dark-v2.png');
+for (const [icon, paper] of [
+  [lightIcon, 255],
+  [darkIcon, 0],
+]) {
+  const { data, info } = await sharp(icon).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  assert.deepEqual([info.width, info.height, info.channels], [64, 64, 4]);
+  const pixel = (x, y) => Array.from(data.subarray(4 * (y * 64 + x), 4 * (y * 64 + x + 1)));
+  assert.equal(pixel(0, 0)[3], 0, 'Rounded tab icon');
+  assert.deepEqual(pixel(32, 32), [paper, paper, paper, 255], 'Tab icon background');
+  const ink = 255 - paper;
+  assert.deepEqual(pixel(21, 22), [ink, ink, ink, 255], 'Tab icon left eye');
+  assert.deepEqual(pixel(42, 15), [ink, ink, ink, 255], 'Tab icon right eye');
+}
+assert.deepEqual(readFileSync('dist/favicon.ico').subarray(22), lightIcon, 'Default favicon');
 const source = JSON.parse(input('src/data/registry.json'));
 const { catalog, installEnabled } = source;
 const { latest, releases, notes } = JSON.parse(input('src/data/releases.json'));
