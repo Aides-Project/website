@@ -41,12 +41,19 @@ const mime = {
   svg: 'image/svg+xml',
   webp: 'image/webp',
   png: 'image/png',
+  ico: 'image/x-icon',
   xml: 'application/xml',
   pagefind: 'application/octet-stream',
   pf_meta: 'application/octet-stream',
   pf_index: 'application/octet-stream',
   pf_fragment: 'application/octet-stream',
 };
+
+export function assetType(name) {
+  const extension = extname(name).slice(1);
+  assert(!name.startsWith('.') && Object.hasOwn(mime, extension), name);
+  return mime[extension];
+}
 
 export function bundle(folder) {
   const manifest = {},
@@ -55,8 +62,8 @@ export function bundle(folder) {
     const file = folder + '/' + name;
     const stat = lstatSync(file);
     if (stat.isDirectory() || name === '_headers') continue;
-    const type = mime[extname(name).slice(1)];
-    assert(stat.isFile() && type && !name.startsWith('.'), name);
+    assert(stat.isFile(), name);
+    const type = assetType(name);
     const data = readFileSync(file);
     const hash = sha(Buffer.concat([Buffer.from(type + '\n'), data])).slice(0, 32);
     files.set(hash, { data, type });

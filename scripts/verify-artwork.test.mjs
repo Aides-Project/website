@@ -6,6 +6,7 @@ import { dirname, join, resolve } from 'node:path';
 import test from 'node:test';
 import { immutable, revalidate } from './asset-headers.mjs';
 import { checkWorker } from './check-worker.mjs';
+import { bundle } from './static-version.mjs';
 import { verifyArtwork } from './verify-artwork.mjs';
 
 const vectors = JSON.parse(readFileSync('tests/artwork-vectors.json'));
@@ -99,4 +100,24 @@ test('dry-run output must retain validated bytes and cache rules before activati
   writeFileSync(assets + path, files.get(path));
   writeFileSync(assets + '/_headers', '/*\n  Cache-Control: no-store\n');
   assert.throws(() => checkWorker(folder, assets, true), /marketplace/);
+});
+
+test('Worker preview and production agree on tab icons and reject unknown file types', (t) => {
+  const { folder, root } = fixture(t);
+  execFileSync(process.execPath, [resolve('scripts/headers.mjs')], { cwd: root });
+  mkdirSync(folder + '/zh');
+  mkdirSync(folder + '/brand');
+  writeFileSync(folder + '/index.html', 'Home');
+  writeFileSync(folder + '/zh/index.html', '首页');
+  writeFileSync(folder + '/favicon.ico', 'ICO bytes');
+  writeFileSync(folder + '/brand/favicon-dark-v2.png', 'PNG bytes');
+  const assets = join(root, 'assets');
+  cpSync(folder, assets, { recursive: true });
+  checkWorker(folder, assets, true);
+  const { manifest, files } = bundle(assets);
+  assert.equal(files.get(manifest['/favicon.ico'].hash).type, 'image/x-icon');
+  assert.equal(files.get(manifest['/brand/favicon-dark-v2.png'].hash).type, 'image/png');
+  for (const dir of [folder, assets]) writeFileSync(dir + '/asset.unknown', 'unexpected');
+  assert.throws(() => checkWorker(folder, assets, true), /asset\.unknown/);
+  assert.throws(() => bundle(assets), /asset\.unknown/);
 });

@@ -7,13 +7,16 @@ import { publicFiles } from './public-files.mjs';
 import { fileURLToPath } from 'node:url';
 import { checkAssetHeaders } from './asset-headers.mjs';
 import { checkPublication } from './check-publication.mjs';
-import { bundle } from './static-version.mjs';
+import { assetType, bundle } from './static-version.mjs';
 
 export function checkWorker(dist, assets, preview = false) {
   const paths = publicFiles(dist).sort();
   assert.deepEqual(publicFiles(assets).sort(), paths, 'Worker file list differs');
   checkAssetHeaders(readFileSync(assets + '/_headers', 'utf8'));
   for (const path of paths) {
+    // Preview has no publication record, but must still catch file types
+    // that the production bundle would reject before any upload.
+    if (preview && path !== '_headers') assetType(path);
     const data = readFileSync(resolve(dist, path));
     assert(data.equals(readFileSync(resolve(assets, path))), 'Worker changed ' + path);
   }
