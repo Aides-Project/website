@@ -194,16 +194,16 @@ test('matching local and published versions cannot reuse the previous GitHub rel
   assert.throws(() => clientVersion(source, null, publication));
 });
 
-test('matching versions cannot reuse the 0.8.4 GitHub proof after upgrading to 0.8.5', () => {
+test('matching versions cannot reuse the 0.8.5 GitHub proof after upgrading to 0.8.6', () => {
   const previous = {
-    version: '0.8.4',
-    build: 22,
-    releaseID: 499032070,
-    commit: '054aaa5d6fafa3d37c3f7802a31940dd04845be4',
-    bytes: 194934847,
+    version: '0.8.5',
+    build: 23,
+    releaseID: 499246195,
+    commit: '70ef7c436995d7ce734f90107f513219570c775c',
+    bytes: 200738734,
     appcastBytes: 1489,
-    digest: '435acdc874e32bcf85dadeab20deedc6f72952b0ebd8b2d8c7f740efca04c188',
-    appcast: '66b08d687511f6b62a8820cc37873004b36c348eea3e0e4cbce00822bae00e39',
+    digest: '8839dbe5ed7317f76a6bc62973aa35a4a7533dc84233b7c9589b510c8974b211',
+    appcast: '95e0d56ed28332646fe12c749b525741e30ceb7f1273a39a286f443c66e94842',
   };
   const source = { catalog: { schemaVersion: 2 }, githubClient: previous.version };
   const publication = { registryV2: { schemaVersion: 2 }, githubClient: previous };
