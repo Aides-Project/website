@@ -9,7 +9,7 @@
 
 ## Component availability
 
-Chat works without components. The [Marketplace](https://aides.dev/marketplace) lists v2 packages. To install them, the desktop and workspace host both need Aides 0.8.0 or later. Check each package’s minimum version and the GitHub release before recommending a download.
+Chat works without components. In Aides 0.9.0, ordinary chats can discover built-in tools and eligible tools in the current Area. Use + for attachments, @ for documents and / for Skills. Discovery grants no access. Review sensitive actions such as running a built-in terminal command. [Mwmbl](https://developer.mwmbl.org/) provides web search. Check original sources and [API terms](https://developer.mwmbl.org/terms/). The [Marketplace](https://aides.dev/marketplace) lists v2 packages. To install them, the desktop and workspace host both need Aides 0.8.0 or later. Check each package’s minimum version and the GitHub release before recommending a download.
 
 Install from Components → Official catalog in Aides. Add the component to an Area and grant access separately. A listing does not guarantee a working account connection. Gmail, Google Drive, Outlook, OneDrive and Vercel require approved OAuth clients. Google manual and Agent access require independent grants. Fastmail requires native registration and authorization.
 
