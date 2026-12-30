@@ -260,7 +260,14 @@ for (const prefix of ['', '/zh']) {
   const lang = prefix ? '-zh' : '';
   assert.equal(home.querySelector('.hero img').getAttribute('src'), '/screenshots/chat' + lang + '.webp');
   const photos = [...home.querySelectorAll('a.shot img')];
-  assert.equal(photos.length, 9);
+  assert.deepEqual(
+    photos.map((image) => image.getAttribute('src')),
+    ['chat', 'library', 'finance', 'calendar', 'github', 'workspace', 'models', 'permissions'].map(
+      (name) => '/screenshots/' + name + lang + '.webp',
+    ),
+  );
+  assert(!pages.has(prefix + '/marketplace/terminal'));
+  assert(!home.querySelector('a[href$="/comp-terminal"], a[href$="/marketplace/terminal"]'));
   for (const image of photos) {
     const path = image.getAttribute('src');
     assert(path.endsWith(lang + '.webp') && local(path), path);
@@ -307,10 +314,18 @@ console.log(
     ' referenced schemas verified',
 );
 
+const retired = /(?:marketplace\/terminal|comp-terminal|aides:\/\/install\/terminal)\b/i;
+assert(!files.some((file) => /^screenshots\/terminal(?:-|\.)/.test(file)));
+for (const [path, doc] of pages) {
+  for (const link of doc.querySelectorAll('a[href]')) {
+    assert(!retired.test(link.getAttribute('href')), 'Retired component link on ' + path);
+  }
+}
 const indexed = new Set();
 for (const file of files.filter((file) => file.endsWith('.pf_fragment'))) {
   const content = gunzipSync(readFileSync('dist/' + file), { maxOutputLength: 1024 * 1024 }).toString('utf8');
   assert(!prohibited.test(content) && !unpublished.test(content), 'Unexpected private content in ' + file);
+  assert(!retired.test(content), 'Retired component in ' + file);
   const fragment = JSON.parse(content.slice(content.indexOf('{')));
   const path = fragment.url.replace(/\.html$/, '').replace(/^\/zh$/, '/zh/');
   assert(pages.has(path) && !skipPage(path), 'Unexpected indexed page ' + fragment.url);

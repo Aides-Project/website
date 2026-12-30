@@ -35,7 +35,7 @@ const current = (item, row) =>
 const available = (row) => !row.paused && !row.withdrawn;
 const groups = [
   ['research', 'Organize research', '整理研究资料', 'blue', ['library', 'pdf', 'notes', 'flashcards']],
-  ['review', 'Prepare a code review', '准备代码审查', 'purple', ['github', 'git', 'log-viewer', 'terminal']],
+  ['review', 'Prepare a code review', '准备代码审查', 'purple', ['github', 'git', 'log-viewer']],
   ['spending', 'Review weekly spending', '回顾本周开销', 'sand', ['finance', 'spreadsheets', 'data-tools']],
 ];
 

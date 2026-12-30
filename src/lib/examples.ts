@@ -2,7 +2,6 @@ import BookOpen from '@lucide/astro/icons/book-open';
 import ChartPie from '@lucide/astro/icons/chart-pie';
 import CalendarDays from '@lucide/astro/icons/calendar-days';
 import GitPullRequest from '@lucide/astro/icons/git-pull-request';
-import Terminal from '@lucide/astro/icons/terminal';
 import { translate, type Locale } from './i18n';
 import type { Component } from './delivery';
 export function examples(locale: Locale) {
@@ -62,20 +61,6 @@ export function examples(locale: Locale) {
       guide: t(
         'Connect a GitHub account on the host. Limit its token and binding to selected repositories. Open Pull requests for a review. Enable commenting only if needed. Check the destination and text before approval. For an uncertain result, check GitHub first.',
         '在主机连接 GitHub 账户。将令牌和绑定限定在选定的仓库，在 Pull requests 查看评审。按需开启评论。批准前核对目标和文本。结果未知时先前往 GitHub 核实。',
-      ),
-    },
-    {
-      id: 'terminal',
-      repositoryID: 1499018457,
-      name: 'Terminal',
-      icon: Terminal,
-      summary: t(
-        'See the path and first-level entries of a chosen folder.',
-        '查看指定文件夹的路径和首层可见条目。',
-      ),
-      guide: t(
-        'Bind Local folder to a directory on the host and connect Inspect folder. Choose whether to run pwd or ls. Check the folder before approving. The buttons run fixed commands only. Folder names and paths can contain sensitive information.',
-        '将 Local folder 绑定到主机上的文件夹，连接 Inspect folder。选择执行 pwd 或 ls。批准前核对目录。按钮只执行预设命令，路径和名称可能包含敏感信息。',
       ),
     },
   ].map((item) => ({ ...item, version: '1.0.0' }));

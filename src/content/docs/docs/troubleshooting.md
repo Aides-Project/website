@@ -15,7 +15,7 @@ Check the connection in **Settings → Server** first. Confirm that the selected
 
 ## A component is missing
 
-**Only five components?** Aides 0.7.4 uses the earlier catalog. The newer catalog needs Aides 0.8.0 or later. Individual packages may require a newer version. Check the [available release](https://github.com/Aides-Project/aides-app/releases/latest) and the host version. Updating a paired Mac alone leaves the host unchanged.
+**Missing components?** Aides 0.7.4 uses the earlier catalog. The newer catalog needs Aides 0.8.0 or later. Individual packages may require a newer version. Check the [available release](https://github.com/Aides-Project/aides-app/releases/latest) and the host version. Updating a paired Mac alone leaves the host unchanged.
 
 **Can’t install?** An offline catalog is read-only. Reconnect the host, then choose **Reload** in **Components → Official catalog**. If an update is blocked, check the owner, version and digest before continuing. Keep the existing installation and data.
 

@@ -9,7 +9,7 @@
 
 ## Component availability
 
-Chat works without components. Aides 0.7.4 uses the v1 catalog with Calendar, Finance, GitHub, Library and Terminal. The [Marketplace](https://aides.dev/marketplace) lists v2 packages. To install them, the desktop and workspace host both need Aides 0.8.0 or later. Check each package’s minimum version and the GitHub release before recommending a download.
+Chat works without components. The [Marketplace](https://aides.dev/marketplace) lists v2 packages. To install them, the desktop and workspace host both need Aides 0.8.0 or later. Check each package’s minimum version and the GitHub release before recommending a download.
 
 Install from Components → Official catalog in Aides. Add the component to an Area and grant access separately. A listing does not guarantee a working account connection. Gmail, Google Drive, Outlook, OneDrive and Vercel require approved OAuth clients. Google manual and Agent access require independent grants. Fastmail requires native registration and authorization.
 

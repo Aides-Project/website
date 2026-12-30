@@ -203,17 +203,6 @@ const reviewed = {
     'Select a UTF-8 or JSON Lines log on the host. Grant read access to inspect a file, or listing and reading for a log folder.',
     '在主机上选择 UTF-8 文本或 JSON Lines 日志。单个文件需允许读取，日志文件夹还需允许列出内容。',
   ],
-  // terminal 1.3.0
-  fda00204f6de4304b280898f4fdee87916d0e3ea27ed0c6416f5bd98b2f79277: [
-    'List a folder’s contents',
-    '查看工作区主机目录内容',
-    'What is in the working folder?',
-    '当前工作目录里有哪些项目？',
-    'It contains Reports, Data and README.md.',
-    '有报告、数据两个文件夹和 README.md。',
-    'Select one folder on the workspace host. Use the two fixed actions to show its physical path or list visible entries.',
-    '在工作区主机选择一个文件夹。可通过两项固定操作查看实际路径或列出可见项目。',
-  ],
   // spreadsheets 1.0.0
   '0d7de12298e5eb9fe1568a47e8ad8a80bff22a82e9bd2b1f9bdf60cd96dc156c': [
     'Filter Excel workbooks',

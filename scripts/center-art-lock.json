@@ -552,17 +552,6 @@
       }
     },
     {
-      "id": "terminal",
-      "repositoryID": 1499018457,
-      "commit": "0047b70ae67d9053117e636af94ec4a1a7e312f498d38a4a0b6a53129dca0979",
-      "sha256": {
-        "color": "81a0eb2e03ab7233ea98ec82ace7720ecad84956f1c26a9e9b9b61d2e5813c0c",
-        "mono": "a39c3806971ba365b444c3a0a5f90a0e6f1bcf37bf6aa3e78740725cf14d67e4",
-        "illustration": "d179dea9a545fd191ecee91b569d05f698e96a34e92df9af04ee18ca69b8f0e1",
-        "banner": "20a42fa837ceb2c051e782226823be42b0ec86515403ec2c131a32b69b48f0d3"
-      }
-    },
-    {
       "id": "time-tracker",
       "repositoryID": 1507977871,
       "commit": "1e09dfeab09f09f9cf5d70f4ea8db4b581cc138704626edb8cda1466d5a6afad",

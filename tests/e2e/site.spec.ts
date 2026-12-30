@@ -52,7 +52,10 @@ for (const [locale, phrase] of [
       'src',
       '/screenshots/chat' + (locale ? '-zh' : '') + '.webp',
     );
-    await expect(page.locator('.hero + #components .scene')).toHaveCount(5);
+    await expect(page.locator('.hero + #components .scene')).toHaveCount(4);
+    await expect(
+      page.locator('#components-terminal, a[href*="/comp-terminal"], a[href$="/marketplace/terminal"]'),
+    ).toHaveCount(0);
     await expect(page.locator('main a[data-download]')).toHaveCount(2);
     for (const link of await page.locator('a[data-download]').all())
       await expect(link).toHaveAttribute('href', target);
