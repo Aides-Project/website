@@ -225,3 +225,19 @@ test('matching versions cannot reuse the 0.9.0 GitHub proof after upgrading to 0
   const publication = { registryV2: { schemaVersion: 2 }, githubClient: previous };
   assert.throws(() => clientVersion(source, null, publication));
 });
+
+test('matching versions cannot reuse the 0.9.1 GitHub proof after upgrading to 0.9.2', () => {
+  const previous = {
+    version: '0.9.1',
+    build: 26,
+    releaseID: 505200050,
+    commit: 'b1166ad233dd8adda81d5999d7f21b7bba4a1af0',
+    bytes: 211249323,
+    appcastBytes: 1489,
+    digest: 'b31b591c3c8bf8daecb1f09b80d5998288b0ed33637b10703ba4cf67010ace6c',
+    appcast: '08b2c35eb0b616959ea55ce9de2ba8fa43586ad514c21706abf082b1b6f972f5',
+  };
+  const source = { catalog: { schemaVersion: 2 }, githubClient: previous.version };
+  const publication = { registryV2: { schemaVersion: 2 }, githubClient: previous };
+  assert.throws(() => clientVersion(source, null, publication));
+});
