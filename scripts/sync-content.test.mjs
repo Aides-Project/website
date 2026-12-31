@@ -247,10 +247,11 @@ test('readback checks both listing identities, source links, digests and gated i
 
 test('candidate must match the app and never advances a release or its notes watermark',async t=>{
   const cwd=process.cwd()
-  // Replay a real release so the test still works after the current candidate ships.
-  const published=JSON.parse(readFileSync('src/data/releases.json')).notes
-  const history=published.slice(0,-1)
-  const {version,en,zh}=published.at(-1)
+  const en={added:['Open the catalog.'],improved:[],fixed:[]}
+  const zh={...en,added:['打开目录。']}
+  const version='1.2.4'
+  const published=['1.2.3',version].map(version=>({version,en,zh}))
+  const history=published.slice(0,1)
   const sample=Buffer.from(JSON.stringify({version,en,zh}))
   const root=mkdtempSync(join(tmpdir(),'upcoming-'))
   process.chdir(root)
@@ -270,15 +271,24 @@ test('candidate must match the app and never advances a release or its notes wat
     assert.equal(cap,32*1024)
     assert(bytes,'Do not fetch a retired candidate')
     return bytes
-  })
+  },undefined,{api:{
+    json:async()=>({id:1467282281,owner:{id:368857922},full_name:'Aides-Project/aides-app',private:false,fork:false,archived:false}),
+    list:async path=>notes.map(({version},i)=>path.endsWith('/tags') ?
+      {name:version,commit:{sha:sha(version).slice(0,40)}} :
+      {draft:false,prerelease:false,tag_name:version,id:i+1,published_at:'2025-01-01T00:00:00Z',
+        body:'### Added\n\n- Open the catalog.',html_url:'https://github.com/Aides-Project/aides-app/releases/tag/'+version})
+  }})
   await assert.rejects(run(Buffer.from('{}')),/differs/)
   assert.deepEqual(read().notes,[])
   const record=await run(sample)
-  assert.equal(record.notes,sha(JSON.stringify(history)))
+  assert.equal(record.notes,sha(JSON.stringify(read().notes)))
   assert.equal(record.software,undefined)
-  assert.deepEqual(read(),{latest:null,releases:[],notes:history})
+  const projected=()=>read().notes.map(({version,en,zh})=>({version,en,zh}))
+  assert.deepEqual(projected(),history)
+  assert.equal(read().latest,null)
+  assert.deepEqual(read().releases,[])
   await run(null,published)
-  assert.deepEqual(read().notes,published)
+  assert.deepEqual(projected(),published)
 })
 
 test('presentation uses both signed channels, retains proven history and never gates withdrawals',async t=>{
@@ -316,12 +326,12 @@ test('presentation uses both signed channels, retains proven history and never g
   }
   publish(1,1,'1.0.0')
   publish(2,1,'1.1.0')
-  const title={added:['Changes'],fixed:[],improved:[],upgrade:['Instructions']}
+  const title={added:['Changes'],fixed:[],improved:[]}
   const draft={version:'1.0.1',en:title,zh:{...title,added:['更新']}}
   save('src/data/upcoming.json',draft)
   save('src/data/specifications.json',{commit:'a'.repeat(40)})
   const warnings=[]
-  let previous,snapshot,offline=false,about='Approved description',floor,body='First',released=false,missingCopy=false
+  let previous,snapshot,offline=false,about='Approved description',floor,body='### Added\n\n- Changes',released=false,missingCopy=false,translationsOffline=false
   const load=async url=>{
     if(url.startsWith('https://registry.aides.dev/')){
       const response=registry.get(url.slice('https://registry.aides.dev/'.length))
@@ -330,6 +340,7 @@ test('presentation uses both signed channels, retains proven history and never g
     }
     if(url==='https://aides.dev/publication-content.json?digest='+previous?.content)return snapshot
     if(offline)throw Error('Offline')
+    if(translationsOffline && url.endsWith('/notes.json'))throw Error('Mirror unavailable')
     if(url.endsWith('/notes.json'))return Buffer.from(JSON.stringify(missingCopy?[draft]:[{...draft,version:'1.0.0'},draft]))
     assert(!released && url.endsWith('/upcoming/1.0.1.json'))
     return Buffer.from(JSON.stringify(draft))
@@ -414,9 +425,25 @@ test('presentation uses both signed channels, retains proven history and never g
   assert.equal((await run()).description,about)
   assert.notEqual(previous.presentation,initial.presentation)
   assert.equal(previous.notes,initial.notes)
-  body='Changed body only'
+  const firstCopy=JSON.parse(snapshot).notes[0]
+  assert.deepEqual(firstCopy.zh.added,['更新'])
+  const previousRevision=previous
+  body='### Improved\n\n- Changed body only\n\n### Added\n\n- Changes'
+  await run({GITHUB_OUTPUT:'edits'})
+  const revised=JSON.parse(snapshot).notes[0]
+  for(const key of ['tag','releaseID','url','commit','publishedAt'])assert.equal(firstCopy[key],revised[key])
+  assert.deepEqual(revised.headings.map(group=>group.text),['Improved','Added'])
+  assert.deepEqual(revised.en.improved,['Changed body only'])
+  assert.deepEqual(revised.zh.added,['更新'])
+  assert.deepEqual(revised.zh.improved,['Changed body only'])
+  for(const key of ['content','notes','digest'])assert.notEqual(previous[key],previousRevision[key])
+  await run({GITHUB_OUTPUT:'edits'})
+  assert.equal(readFileSync('edits','utf8'),'changed=true\nchanged=false\n')
+  translationsOffline=true
+  body='### Added\n\n- Changes\n- Latest revision'
   await run()
-  assert.notEqual(previous.notes,initial.notes)
+  assert.deepEqual(JSON.parse(snapshot).notes[0].zh.added,['更新','Latest revision'])
+  translationsOffline=false
   released=true
   await run()
   assert(!previous.candidate)

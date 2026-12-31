@@ -1,18 +1,12 @@
 ---
 import { localeOf, translate } from '../lib/i18n';
-import type { Note } from '../lib/delivery';
+import { noteSections, type ReleaseCopy } from '../lib/release-notes';
 interface Props {
-  note: Pick<Note, 'en' | 'zh' | 'original'>;
+  note: ReleaseCopy;
 }
 const { note } = Astro.props;
 const locale = localeOf(Astro.url.pathname);
 const t = translate(locale);
-const sections = {
-  added: t('Added', '新增'),
-  improved: t('Improved', '改进'),
-  fixed: t('Fixed', '修复'),
-  upgrade: t('Before you update', '升级须知'),
-};
 ---
 
 {typeof note.original === 'string'
@@ -24,19 +18,16 @@ const sections = {
         </p>
       </div>
     )
-  : (Object.keys(sections) as Array<keyof typeof sections>).map((key) => {
-      const lines = note[locale][key];
-      return lines?.length ? (
-        <div class="changes">
-          <h3>{sections[key]}</h3>
-          <ul>
-            {lines.map((line) => (
-              <li>{line}</li>
-            ))}
-          </ul>
-        </div>
-      ) : null;
-    })}
+  : noteSections(note, locale).map(({ title, lines }) => (
+      <div class="changes">
+        <h3>{title}</h3>
+        <ul>
+          {lines.map((line) => (
+            <li>{line}</li>
+          ))}
+        </ul>
+      </div>
+    ))}
 <style>
   .changes {
     overflow-wrap: anywhere;

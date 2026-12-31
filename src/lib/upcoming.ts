@@ -1,5 +1,5 @@
 import { atLeast } from './compatibility.ts';
-import type { Changes } from './delivery';
+import type { Changes } from './release-notes';
 import copy from '../data/upcoming.json' with { type: 'json' };
 
 type Candidate = { version: string; en: Changes; zh: Changes };
@@ -12,7 +12,7 @@ export function upcoming(notes: { version: string }[], candidate: Candidate = co
   )
     throw Error('Invalid candidate version or unexpected publication facts');
   for (const language of [candidate.en, candidate.zh]) {
-    if (Object.keys(language).sort().join() !== 'added,fixed,improved,upgrade')
+    if (Object.keys(language).sort().join() !== 'added,fixed,improved')
       throw Error('Invalid candidate sections');
     for (const [section, lines] of Object.entries(language)) {
       if (
@@ -24,7 +24,7 @@ export function upcoming(notes: { version: string }[], candidate: Candidate = co
       )
         throw Error('Invalid candidate copy');
     }
-    if (!language.upgrade.length) throw Error('Missing upgrade instructions');
+    if (!Object.values(language).some((lines) => lines.length)) throw Error('Empty candidate copy');
   }
   if (!notes.some((note) => atLeast(note.version, candidate.version))) return candidate;
 }

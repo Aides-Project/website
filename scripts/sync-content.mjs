@@ -65,20 +65,20 @@ export async function catalog(previous, download=get, trusted=keys, now=Date.now
   if(channel===2)watermark.schemaVersion=2
   return channel===2 ? {payload,watermark,chinese} : {payload,watermark}
 }
-function releaseNotes(items){
-  const seen=new Set()
-  assert(Array.isArray(items))
-  for(const note of items){
-    assert.equal(note.version,version(note.tag))
-    assert(/^[0-9a-f]{40}$/.test(note.commit) && !seen.has(note.version))
-    seen.add(note.version)
-    assert(Number.isFinite(Date.parse(note.publishedAt)))
-    for (const lang of ['en','zh']) for(const section of ['added','fixed','improved','upgrade']){
-      const values=note[lang][section]
-      assert(Array.isArray(values) && values.every(line=>typeof line==='string' && line.length<2000 && !/[<>]/.test(line)))
+// Fetch the release bodies on every sync, independently of the optional
+// translation mirror. An unchanged tag does not mean the text is unchanged.
+async function releaseNotes(env,download,api,stable,previous,warn){
+  const {appHistory}=await import('./app-history.mjs')
+  api??=(await import('./github.mjs')).github(env)
+  let translations=[]
+  if(env.SYNC_NOTES==='true'){
+    try{
+      translations=JSON.parse(await download(project,512*1024))
+    }catch{
+      warn('Application translations unavailable. Matching verified translations to the live English text.')
     }
   }
-  return items
+  return appHistory(translations,api,{stable,previous})
 }
 // The download proof never consumes GitHub presentation data. Pair its
 // output with verified notes separately, including for a non-GitHub release.
@@ -140,7 +140,6 @@ function ordered(value){
 }
 
 async function display({env,download,trusted,prior,record,local,releases,current,api,warn}){
-  const {appHistory}=await import('./app-history.mjs')
   const {marketHistory}=await import('./market-history.mjs')
   api??=(await import('./github.mjs')).github(env)
   let cache
@@ -156,13 +155,7 @@ async function display({env,download,trusted,prior,record,local,releases,current
   }
   const fallback=cache?.notes??releases.notes
   try{
-    const notes=env.SYNC_NOTES==='true'?JSON.parse(await download(project,512*1024)):[]
-    // A partial notes mirror must not discard a reviewed translation. Keep
-    // only copy here. appHistory checks each identity against current facts.
-    for(const {version,en,zh,original} of fallback){
-      if(original===undefined && !notes.some(note=>note.version===version))notes.push({version,en,zh})
-    }
-    releases.notes=await appHistory(notes,api,{stable:releases.releases,previous:fallback})
+    releases.notes=await releaseNotes(env,download,api,releases.releases,fallback,warn)
   }catch(error){
     const version=error.message?.match(/\b\d+\.\d+\.\d+\b/)?.[0]
     warn('Application history incomplete or inconsistent'+(version?' for '+version:'')+'. Retaining previous verified notes.')
@@ -244,7 +237,7 @@ export async function sync(env=process.env,download=get,trusted=keys,{api,warn=c
   const releases=read('src/data/releases.json'), local=read('src/data/registry.json')
   const presentation=env.SYNC_PRESENTATION==='true'||!!prior.content
   if(!presentation && env.SYNC_NOTES==='true'){
-    releases.notes=releaseNotes(JSON.parse(await download(project,256*1024)))
+    releases.notes=await releaseNotes(env,download,api,releases.releases,releases.notes,warn)
     await checkCandidate(releases.notes,download)
   }
   const record={commit:env.GITHUB_SHA||'local',specifications:read('src/data/specifications.json').commit}

@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
+import { fromMarkdown } from 'mdast-util-from-markdown';
+import { categories } from '../src/lib/release-notes.ts';
 import { compare, oldBase, repository, sha, version } from './upstream/mac.mjs';
 import { upcoming } from '../src/lib/upcoming.ts';
 
 const root = '/repos/' + repository;
-const blank = () => ({ added: [], improved: [], fixed: [], upgrade: [] });
+const blank = () => ({ added: [], improved: [], fixed: [] });
 
 function timestamp(value) {
   assert(
@@ -38,7 +40,10 @@ export function validateAppNotes(notes) {
       timestamp(note.publishedAt);
     }
     for (const copy of [note.en, note.zh]) {
-      assert.equal(Object.keys(copy).sort().join(), 'added,fixed,improved,upgrade');
+      // A legacy mirror may still contain the retired section during migration.
+      const fields = Object.keys(copy).sort().join();
+      assert(fields === 'added,fixed,improved' || fields === 'added,fixed,improved,upgrade');
+      assert.equal(fields, Object.keys(note.en).sort().join());
       for (const [section, lines] of Object.entries(copy)) {
         assert(
           Array.isArray(lines) &&
@@ -50,7 +55,7 @@ export function validateAppNotes(notes) {
         );
       }
       assert(
-        Object.values(copy).some((lines) => lines.length),
+        categories.some((key) => copy[key].length),
         'Missing translation for ' + v,
       );
     }
@@ -62,8 +67,17 @@ export function validateAppNotes(notes) {
 // bridge metadata or send a visitor back to the same notes page.
 function originalText(body) {
   const text = body.replaceAll('\r\n', '\n').replace(/<!--[\s\S]*?(?:-->|$)/g, '');
+  let retired = false;
   return text
     .split('\n')
+    .filter((line) => {
+      const heading = /^ {0,3}#{1,3}\s+(.+)$/.exec(line);
+      if (heading) {
+        const title = heading[1].replace(/[*_]|\s+#+\s*$/g, '').trim();
+        retired = /^(?:upgrade(?: notes)?|update|before you update|升级须知|升级说明)$/i.test(title);
+      }
+      return !retired;
+    })
     .filter(
       (line) => !/^\s*(?:\[.*?\]\()?<?https?:\/\/(?:www\.)?aides\.dev(?:\/[^\s]*)?>?\)?\s*$/i.test(line),
     )
@@ -78,6 +92,68 @@ function originalText(body) {
     .join('\n')
     .replace(/\n{3,}/g, '\n\n')
     .trim();
+}
+
+// Interpret the publisher's Markdown as data. The syntax tree decodes its
+// escapes (including \@ and \\) without running HTML, MDX or link targets.
+function inline(node) {
+  if (node.type === 'text' || node.type === 'inlineCode') {
+    // Character references become text during Markdown parsing.
+    return node.value.replace(/\n/g, ' ').replace(/[<>\p{Cc}\p{Bidi_Control}]/gu, '');
+  }
+  if (node.type === 'break') return ' ';
+  if (['strong', 'emphasis', 'link', 'paragraph', 'heading'].includes(node.type)) {
+    return node.children.map(inline).join('');
+  }
+  return '';
+}
+
+function parseNotes(text, v) {
+  const blocks = fromMarkdown(text).children;
+  const result = { headings: [], en: blank() };
+  if (blocks[0]?.type === 'heading' && blocks[0].depth === 2) {
+    const title = inline(blocks.shift()).trim();
+    const pinned = /^Aides (v?\d+\.\d+\.\d+) release notes$/i.exec(title);
+    if (pinned) assert.equal(version(pinned[1]), v, 'Release heading does not match tag ' + v);
+    if (title) result.title = title;
+  }
+  let lines;
+  for (const block of blocks) {
+    if (block.type === 'heading' && block.depth === 3) {
+      const text = inline(block).trim();
+      if (!text) return;
+      const name = text.toLowerCase();
+      const key = categories.includes(name) ? name : 'section-' + result.headings.length;
+      if (result.headings.some((section) => section.key === key)) return;
+      result.headings.push({ key, text });
+      lines = result.en[key] = [];
+    } else if (lines && block.type === 'list' && !block.ordered) {
+      for (const item of block.children) {
+        if (item.children.length !== 1 || item.children[0].type !== 'paragraph') return;
+        const value = inline(item.children[0]).trim();
+        if (!value) return;
+        lines.push(value);
+      }
+    } else return;
+  }
+  if (result.headings.length && result.headings.every(({ key }) => result.en[key].length)) return result;
+}
+
+// Match each translation to the actual source in this release. If a maintainer
+// edits or reorders bullets directly on GitHub, never reuse Chinese by position.
+function translateLines(en, copy, previous) {
+  const zh = blank();
+  for (const [key, lines] of Object.entries(en)) {
+    const matches = new Map();
+    for (const source of [previous, copy]) {
+      const english = source?.en?.[key],
+        translated = source?.zh?.[key];
+      if (!Array.isArray(english) || english.length !== translated?.length) continue;
+      for (const [i, line] of english.entries()) matches.set(line.trim(), translated[i].trim());
+    }
+    zh[key] = lines.map((line) => matches.get(line) ?? line);
+  }
+  return zh;
 }
 
 function githubFacts(releases, tags) {
@@ -142,6 +218,7 @@ export async function appHistory(notes, api, { stable = [], previous = [] } = {}
     tags.set(name, checkCommit(commit.sha));
   }
   const history = githubFacts(releases, tags);
+  const cached = new Map(previous.map((note) => [note.version, note]));
   const verified = new Set();
   for (const record of stable) {
     const v = version(record.version);
@@ -154,7 +231,7 @@ export async function appHistory(notes, api, { stable = [], previous = [] } = {}
     if (!history.has(v)) {
       history.set(v, { version: v, tag, commit, publishedAt: timestamp(record.publishedAt) });
     }
-    if (!translations.has(v)) {
+    if (!translations.has(v) && !cached.has(v)) {
       const file = 'distribution/upcoming/' + v + '.json';
       const copy = upcoming([], JSON.parse(await api.raw('aides-app', commit, file, 32 * 1024)));
       assert.equal(copy?.version, v, 'Mismatched verified release notes for ' + v);
@@ -181,7 +258,15 @@ export async function appHistory(notes, api, { stable = [], previous = [] } = {}
     .sort((a, b) => compare(a.version, b.version))
     .map(({ original, ...facts }) => {
       const copy = translations.get(facts.version);
-      if (!copy) return { ...facts, original, en: blank(), zh: blank() };
-      return { ...facts, en: copy.en, zh: copy.zh };
+      const prior = cached.get(facts.version);
+      if (original === undefined) {
+        // A verified software record may precede its GitHub Release.
+        const source = copy ?? prior;
+        const onlyNotes = (lang) => Object.fromEntries(categories.map((key) => [key, source[lang][key]]));
+        return { ...facts, en: onlyNotes('en'), zh: onlyNotes('zh') };
+      }
+      const parsed = parseNotes(original, facts.version);
+      if (!parsed) return { ...facts, original, en: blank(), zh: blank() };
+      return { ...facts, ...parsed, zh: translateLines(parsed.en, copy, prior) };
     });
 }

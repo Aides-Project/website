@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { appHistory, validateAppNotes } from './app-history.mjs';
+import { noteSections, noteTitle } from '../src/lib/release-notes.ts';
 
 const root = '/repos/Aides-Project/aides-app';
 const repo = {
@@ -23,10 +24,10 @@ const entry = (tag = 'v1.2.3', id = 1) => ({
   published_at: date,
   target_commitish: 'main',
   html_url: 'https://github.com/Aides-Project/aides-app/releases/tag/' + tag,
-  body: 'Fixed a bug.',
+  body: '### Fixed\n\n- Fixed',
 });
 const ref = (name = 'v1.2.3', sha = commit) => ({ name, commit: { sha } });
-const changes = (line) => ({ added: [], fixed: [line], improved: [], upgrade: ['macOS 15'] });
+const changes = (line) => ({ added: [], fixed: [line], improved: [] });
 const copy = (version = '1.2.3') => ({ version, en: changes('Fixed'), zh: changes('已修复') });
 const pinned = { ...copy(), tag: 'v1.2.3', commit, publishedAt: date };
 
@@ -65,14 +66,95 @@ test('only published versions get facts, ordered numerically and deduplicated', 
   assert.deepEqual(await appHistory(notes, input, { previous: rows }), rows);
 });
 
-test('changes in the original body refresh the digest without replacing translations', async () => {
-  const [a] = await appHistory([pinned], api());
-  const [b] = await appHistory([pinned], api({ releases: [{ ...entry(), body: 'Edited' }] }), {
-    previous: [a],
+test('same tag and stale translation file cannot mask an edited GitHub body', async () => {
+  const [before] = await appHistory([pinned], api());
+  const body = [
+    '## Aides 1.2.3 release notes',
+    '### FIXED',
+    '- Newly edited.',
+    '- Fixed',
+    '### Added',
+    '- Use \\@ for \\*files\\*, \\#42, a\\_b and \\[brackets\\].',
+    '- More',
+    '- Third change',
+    '### Improved',
+    '- Read **your** [notes](https://example.org).',
+    '### Upgrade',
+    '- Removed instructions.',
+    '<!-- aides-bridge ' + commit + ' ' + '0'.repeat(64) + ' -->',
+  ].join('\r\n\r\n');
+  const input = api({ releases: [{ ...entry(), body }] });
+  const [row] = await appHistory([pinned], input, { previous: [before] });
+  assert.notEqual(before.sourceDigest, row.sourceDigest);
+  assert.equal(row.title, 'Aides 1.2.3 release notes');
+  assert.deepEqual(
+    row.headings.map((h) => h.text),
+    ['FIXED', 'Added', 'Improved'],
+  );
+  assert.deepEqual(row.en.fixed, ['Newly edited.', 'Fixed']);
+  assert.deepEqual(row.zh.fixed, ['Newly edited.', '已修复']);
+  assert.deepEqual(row.en.added, ['Use @ for *files*, #42, a_b and [brackets].', 'More', 'Third change']);
+  assert.deepEqual(row.en.improved, ['Read your notes.']);
+  assert(!JSON.stringify(row).includes('Removed instructions'));
+  const [translated] = await appHistory(
+    [
+      {
+        ...pinned,
+        en: { ...pinned.en, fixed: ['Fixed', 'Newly edited.'] },
+        zh: { ...pinned.zh, fixed: ['已修复', '新内容。'] },
+      },
+    ],
+    input,
+    { previous: [row] },
+  );
+  assert.deepEqual(translated.zh.fixed, ['新内容。', '已修复']);
+  assert.deepEqual(translated.en, row.en);
+  assert.equal(translated.sourceDigest, row.sourceDigest);
+  assert.deepEqual(await appHistory([], input, { previous: [translated] }), [translated]);
+});
+
+test('untranslated sections retain their real headings and never insert links or HTML', async () => {
+  const body =
+    '## Aides 1.2.3 release notes\n\n### New capabilities\n\n- [Click](aides://install/terminal) <b>here</b>\n\n### Fixed\n\n- Fixed';
+  const [row] = await appHistory([pinned], api({ releases: [{ ...entry(), body }] }));
+  assert.deepEqual(
+    row.headings.map((h) => h.text),
+    ['New capabilities', 'Fixed'],
+  );
+  assert.deepEqual(row.en[row.headings[0].key], ['Click here']);
+  assert(!JSON.stringify(row).includes('install/terminal'));
+  assert.deepEqual(row.zh.fixed, ['已修复']);
+  const [edited] = await appHistory([pinned], api({ releases: [{ ...entry(), body: 'Edited manually.' }] }), {
+    previous: [row],
   });
-  assert.notEqual(a.sourceDigest, b.sourceDigest);
-  assert.deepEqual(a.zh, b.zh);
-  assert(!('original' in b));
+  assert.equal(edited.original, 'Edited manually.');
+  assert.deepEqual(edited.en.fixed, []);
+});
+
+test('list and detail use the GitHub heading order, including after a retired section', async () => {
+  for (const old of ['Upgrade', 'Update', 'Before you update', '**Upgrade**', '升级须知']) {
+    const body = [
+      '## Aides 1.2.3 release notes',
+      '### FIXED',
+      '- Fixed',
+      '### ' + old,
+      '- Obsolete text',
+      '### Added',
+      '- Read &#x202e;all of it.',
+    ].join('\n\n');
+    const [note] = await appHistory([pinned], api({ releases: [{ ...entry(), body }] }));
+    assert.equal(noteTitle(note, 'en'), 'Aides 1.2.3 release notes');
+    assert.equal(noteTitle(note, 'zh'), 'Aides 1.2.3 更新日志');
+    assert.deepEqual(noteSections(note, 'en'), [
+      { title: 'FIXED', lines: ['Fixed'] },
+      { title: 'Added', lines: ['Read all of it.'] },
+    ]);
+    assert.deepEqual(noteSections(note, 'zh'), [
+      { title: '修复', lines: ['已修复'] },
+      { title: '新增', lines: ['Read all of it.'] },
+    ]);
+    assert(!JSON.stringify(note).includes('Obsolete text'));
+  }
 });
 
 test('untranslated manual release exposes plain text, never hidden metadata or a self link', async () => {
@@ -87,7 +169,7 @@ test('untranslated manual release exposes plain text, never hidden metadata or a
     const [row] = await appHistory([], api({ releases: [{ ...entry(), body }] }));
     assert.equal(row.original, expected);
     assert.equal(row.url, entry().html_url);
-    assert.deepEqual(row.zh, { added: [], fixed: [], improved: [], upgrade: [] });
+    assert.deepEqual(row.zh, { added: [], fixed: [], improved: [] });
   }
 });
 
@@ -123,6 +205,7 @@ test('missing, moved, ambiguous or replaced public records fail before publicati
     { releases: [{ ...entry(), html_url: 'https://example.org/' }] },
     { releases: [{ ...entry(), published_at: '2025-02-30T00:00:00Z' }] },
     { releases: [{ ...entry(), published_at: earlier }] },
+    { releases: [{ ...entry(), body: '## Aides 1.2.4 release notes\n\n### Added\n\n- Other version' }] },
     { releases: [{ ...entry(), body: '<!-- aides-bridge ' + other + ' ' + '0'.repeat(64) + ' -->' }] },
     { releases: [{ ...entry(), body: 'x'.repeat(256 * 1024 + 1) }] },
   ])

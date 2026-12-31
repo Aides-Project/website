@@ -76,7 +76,11 @@ A failed check or a new release removes these links on the next sync. Users can 
 
 ### App changelog
 
-[App history](scripts/app-history.mjs) reads every public, stable GitHub Release, including patches. It checks the tag, commit, date and original URL and merges verified versions from the software feed. The application publisher writes English and Simplified Chinese notes once per version in `distribution/notes.json` for the GitHub channel or `distribution/upcoming/<version>.json` for production delivery. Drafts, prereleases and preview text alone stay outside the published history. A manual GitHub release without translations can show cleaned original text. A changelog entry cannot switch the download channel.
+[App history](scripts/app-history.mjs) reads the full list of public, stable [GitHub Releases](https://github.com/Aides-Project/aides-app/releases) and tags on every sync. The English changelog and its version pages use the release body’s title, section headings and bullets in their published order. The parser reads Markdown as text, discards the publisher’s hidden marker and skips retired upgrade instructions. Drafts, prereleases and previews stay outside the history.
+
+Edit a published entry on GitHub, even for an older patch. The existing production workflow checks at minutes 7 and 37 of every hour (UTC) and can also run manually. GitHub may delay scheduled jobs. A body edit changes the publication digest without a new tag, app build or site commit. Identical inputs skip deployment. If GitHub returns an incomplete history or changes a pinned identity, the site retains the previous verified snapshot and checks again on the next run.
+
+For Chinese, the publisher maintains corresponding lines in `distribution/notes.json`. A translation must match the same version, section and English line. While a translation is pending, readers see the new original for that line. An updated translation can publish in a later sync. A verified software-feed version without a GitHub Release uses its reviewed bilingual copy. Neither release text nor translations can change the download channel.
 
 ## Deploy and recover
 

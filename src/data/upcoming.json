@@ -11,11 +11,7 @@
       "Start a sign-in or review a request from a paired device. Grant macOS permissions on the Mac that performs the action.",
       "Review affected connections and data before removing an account from Aides. Your account with the provider and your independently saved workspace documents stay intact."
     ],
-    "fixed": [],
-    "upgrade": [
-      "Requires a Mac with Apple silicon and macOS 15 or later. Back up the workspace before updating the host and paired Macs. Check the component catalog in Aides for compatible versions.",
-      "Components are distributed separately. Features depend on the selected Mac, its apps and permissions. Apple Weather, Apple Music and Google Drive connections stay disabled without the required service approvals and configuration."
-    ]
+    "fixed": []
   },
   "zh": {
     "added": [
@@ -28,10 +24,6 @@
       "可以从已配对的设备发起登录，或在该设备上审批操作。macOS 系统权限仍需在执行操作的 Mac 上授予。",
       "从 Aides 移除账户前，可以先查看受影响的连接和资料。服务商处的账户和你独立保存在工作区中的文档都会保留。"
     ],
-    "fixed": [],
-    "upgrade": [
-      "需要搭载 Apple 芯片且运行 macOS 15 或更高版本的 Mac。升级工作区主机和已配对的 Mac 前，请先备份工作区。可在 Aides 的组件目录中查看兼容版本。",
-      "组件单独分发。具体功能取决于所选 Mac、已安装的应用和授权。Apple 天气、Apple Music 和 Google 云端硬盘连接在缺少所需服务许可或配置时保持停用。"
-    ]
+    "fixed": []
   }
 }

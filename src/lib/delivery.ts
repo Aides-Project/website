@@ -1,7 +1,7 @@
 import { atLeast, supportsCatalog } from './compatibility';
 import source from '../data/releases.json';
 import catalog from '../data/registry.json';
-import type { Locale } from './i18n';
+import type { ReleaseCopy } from './release-notes';
 export type Release = {
   schemaVersion: number;
   version: string;
@@ -16,15 +16,13 @@ export type Release = {
   checksumsURL: string;
   releaseNotesURL: string;
 };
-export type Changes = Record<'added' | 'improved' | 'fixed' | 'upgrade', string[]>;
 export type Note = {
   version: string;
   tag: string;
   commit: string;
   publishedAt: string;
   url?: string;
-  original?: string;
-} & Record<Locale, Changes>;
+} & ReleaseCopy;
 export type Operation = {
   connector: string;
   operation: string;

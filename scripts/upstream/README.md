@@ -36,8 +36,9 @@ commit and restoring the matching guide links.
 Release test vectors come from the app's distribution directory.
 
 mac.mjs mirrors the app publisher's reviewed artifacts.mjs in scripts/macos/deliver.
-The updater key matches the verified 0.5.0 client. GitHub release notes come from
-`distribution/notes.json` in the public application repository. A production
+The updater key matches the verified 0.5.0 client. The public GitHub Releases API
+supplies the published English headings and text. The site matches Chinese lines
+from `distribution/notes.json` in the application repository to that text. A production
 preview uses `distribution/upcoming/<version>.json` from the reviewed release
 commit. Only a verified public release can move it into the archive.
 

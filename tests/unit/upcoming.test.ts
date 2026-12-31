@@ -17,6 +17,8 @@ it('rejects publication facts, invalid versions and incomplete translations', ()
     { version: '../notes' },
     { version: 'v' + copy.version },
     { zh: { ...copy.zh, upgrade: [] } },
+    { zh: { ...copy.zh, added: [] } },
+    { zh: { added: [], improved: [], fixed: [] }, en: { added: [], improved: [], fixed: [] } },
     { en: { ...copy.en, added: ['<p>'] } },
   ])
     expect(() => upcoming([], { ...copy, ...change })).toThrow();

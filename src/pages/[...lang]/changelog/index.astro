@@ -2,6 +2,7 @@
 import Page from '../../../layouts/Page.astro';
 import ChevronDown from '@lucide/astro/icons/chevron-down';
 import Notes from '../../../components/Notes.astro';
+import { noteTitle } from '../../../lib/release-notes';
 import { bothPages, local, translate, formatDate, type Locale } from '../../../lib/i18n';
 import { groupReleases, notes, versionPath, github, originalRelease } from '../../../lib/delivery';
 interface Props {
@@ -15,10 +16,7 @@ const groups = groupReleases(notes);
 
 <Page
   title={t('Changelog', '更新日志')}
-  description={t(
-    'Read about changes to Aides and find upgrade instructions by version.',
-    '按版本查看 Aides 变更记录和升级说明。',
-  )}
+  description={t('Read the release notes for each version of Aides.', '按版本查看 Aides 的更新日志。')}
 >
   <article class="reading bodypage">
     <h1>{t('Changelog', '更新日志')}</h1>
@@ -40,7 +38,7 @@ const groups = groupReleases(notes);
           return (
             <section data-version={note.version} id={'v' + note.version}>
               <h2>
-                <a href={local(versionPath(note.version), locale)}>Aides {note.version}</a>
+                <a href={local(versionPath(note.version), locale)}>{noteTitle(note, locale)}</a>
               </h2>
               <details open={index === 0 && (position === 0 || note.version.endsWith('.0'))}>
                 <summary>

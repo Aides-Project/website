@@ -1,6 +1,7 @@
 ---
 import Page from '../../../layouts/Page.astro';
 import Notes from '../../../components/Notes.astro';
+import { noteTitle } from '../../../lib/release-notes';
 import Release from '../../../components/Release.astro';
 import { bothPages, local, translate, formatDate, org, type Locale } from '../../../lib/i18n';
 import { notes, releases, current, github, originalRelease, type Note } from '../../../lib/delivery';
@@ -20,7 +21,7 @@ interface Props {
 const { locale, note } = Astro.props;
 const t = translate(locale);
 const published = 'publishedAt' in note ? note : undefined;
-const title = 'Aides ' + note.version + (published ? '' : t(' preview', ' 更新预告'));
+const title = published ? noteTitle(published, locale) : 'Aides ' + note.version + t(' preview', ' 更新预告');
 const release = releases.find((r) => r.version === note.version);
 const original = published && originalRelease(published);
 ---
@@ -58,9 +59,6 @@ const original = published && originalRelease(published);
     {published && (
       <section>
         <h2>{t('Installation', '安装')}</h2>
-        <a class="textlink" href={local('/docs/permissions', locale)}>
-          {t('Back up your workspace →', '备份工作区 →')}
-        </a>
         {release && (
           <>
             {release !== current && (

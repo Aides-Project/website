@@ -9,6 +9,7 @@ import { checkImages } from './check-images.mjs';
 import { checkAssetHeaders } from './asset-headers.mjs';
 import { verifySchemas } from './specification-schemas.mjs';
 import { verifyMarketplace } from './verify-marketplace.mjs';
+import { noteSections, noteTitle } from '../src/lib/release-notes.ts';
 import { upcoming } from '../src/lib/upcoming.ts';
 import { atLeast } from '../src/lib/compatibility.ts';
 import { clientVersion } from './github-client.mjs';
@@ -216,7 +217,10 @@ for (const prefix of ['', '/zh']) {
     assert.equal(section.id, 'v' + note.version);
     assert.equal(section.querySelector('h2 a')?.getAttribute('href'), path);
     const detail = pages.get(path);
-    assert(detail?.querySelector('article h1')?.textContent.includes(note.version), path);
+    const locale = prefix ? 'zh' : 'en';
+    const title = noteTitle(note, locale);
+    assert.equal(section.querySelector('h2 a')?.textContent.trim(), title, path);
+    assert.equal(detail?.querySelector('article h1')?.textContent.trim(), title, path);
     assert(detail.querySelector('article a[href="' + prefix + '/download#history"]'), path);
     const tag = 'https://github.com/Aides-Project/aides-app/releases/tag/' + note.tag;
     const release = releases.find((r) => r.version === note.version);
@@ -231,13 +235,19 @@ for (const prefix of ['', '/zh']) {
         path,
       );
       assert.equal(scope.querySelector('.original')?.textContent.trim(), note.original || undefined, path);
-      const changes = note[prefix ? 'zh' : 'en'];
-      const items = ['added', 'improved', 'fixed', 'upgrade'].flatMap((key) => changes[key]);
-      assert.deepEqual(
-        [...scope.querySelectorAll('.changes li')].map((el) => el.textContent.trim()),
-        items,
-        path,
-      );
+      if (!note.original) {
+        const groups = [...scope.querySelectorAll('.changes')].map((group) => ({
+          title: group.querySelector('h3')?.textContent.trim(),
+          lines: [...group.querySelectorAll('li')].map((line) => line.textContent.trim()),
+        }));
+        assert.deepEqual(groups, noteSections(note, locale), path);
+        assert(
+          !groups.some(({ title }) =>
+            /^(?:upgrade|update|before you update|升级须知|升级说明)$/i.test(title),
+          ),
+          path,
+        );
+      }
     }
   }
   if (draft) {
@@ -248,10 +258,10 @@ for (const prefix of ['', '/zh']) {
     assert(page.querySelector('main[data-pagefind-ignore="all"] [data-upcoming]'), path);
     assert(!page.querySelector('article time, article [data-download], article a[href*="/releases/"]'), path);
     assert(!timeline.querySelector('a[href="' + path + '"]'), path);
-    const changes = draft[prefix ? 'zh' : 'en'];
+    const sections = noteSections(draft, prefix ? 'zh' : 'en');
     assert.deepEqual(
       [...page.querySelectorAll('.changes li')].map((el) => el.textContent.trim()),
-      ['added', 'improved', 'fixed', 'upgrade'].flatMap((key) => changes[key]),
+      sections.flatMap((group) => group.lines),
       path,
     );
   }

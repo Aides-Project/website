@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
+import { noteTitle, noteSections } from '../../src/lib/release-notes';
 import type { Note } from '../../src/lib/delivery';
 const source: { notes: Note[]; latest: string | null } = JSON.parse(
   readFileSync('src/data/releases.json', 'utf8'),
@@ -11,6 +12,7 @@ const github = 'https://github.com/Aides-Project/aides-app/releases/latest';
 
 for (const prefix of ['', '/zh']) {
   test('GitHub release history and bilingual notes ' + (prefix || 'en'), async ({ page }) => {
+    const lang = prefix ? 'zh' : 'en';
     const history = notes.filter((n) => n.version !== source.latest);
     await page.setViewportSize({ width: 320, height: 780 });
     await page.emulateMedia({ colorScheme: prefix ? 'dark' : 'light' });
@@ -22,7 +24,7 @@ for (const prefix of ['', '/zh']) {
       await expect(links.first()).toHaveAttribute('href', prefix + '/changelog/' + first.version);
       await links.first().focus();
       await page.keyboard.press('Enter');
-      await expect(page.locator('article h1')).toHaveText('Aides ' + first.version);
+      await expect(page.locator('article h1')).toHaveText(noteTitle(first, lang));
       await expect(page.locator('article a[data-download]')).toHaveAttribute('href', github);
       await page.locator('article .crumb').click();
     } else {
@@ -30,8 +32,15 @@ for (const prefix of ['', '/zh']) {
     }
     await expect(page.locator('article section[data-version]')).toHaveCount(notes.length);
     await expect(page.locator('article section[data-version] h2')).toHaveText(
-      bySeries.map((note) => 'Aides ' + note.version),
+      bySeries.map((note) => noteTitle(note, lang)),
     );
+    for (const note of bySeries) {
+      if (note.original !== undefined) continue;
+      const groups = page.locator('article section[data-version="' + note.version + '"] .changes');
+      const expected = noteSections(note, lang);
+      await expect(groups.locator('h3')).toHaveText(expected.map((group) => group.title));
+      await expect(groups.locator('li')).toHaveText(expected.flatMap((group) => group.lines));
+    }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   });
 }
@@ -51,7 +60,7 @@ if (notes.length) {
       await match.focus();
       await page.keyboard.press('Enter');
       await expect(page).toHaveURL(path);
-      await expect(page.locator('article h1')).toHaveText('Aides ' + patch.version);
+      await expect(page.locator('article h1')).toHaveText(noteTitle(patch, prefix ? 'zh' : 'en'));
       await page.locator('.mast .language').click();
       await expect(page).toHaveURL((prefix ? '' : '/zh') + '/changelog/' + patch.version);
       await expect(page.locator('article time')).toHaveAttribute('datetime', patch.publishedAt);
@@ -67,7 +76,7 @@ if (notes.length) {
           const target = page.locator('.series-nav a').last();
           await target.focus();
           await page.keyboard.press('Enter');
-          expect(new URL(page.url()).hash).toBe('#series-' + [...groups.keys()].at(-1));
+          await expect.poll(() => new URL(page.url()).hash).toBe('#series-' + [...groups.keys()].at(-1));
           await expect(rows.last().locator('details')).toHaveJSProperty('open', false);
           await rows.last().locator('summary').focus();
           await page.keyboard.press('Enter');
